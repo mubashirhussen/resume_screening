@@ -1,25 +1,110 @@
 import json
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
+
+from ..config import settings
+
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:  # pragma: no cover
+    psycopg = None  # type: ignore[assignment]
+    dict_row = None  # type: ignore[assignment]
+
+
+class _DbConnection:
+    """Thin DB-API wrapper unifying SQLite (local/tests) and PostgreSQL (Neon/Vercel)."""
+
+    def __init__(self, conn: Any, is_postgres: bool):
+        self._conn = conn
+        self.is_postgres = is_postgres
+
+    def __enter__(self) -> "_DbConnection":
+        self._conn.__enter__()
+        return self
+
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> Any:
+        try:
+            return self._conn.__exit__(exc_type, exc_val, exc_tb)
+        finally:
+            if not self.is_postgres:
+                self._conn.close()
+
+    def execute(self, sql: str, params: Sequence[Any] = ()) -> Any:
+        if not self.is_postgres:
+            return self._conn.execute(sql, params)
+        query = sql.replace("?", "%s")
+        if params:
+            return self._conn.execute(query, params)
+        return self._conn.execute(query)
+
+    def executescript(self, script: str) -> None:
+        if not self.is_postgres:
+            self._conn.executescript(script)
+            return
+        for stmt in script.split(";"):
+            cleaned = stmt.strip()
+            if cleaned:
+                self._conn.execute(cleaned)
+
+
+def _resolve_postgres_url(db_path: str, explicit_url: Optional[str] = None) -> Optional[str]:
+    candidates = [explicit_url] if explicit_url else []
+    if not explicit_url and str(db_path) == str(settings.SCREENING_DB_PATH):
+        candidates.extend(
+            [
+                os.environ.get("POSTGRES_URL"),
+                settings.POSTGRES_URL,
+                os.environ.get("DATABASE_URL"),
+                settings.DATABASE_URL,
+            ]
+        )
+    for url in candidates:
+        clean = (url or "").strip()
+        if clean.startswith("postgres://") or clean.startswith("postgresql://"):
+            if clean.startswith("postgres://"):
+                return "postgresql://" + clean[len("postgres://") :]
+            return clean
+    return None
 
 
 class ScreeningStore:
-    """SQLite persistence for users, auth tokens/sessions, batches, jobs, and screening runs."""
+    """SQLite & PostgreSQL persistence for users, auth tokens/sessions, batches, jobs, and screening runs."""
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str, database_url: Optional[str] = None):
+        self.postgres_url = _resolve_postgres_url(db_path, database_url)
+        self.is_postgres = bool(self.postgres_url)
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.is_postgres:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
-    def _connect(self) -> sqlite3.Connection:
+    def _connect(self) -> _DbConnection:
+        if self.is_postgres:
+            if psycopg is None:  # pragma: no cover
+                raise RuntimeError("psycopg is required for PostgreSQL connections.")
+            conn = psycopg.connect(self.postgres_url, row_factory=dict_row)
+            return _DbConnection(conn, is_postgres=True)
         conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         conn.row_factory = sqlite3.Row
-        return conn
+        return _DbConnection(conn, is_postgres=False)
 
     @staticmethod
-    def _ensure_columns(conn: sqlite3.Connection, table: str, columns: Dict[str, str]) -> None:
+    def _ensure_columns(conn: _DbConnection, table: str, columns: Dict[str, str]) -> None:
+        if conn.is_postgres:
+            rows = conn.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = ?",
+                (table,),
+            ).fetchall()
+            existing = {row["column_name"] for row in rows}
+            for col, col_def in columns.items():
+                if col not in existing:
+                    conn.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {col_def}")
+            return
+
         existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
         for col, col_def in columns.items():
             if col not in existing:
@@ -146,45 +231,46 @@ class ScreeningStore:
             )
             # Legacy SQLite users table had `password_hash TEXT NOT NULL`, which blocks
             # OAuth-only accounts that have no local password. Rebuild table if needed.
-            user_cols = {row["name"]: row for row in conn.execute("PRAGMA table_info(users)").fetchall()}
-            pw_col = user_cols.get("password_hash")
-            if pw_col and pw_col["notnull"]:
-                conn.executescript(
-                    """
-                    CREATE TABLE users_migrated (
-                        user_id TEXT PRIMARY KEY,
-                        full_name TEXT NOT NULL DEFAULT '',
-                        username TEXT NOT NULL,
-                        email TEXT UNIQUE NOT NULL,
-                        password_hash TEXT,
-                        role TEXT NOT NULL DEFAULT 'recruiter',
-                        email_verified INTEGER NOT NULL DEFAULT 0,
-                        auth_provider TEXT NOT NULL DEFAULT 'local',
-                        google_sub TEXT,
-                        terms_accepted_at TEXT,
-                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                    );
-                    INSERT INTO users_migrated (
-                        user_id, full_name, username, email, password_hash, role,
-                        email_verified, auth_provider, google_sub, terms_accepted_at, created_at
+            if not conn.is_postgres:
+                user_cols = {row["name"]: row for row in conn.execute("PRAGMA table_info(users)").fetchall()}
+                pw_col = user_cols.get("password_hash")
+                if pw_col and pw_col["notnull"]:
+                    conn.executescript(
+                        """
+                        CREATE TABLE users_migrated (
+                            user_id TEXT PRIMARY KEY,
+                            full_name TEXT NOT NULL DEFAULT '',
+                            username TEXT NOT NULL,
+                            email TEXT UNIQUE NOT NULL,
+                            password_hash TEXT,
+                            role TEXT NOT NULL DEFAULT 'recruiter',
+                            email_verified INTEGER NOT NULL DEFAULT 0,
+                            auth_provider TEXT NOT NULL DEFAULT 'local',
+                            google_sub TEXT,
+                            terms_accepted_at TEXT,
+                            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                        );
+                        INSERT INTO users_migrated (
+                            user_id, full_name, username, email, password_hash, role,
+                            email_verified, auth_provider, google_sub, terms_accepted_at, created_at
+                        )
+                        SELECT
+                            user_id,
+                            COALESCE(NULLIF(full_name, ''), username, ''),
+                            username,
+                            email,
+                            password_hash,
+                            COALESCE(role, 'recruiter'),
+                            COALESCE(email_verified, 0),
+                            COALESCE(auth_provider, 'local'),
+                            google_sub,
+                            terms_accepted_at,
+                            created_at
+                        FROM users;
+                        DROP TABLE users;
+                        ALTER TABLE users_migrated RENAME TO users;
+                        """
                     )
-                    SELECT
-                        user_id,
-                        COALESCE(NULLIF(full_name, ''), username, ''),
-                        username,
-                        email,
-                        password_hash,
-                        COALESCE(role, 'recruiter'),
-                        COALESCE(email_verified, 0),
-                        COALESCE(auth_provider, 'local'),
-                        google_sub,
-                        terms_accepted_at,
-                        created_at
-                    FROM users;
-                    DROP TABLE users;
-                    ALTER TABLE users_migrated RENAME TO users;
-                    """
-                )
 
     # ---------------- Batches, Jobs, Screening Sessions ----------------
     def save_batch(
@@ -198,9 +284,14 @@ class ScreeningStore:
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO upload_batches
+                INSERT INTO upload_batches
                 (batch_id, owner_user_id, total_uploaded, candidates_json, skipped_json)
                 VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (batch_id) DO UPDATE SET
+                    owner_user_id = excluded.owner_user_id,
+                    total_uploaded = excluded.total_uploaded,
+                    candidates_json = excluded.candidates_json,
+                    skipped_json = excluded.skipped_json
                 """,
                 (batch_id, owner_user_id, total_uploaded, json.dumps(candidates), json.dumps(skipped_files)),
             )
@@ -224,9 +315,15 @@ class ScreeningStore:
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO submitted_jobs
+                INSERT INTO submitted_jobs
                 (job_id, owner_user_id, job_description, required_skills_json, keyword_weight, semantic_weight)
                 VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (job_id) DO UPDATE SET
+                    owner_user_id = excluded.owner_user_id,
+                    job_description = excluded.job_description,
+                    required_skills_json = excluded.required_skills_json,
+                    keyword_weight = excluded.keyword_weight,
+                    semantic_weight = excluded.semantic_weight
                 """,
                 (
                     job["job_id"],
@@ -261,7 +358,7 @@ class ScreeningStore:
                 rows = conn.execute(
                     """
                     SELECT job_id, owner_user_id, job_description, required_skills_json, keyword_weight, semantic_weight
-                    FROM submitted_jobs WHERE owner_user_id = ? ORDER BY rowid DESC LIMIT ?
+                    FROM submitted_jobs WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT ?
                     """,
                     (owner_user_id, limit),
                 ).fetchall()
@@ -269,7 +366,7 @@ class ScreeningStore:
                 rows = conn.execute(
                     """
                     SELECT job_id, owner_user_id, job_description, required_skills_json, keyword_weight, semantic_weight
-                    FROM submitted_jobs ORDER BY rowid DESC LIMIT ?
+                    FROM submitted_jobs ORDER BY created_at DESC LIMIT ?
                     """,
                     (limit,),
                 ).fetchall()
@@ -289,11 +386,23 @@ class ScreeningStore:
         with self._connect() as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO screening_sessions (
+                INSERT INTO screening_sessions (
                     session_id, owner_user_id, job_description, required_skills_json, keyword_weight,
                     semantic_weight, scoring_backend, total_uploaded, processed_count,
                     skipped_count, ranked_json, skipped_json
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (session_id) DO UPDATE SET
+                    owner_user_id = excluded.owner_user_id,
+                    job_description = excluded.job_description,
+                    required_skills_json = excluded.required_skills_json,
+                    keyword_weight = excluded.keyword_weight,
+                    semantic_weight = excluded.semantic_weight,
+                    scoring_backend = excluded.scoring_backend,
+                    total_uploaded = excluded.total_uploaded,
+                    processed_count = excluded.processed_count,
+                    skipped_count = excluded.skipped_count,
+                    ranked_json = excluded.ranked_json,
+                    skipped_json = excluded.skipped_json
                 """,
                 (
                     session_data["session_id"],
@@ -347,7 +456,7 @@ class ScreeningStore:
                     SELECT session_id, job_description, scoring_backend, total_uploaded,
                            processed_count, skipped_count, created_at
                     FROM screening_sessions WHERE owner_user_id = ?
-                    ORDER BY rowid DESC LIMIT ?
+                    ORDER BY created_at DESC LIMIT ?
                     """,
                     (owner_user_id, limit),
                 ).fetchall()
@@ -357,7 +466,7 @@ class ScreeningStore:
                     SELECT session_id, job_description, scoring_backend, total_uploaded,
                            processed_count, skipped_count, created_at
                     FROM screening_sessions
-                    ORDER BY rowid DESC LIMIT ?
+                    ORDER BY created_at DESC LIMIT ?
                     """,
                     (limit,),
                 ).fetchall()

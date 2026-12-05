@@ -13,3 +13,4 @@ argon2-cffi
 google-auth
 requests
 httpx
+psycopg[binary]

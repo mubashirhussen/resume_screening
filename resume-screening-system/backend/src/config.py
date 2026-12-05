@@ -36,6 +36,7 @@ def _resolve_default_dataset() -> str:
 class Settings(BaseSettings):
     APP_NAME: str = "Nexus Hire — AI Resume Screening API"
     DATABASE_URL: str = "sqlite:///./nexus_hire.db"
+    POSTGRES_URL: str = ""
     SECRET_KEY: str = "dev-only-change-before-production"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15

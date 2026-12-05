@@ -12,6 +12,7 @@ python-dotenv
 argon2-cffi
 google-auth
 requests
+psycopg[binary]
 pytest
 httpx
 reportlab
