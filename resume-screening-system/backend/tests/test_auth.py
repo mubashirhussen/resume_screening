@@ -1,0 +1,399 @@
+from datetime import datetime, timedelta, timezone
+from urllib.parse import parse_qs, urlparse
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from src.api.routes import auth as auth_routes
+from src.config import settings
+from src.core.security import hash_token
+from src.main import app
+from src.utils.validators import validate_job_data, validate_resume_data, validate_user_data
+from tests.conftest import create_verified_user_headers
+
+
+def test_root_redirects_to_login(client: TestClient):
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code in (302, 307)
+    assert response.headers["location"] == "/dashboard/login.html"
+
+
+def test_validators():
+    validate_resume_data(
+        {
+            "name": "Alice",
+            "email": "alice@example.com",
+            "phone": "1234567890",
+            "skills": ["Python"],
+            "experience": ["Senior"],
+        }
+    )
+    validate_job_data({"title": "Python Dev", "description": "Build APIs", "requirements": ["Python"]})
+    validate_user_data({"username": "recruiter", "password": "secret", "email": "hr@example.com"})
+
+    with pytest.raises(ValueError):
+        validate_user_data({"username": "recruiter", "password": "secret", "email": "invalid-email"})
+
+
+def test_unconfigured_smtp_and_google_fail_honestly(client: TestClient, monkeypatch):
+    monkeypatch.setattr(settings, "SMTP_HOST", "")
+    monkeypatch.setattr(settings, "SMTP_FROM", "")
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "")
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_SECRET", "")
+
+    cfg = client.get("/api/auth/config")
+    assert cfg.status_code == 200
+    assert cfg.json()["email_verification_configured"] is False
+    assert cfg.json()["google_oauth_configured"] is False
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Pending User",
+            "email": "pending@example.com",
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert reg.status_code == 503
+    assert auth_routes.auth_store.get_user_by_email("pending@example.com") is None
+
+    assert client.post("/api/auth/forgot-password", json={"email": "pending@example.com"}).status_code == 503
+    assert client.get("/api/auth/google/login", follow_redirects=False).status_code == 503
+
+
+def test_registration_validation_and_role_restrictions(client: TestClient):
+    # Admin self-assignment blocked
+    bad_role = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Eve Admin",
+            "email": "eve@example.com",
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "admin",
+            "accepted_terms": True,
+        },
+    )
+    assert bad_role.status_code == 422
+
+    # Weak password (missing multiple scenarios reports each violation)
+    weak_pw = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Weak Pw",
+            "email": "weak@example.com",
+            "password": "abc",
+            "confirm_password": "abc",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert weak_pw.status_code == 422
+    weak_detail = weak_pw.json()["detail"].lower()
+    assert "8 characters" in weak_detail
+    assert "uppercase" in weak_detail
+    assert "number" in weak_detail
+    assert "special character" in weak_detail
+
+    # Missing special character only
+    no_special = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "No Special",
+            "email": "nospecial@example.com",
+            "password": "StrongPass123",
+            "confirm_password": "StrongPass123",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert no_special.status_code == 422
+    assert "special character" in no_special.json()["detail"].lower()
+
+    # Mismatched password
+    mismatch = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Mismatch Pw",
+            "email": "mismatch@example.com",
+            "password": "StrongPass123!",
+            "confirm_password": "OtherPass123!",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert mismatch.status_code == 422
+
+    # Missing terms acceptance
+    no_terms = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "No Terms",
+            "email": "noterms@example.com",
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "recruiter",
+            "accepted_terms": False,
+        },
+    )
+    assert no_terms.status_code == 422
+
+
+def test_full_email_verification_login_csrf_logout_and_password_reset(client: TestClient, monkeypatch):
+    sent_emails = []
+
+    def _capture_email(to_email: str, full_name: str, url: str, expires_minutes: int):
+        sent_emails.append({"to": to_email, "url": url})
+
+    monkeypatch.setattr(auth_routes.email_service, "is_configured", lambda: True)
+    monkeypatch.setattr(auth_routes.email_service, "send_verification_email", _capture_email)
+    monkeypatch.setattr(auth_routes.email_service, "send_password_reset_email", _capture_email)
+
+    email = f"verify_{uuid4().hex[:8]}@nexushire.test"
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Alex Morgan",
+            "email": email,
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert reg.status_code == 201
+    assert reg.json()["email_verified"] is False
+    assert len(sent_emails) == 1
+    verify_token = parse_qs(urlparse(sent_emails[0]["url"]).query)["token"][0]
+
+    # Duplicate email conflict
+    dup = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Alex Dup",
+            "email": email,
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert dup.status_code == 409
+
+    # Login before verification must fail with 403
+    unverified_login = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": "StrongPass123!"},
+    )
+    assert unverified_login.status_code == 403
+
+    # Resend verification invalidates previous token and sends a fresh one
+    resend = client.post("/api/auth/resend-verification", json={"email": email})
+    assert resend.status_code == 200
+    assert len(sent_emails) == 2
+    fresh_verify_token = parse_qs(urlparse(sent_emails[1]["url"]).query)["token"][0]
+
+    assert client.post("/api/auth/verify-email", json={"token": verify_token}).status_code == 400
+    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 200
+    # Single-use: second attempt fails
+    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 400
+
+    # Wrong password rejected
+    assert client.post("/api/auth/login", json={"email": email, "password": "Wrong123!"}).status_code == 401
+
+    # Valid login sets HttpOnly cookies + CSRF cookie
+    login_ok = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": "StrongPass123!", "remember_me": True},
+    )
+    assert login_ok.status_code == 200
+    bearer_token = login_ok.json()["access_token"]
+    assert "nexus_access" in client.cookies
+    assert "nexus_refresh" in client.cookies
+    csrf_tok = client.cookies.get("nexus_csrf")
+    assert csrf_tok
+
+    # Cookie-authenticated POST without X-CSRF-Token must fail with 403
+    no_csrf = client.post("/api/auth/logout")
+    assert no_csrf.status_code == 403
+
+    # Cookie-authenticated POST with valid X-CSRF-Token succeeds and revokes session
+    with_csrf = client.post("/api/auth/logout", headers={"X-CSRF-Token": csrf_tok})
+    assert with_csrf.status_code == 200
+
+    # Revoked session token must now be rejected
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {bearer_token}"}).status_code == 401
+
+    # Forgot password (generic response even for unknown emails)
+    assert client.post("/api/auth/forgot-password", json={"email": "unknown@example.com"}).status_code == 200
+    assert len(sent_emails) == 2  # no email sent for unknown account
+
+    fp = client.post("/api/auth/forgot-password", json={"email": email})
+    assert fp.status_code == 200
+    assert len(sent_emails) == 3
+    reset_token = parse_qs(urlparse(sent_emails[2]["url"]).query)["token"][0]
+
+    # Expired token test
+    user = auth_routes.auth_store.get_user_by_email(email)
+    expired_raw = f"expired_token_{uuid4().hex}"
+    auth_routes.auth_store.save_auth_token(
+        hash_token(expired_raw),
+        user["user_id"],
+        "reset_password",
+        (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
+    )
+    # Using save_auth_token revoked prior open reset_password token, so check expired fails then issue new reset
+    assert (
+        client.post(
+            "/api/auth/reset-password",
+            json={"token": expired_raw, "new_password": "NewPass123!", "confirm_password": "NewPass123!"},
+        ).status_code
+        == 400
+    )
+    assert client.post("/api/auth/forgot-password", json={"email": email}).status_code == 200
+    reset_token = parse_qs(urlparse(sent_emails[3]["url"]).query)["token"][0]
+
+    reset_ok = client.post(
+        "/api/auth/reset-password",
+        json={"token": reset_token, "new_password": "NewPass123!", "confirm_password": "NewPass123!"},
+    )
+    assert reset_ok.status_code == 200
+    # Single-use reset token cannot be reused
+    assert (
+        client.post(
+            "/api/auth/reset-password",
+            json={"token": reset_token, "new_password": "NewPass456!", "confirm_password": "NewPass456!"},
+        ).status_code
+        == 400
+    )
+
+    assert client.post("/api/auth/login", json={"email": email, "password": "StrongPass123!"}).status_code == 401
+    re_login = client.post("/api/auth/login", json={"email": email, "password": "NewPass123!"})
+    assert re_login.status_code == 200
+    re_csrf = client.cookies.get("nexus_csrf")
+    prof_up = client.patch(
+        "/api/auth/me",
+        headers={"X-CSRF-Token": re_csrf},
+        json={"full_name": "Alex M. Updated"},
+    )
+    assert prof_up.status_code == 200
+    assert prof_up.json()["full_name"] == "Alex M. Updated"
+    pw_chg = client.post(
+        "/api/auth/change-password",
+        headers={"X-CSRF-Token": re_csrf},
+        json={
+            "current_password": "NewPass123!",
+            "new_password": "ChangedPass123!",
+            "confirm_password": "ChangedPass123!",
+        },
+    )
+    assert pw_chg.status_code == 200
+    assert client.post("/api/auth/login", json={"email": email, "password": "ChangedPass123!"}).status_code == 200
+
+
+def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient, monkeypatch):
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_ID", "test-client-id.apps.googleusercontent.com")
+    monkeypatch.setattr(settings, "GOOGLE_CLIENT_SECRET", "test-client-secret")
+
+    # Start official Google OAuth flow
+    start = client.get("/api/auth/google/login?role=recruiter", follow_redirects=False)
+    assert start.status_code == 302
+    loc = start.headers["location"]
+    assert loc.startswith("https://accounts.google.com/o/oauth2/v2/auth?")
+    qs = parse_qs(urlparse(loc).query)
+    state = qs["state"][0]
+    nonce = qs["nonce"][0]
+
+    # User cancelled
+    cancelled = client.get("/api/auth/google/callback?error=access_denied", follow_redirects=False)
+    assert cancelled.status_code == 302
+    assert "error=google_cancelled" in cancelled.headers["location"]
+
+    # Bad state rejected
+    bad_state = client.get(f"/api/auth/google/callback?code=abc&state=wrong", follow_redirects=False)
+    assert bad_state.status_code == 302
+    assert "error=google_invalid_state" in bad_state.headers["location"]
+
+    # Mock token exchange + google.oauth2.id_token.verify_oauth2_token
+    class _FakeResp:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"id_token": "fake.jwt.token"}
+
+    class _FakeHttpxClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        @staticmethod
+        def post(*args, **kwargs):
+            return _FakeResp()
+
+    google_email = f"guser_{uuid4().hex[:8]}@gmail.com"
+    monkeypatch.setattr(auth_routes.httpx, "Client", _FakeHttpxClient)
+    monkeypatch.setattr(
+        auth_routes.google_id_token,
+        "verify_oauth2_token",
+        lambda tok, req, aud: {
+            "iss": "https://accounts.google.com",
+            "aud": aud,
+            "sub": "google-sub-12345",
+            "email": google_email,
+            "email_verified": True,
+            "name": "Google Recruiter",
+            "nonce": nonce,
+        },
+    )
+
+    ok_cb = client.get(f"/api/auth/google/callback?code=valid_code&state={state}", follow_redirects=False)
+    assert ok_cb.status_code == 302
+    assert ok_cb.headers["location"].endswith("/dashboard.html")
+    me = client.get("/api/auth/me")
+    assert me.status_code == 200
+    assert me.json()["email"] == google_email
+    assert me.json()["auth_provider"] == "google"
+
+
+def test_rate_limiting_and_authorization_isolation(client: TestClient):
+    # Unauthenticated private route rejected
+    assert client.get("/api/screening/sessions").status_code == 401
+    assert client.post("/api/screening/jobs", json={"job_description": "Senior Python Engineer"}).status_code == 401
+
+    # Applicant cannot access recruiter screening operations (403)
+    applicant_headers, _ = create_verified_user_headers(role="applicant", email_prefix="app")
+    assert client.get("/api/screening/sessions", headers=applicant_headers).status_code == 403
+
+    # Recruiter A vs Recruiter B cross-user isolation
+    rec_a_headers, _ = create_verified_user_headers(role="recruiter", email_prefix="reca")
+    rec_b_headers, _ = create_verified_user_headers(role="recruiter", email_prefix="recb")
+
+    res = client.post(
+        "/api/screening/screen",
+        headers=rec_a_headers,
+        data={"job_description": "Python Data Scientist with SQL and Machine Learning."},
+        files=[("files", ("cand.txt", b"Python, SQL, Machine Learning, 4 years of experience", "text/plain"))],
+    )
+    assert res.status_code == 200
+    sess_id = res.json()["session_id"]
+
+    # Recruiter B cannot read, export, or delete Recruiter A's session
+    assert client.get(f"/api/screening/results/{sess_id}", headers=rec_b_headers).status_code == 403
+    assert client.get(f"/api/screening/results/{sess_id}/export", headers=rec_b_headers).status_code == 403
+    assert client.delete(f"/api/screening/sessions/{sess_id}", headers=rec_b_headers).status_code == 403
+
+    # Rate limit check on login
+    for _ in range(12):
+        client.post("/api/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
+    throttled = client.post("/api/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
+    assert throttled.status_code == 429

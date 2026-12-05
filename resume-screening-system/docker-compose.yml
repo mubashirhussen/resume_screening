@@ -1,0 +1,16 @@
+services:
+  nexus-hire-api:
+    build:
+      context: ..
+      dockerfile: resume-screening-system/backend/Dockerfile
+    ports:
+      - "8001:8001"
+    volumes:
+      - nexus_hire_data:/app/backend/data
+    environment:
+      - DATASET_PATH=/app/candidates_dataset_unique.csv
+      - SCREENING_DB_PATH=/app/backend/data/nexus_hire.db
+      - MODEL_CACHE_PATH=/app/backend/data/nexus_models.joblib
+
+volumes:
+  nexus_hire_data:

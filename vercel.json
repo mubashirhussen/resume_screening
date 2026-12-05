@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "includeFiles": "{Dashboard/**,resume-screening-system/backend/src/**,candidates_dataset_unique.csv,candidates_dataset_clean.csv}"
+    }
+  }
+}

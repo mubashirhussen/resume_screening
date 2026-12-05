@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — Nexus Hire</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="auth-page">
+  <main class="auth-split-card" aria-labelledby="loginTitle">
+    <section class="auth-hero-indigo">
+      <div>
+        <div class="brand-lockup">
+          <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.16)" />
+            <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
+          </svg>
+          <span>Nexus Hire</span>
+        </div>
+        <div class="hero-copy">
+          <h2>AI Resume Screening &amp; Candidate Ranking</h2>
+          <p>Evaluate applicants objectively against your job requirements in seconds.</p>
+        </div>
+
+        <ul style="list-style: none; margin-top: 22px; display: flex; flex-direction: column; gap: 14px; font-size: 0.87rem; line-height: 1.45; color: rgba(255,255,255,0.9);">
+          <li style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="background: rgba(255,255,255,0.16); border-radius: 8px; padding: 5px; display: inline-flex; flex-shrink: 0;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+            </span>
+            <span><strong>Any-Format Resume Parsing:</strong> Batch extract PDF, DOCX, Images (OCR), Text, HTML, and ZIP resumes automatically.</span>
+          </li>
+          <li style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="background: rgba(255,255,255,0.16); border-radius: 8px; padding: 5px; display: inline-flex; flex-shrink: 0;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+            <span><strong>Hybrid JD Scoring &amp; Role AI:</strong> Combines required-skill matching, TF-IDF cosine similarity, and LinearSVC role classification.</span>
+          </li>
+          <li style="display: flex; gap: 10px; align-items: flex-start;">
+            <span style="background: rgba(255,255,255,0.16); border-radius: 8px; padding: 5px; display: inline-flex; flex-shrink: 0;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span><strong>Recruiter &amp; Applicant Portals:</strong> Publish open roles, shortlist top-ranked talent, and export CSV reports securely.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div style="margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 0.79rem; color: rgba(255,255,255,0.75); display: flex; justify-content: space-between;">
+        <span>Argon2id + Google OIDC</span>
+        <span>Screen · Rank · Shortlist</span>
+      </div>
+    </section>
+
+    <section class="auth-form-pane">
+      <h1 id="loginTitle">Welcome Back!</h1>
+      <p class="auth-subtitle">Sign in to your account</p>
+
+      <form id="loginForm" novalidate>
+        <div class="field-group">
+          <label for="email">Email Address</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="M3 7l9 6 9-6" />
+              </svg>
+            </span>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password</label>
+          <div class="input-icon-wrap password-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="5" y="11" width="14" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 118 0v4" />
+              </svg>
+            </span>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+            <button type="button" class="toggle-pw" id="togglePwBtn" aria-label="Show password" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <label class="checkbox-label">
+            <input id="rememberMe" type="checkbox" />
+            <span>Remember me</span>
+          </label>
+          <a class="auth-link" href="forgot-password.html">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">Sign In</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <button type="button" class="google-btn" id="googleBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.5z"/>
+          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4V6.5H1.2C.4 8.1 0 10 0 12s.4 3.9 1.2 5.5l4-3.1z"/>
+          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.5l4 3.1c.9-2.9 3.6-4.8 6.8-4.8z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </button>
+
+      <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
+
+      <p class="auth-footer">
+        Don't have an account? <a class="auth-link" href="register.html">Create Account</a>
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = window.location.protocol.startsWith("http")
+      ? window.location.origin
+      : "http://127.0.0.1:8001";
+
+    const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+
+    let googleConfigured = false;
+    let oauthOrigin = API_BASE;
+
+    function showBanner(type, msg) {
+      const el = document.getElementById("banner");
+      if (!msg) {
+        el.className = "banner hidden";
+        el.textContent = "";
+        return;
+      }
+      el.className = `banner ${type}`;
+      el.textContent = msg;
+    }
+
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const errParam = params.get("error");
+      const errorMessages = {
+        google_cancelled: "Google sign-in was cancelled.",
+        google_invalid_state: "Google sign-in could not be verified (invalid state). Please try again.",
+        google_not_configured: "Google OAuth is not configured on the server yet.",
+        google_token_exchange_failed: "Google token exchange failed. Check GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and Authorized Redirect URI in Google Cloud Console.",
+        google_missing_id_token: "Google did not return an ID token.",
+        google_invalid_token: "Google identity verification failed.",
+        google_invalid_issuer: "Google token issuer verification failed.",
+        google_invalid_nonce: "Google security nonce validation failed. Please try again.",
+        google_unverified_email: "Your Google account email is not verified.",
+        account_conflict: "An existing account conflicts with this Google identity."
+      };
+      if (params.get("verified") === "1") {
+        showBanner("success", "Email verified successfully. Sign in to continue to Nexus Hire.");
+      }
+      if (errParam && errorMessages[errParam]) {
+        showBanner("error", errorMessages[errParam]);
+      }
+
+      try {
+        const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
+        if (meRes.ok) {
+          const user = await meRes.json();
+          window.location.href = user.role === "recruiter" ? "dashboard.html" : "applicant.html";
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const cfgRes = await fetch(`${API_BASE}/api/auth/config`);
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          googleConfigured = Boolean(cfg.google_oauth_configured);
+          if (cfg.oauth_origin) oauthOrigin = cfg.oauth_origin;
+          if (!googleConfigured) {
+            document.getElementById("googleBtn").title = "Requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server";
+          }
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById("togglePwBtn").addEventListener("click", () => {
+      const pw = document.getElementById("password");
+      const btn = document.getElementById("togglePwBtn");
+      const showing = pw.type === "text";
+      pw.type = showing ? "password" : "text";
+      btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
+      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      btn.setAttribute("aria-pressed", String(!showing));
+    });
+
+    document.getElementById("googleBtn").addEventListener("click", () => {
+      if (!googleConfigured) {
+        showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be configured in backend .env.");
+        return;
+      }
+      const remember = document.getElementById("rememberMe").checked;
+      window.location.href = `${oauthOrigin}/api/auth/google/login?remember_me=${remember}`;
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const rememberMe = document.getElementById("rememberMe").checked;
+
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        showBanner("error", "Please enter a valid email address.");
+        return;
+      }
+      if (!password) {
+        showBanner("error", "Please enter your password.");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      showBanner("info", "Verifying credentials...");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, remember_me: rememberMe })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 403) {
+            showBanner("warn", `${data.detail || "Email not verified."} Visit verify-email.html to resend verification.`);
+          } else {
+            showBanner("error", data.detail || `Sign in failed (HTTP ${res.status}).`);
+          }
+          return;
+        }
+        showBanner("success", "Signed in successfully. Redirecting...");
+        window.location.href = data.user.role === "recruiter" ? "dashboard.html" : "applicant.html";
+      } catch (err) {
+        showBanner("error", `Unable to reach authentication server: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

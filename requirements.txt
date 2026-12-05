@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+python-multipart
+pypdf
+pandas
+numpy
+scikit-learn
+joblib
+python-dotenv
+argon2-cffi
+google-auth
+requests
+httpx

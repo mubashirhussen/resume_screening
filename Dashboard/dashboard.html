@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus Hire — Recruiter Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="saas-shell">
+    <aside class="saas-sidebar" aria-label="Primary navigation">
+      <div>
+        <div class="sidebar-brand">
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.16)" />
+            <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
+          </svg>
+          <span>Nexus Hire</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="results">
+            <span>My Results</span>
+          </button>
+          <button type="button" class="nav-item" data-view="postings">
+            <span>Job Postings</span>
+          </button>
+          <button type="button" class="nav-item" data-view="settings">
+            <span>Settings</span>
+          </button>
+          <button type="button" class="nav-item" id="sidebarLogoutBtn">
+            <span>Logout</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-promo" style="text-align: left;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#c7d2fe;">Screening Guide</span>
+          <span style="width:8px; height:8px; border-radius:50%; background:#34d399; display:inline-block;"></span>
+        </div>
+        <p style="margin-top:0; font-size:0.79rem; line-height:1.4; color:#e2e8f0; font-weight:400;">
+          Upload PDF, DOCX, Images (OCR), Text, or ZIP batches, enter a JD, then export CSV shortlists.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" id="sidebarQuickScreenBtn" style="width:100%; margin-top:10px;">New Screening</button>
+      </div>
+    </aside>
+
+    <main class="saas-main">
+      <header class="saas-topbar">
+        <div>
+          <h1 id="welcomeHeading">Welcome back!</h1>
+          <p id="welcomeSubtitle">Find the best talent with AI-powered screening</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="profile-menu-wrap" id="profileMenuWrap">
+            <button type="button" class="profile-trigger" id="profileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+              <span class="avatar-circle" id="topAvatar">NH</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+              <div class="profile-dd-header">
+                <div class="profile-dd-name" id="ddUserName">Loading...</div>
+                <div class="profile-dd-email" id="ddUserEmail"></div>
+                <span class="chip chip-match" id="ddVerifyBadge">Verified</span>
+              </div>
+              <div class="profile-dd-group">
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuViewProfile">View Profile</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuAccountSettings">Account Settings</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuSecurity">Security</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuHelpSupport">Help &amp; Support</button>
+              </div>
+              <div class="profile-dd-divider"></div>
+              <button type="button" class="profile-dd-item danger" role="menuitem" id="signOutBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                  <path d="M16 17l5-5-5-5" />
+                  <path d="M21 12H9" />
+                </svg>
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD & SCREENING INPUT -->
+      <section id="view-dashboard">
+        <div class="kpi-grid" aria-label="Recruiter summary metrics">
+          <div class="kpi-card">
+            <div class="kpi-icon indigo">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="3" width="16" height="18" rx="2" />
+                <path d="M8 8h8M8 12h8M8 16h5" />
+              </svg>
+            </div>
+            <div>
+              <div class="kpi-label">Total Screenings</div>
+              <div class="kpi-value" id="kpiSessions">0</div>
+              <div class="kpi-sub" id="kpiRankedSub">0 candidates in active run</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M16 11l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="kpi-label">Shortlisted</div>
+              <div class="kpi-value" id="kpiShortlisted">0</div>
+              <div class="kpi-sub">Across published roles</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z" />
+              </svg>
+            </div>
+            <div>
+              <div class="kpi-label">Avg. Match Score</div>
+              <div class="kpi-value" id="kpiAvgScore">—</div>
+              <div class="kpi-sub" id="kpiTopScoreSub">Top score: —</div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+            </div>
+            <div>
+              <div class="kpi-label">Top Predicted Role</div>
+              <div class="kpi-value" id="kpiTopRole" style="font-size: 1.05rem;">—</div>
+              <div class="kpi-sub" id="kpiBackendSub">LinearSVC + Hybrid JD</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="results-header" style="margin-bottom: 12px;">
+            <div>
+              <h2 style="margin-bottom: 2px;">Screen Candidates</h2>
+              <p class="muted">Select a role template or paste a job description, then drop resumes in any format.</p>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Role description presets">
+            <button type="button" class="preset-btn" data-preset="py_jr">Junior Python Developer</button>
+            <button type="button" class="preset-btn" data-preset="ds">Data Scientist</button>
+            <button type="button" class="preset-btn" data-preset="fe">Frontend Developer</button>
+            <button type="button" class="preset-btn" data-preset="be">Backend Developer</button>
+            <button type="button" class="preset-btn" data-preset="fsj">Full Stack Java</button>
+            <button type="button" class="preset-btn" data-preset="aiml">AIML Engineer</button>
+            <button type="button" class="preset-btn" data-preset="custom">Clear JD</button>
+          </div>
+
+          <div class="screen-split">
+            <div>
+              <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resumes">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 16V4" />
+                    <path d="M7 9l5-5 5 5" />
+                    <path d="M20 16v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3" />
+                  </svg>
+                </div>
+                <h3 style="font-size: 1.05rem; margin-bottom: 4px;">Upload Resumes</h3>
+                <p class="muted">Drag and drop files here or <strong style="color: var(--primary);">click to browse</strong></p>
+                <p class="muted" style="margin-top: 6px; font-size: 0.76rem;">Supports multiple files · PDF, DOCX, Images (OCR), Text, ZIP, or any document</p>
+                <input id="pdfUpload" type="file" multiple class="hidden" />
+              </div>
+              <div class="muted" id="fileSummary" style="margin-top: 10px;">No resume files selected.</div>
+            </div>
+
+            <div>
+              <div class="field-group">
+                <label for="jdText">Job Description *</label>
+                <textarea id="jdText" required></textarea>
+              </div>
+
+              <div class="field-group">
+                <label for="reqSkills">Required Skills Override</label>
+                <input id="reqSkills" type="text" value="" />
+              </div>
+
+              <div class="field-group">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px;">
+                  <span>Keyword Weight: <strong id="kwWeightLabel">55%</strong></span>
+                  <span>Semantic Weight: <strong id="semWeightLabel">45%</strong></span>
+                </div>
+                <input id="kwWeight" type="range" min="0" max="100" value="55" style="width:100%; accent-color:var(--primary);" />
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" id="screenBtn" style="flex: 1;">Start Screening &rarr;</button>
+                <button type="button" class="btn btn-secondary" id="clearBtn">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="statusBanner" role="alert" aria-live="assertive"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SCREENING RESULTS (PANEL 5) -->
+      <section id="view-results" class="panel hidden">
+        <div class="results-header">
+          <div>
+            <h2>Screening Results</h2>
+            <p class="muted" id="resultsSubtitle">Top candidates for your job description</p>
+          </div>
+          <div class="results-controls">
+            <input id="filterInput" class="filter-input" type="text" aria-label="Filter ranked candidates" placeholder="Filter by name, role, or skill..." />
+            <button type="button" class="btn btn-secondary" id="exportBtn" disabled>Export CSV</button>
+            <button type="button" class="btn btn-primary" id="newSearchBtn">New Search</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Candidate</th>
+                <th>Predicted Role</th>
+                <th>Match Score</th>
+                <th>Matched Skills</th>
+                <th>Missing Skills</th>
+                <th>Experience</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="8" class="empty-cell">No screening run loaded yet. Start a screening from Dashboard.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="banner info hidden" id="evaluatedSkillsBar" role="status" aria-live="polite"></div>
+
+        <div class="analytics-grid hidden" id="analyticsPanel" aria-label="Screening analytics breakdown">
+          <div class="analytics-card">
+            <h3>Predicted Role Distribution</h3>
+            <div id="roleChart"></div>
+          </div>
+          <div class="analytics-card">
+            <h3>Most Missing Required Skills</h3>
+            <div id="missingChart"></div>
+          </div>
+          <div class="analytics-card">
+            <h3>Top Candidates: Keyword vs Semantic</h3>
+            <div id="scoreSplitChart"></div>
+          </div>
+        </div>
+
+        <div class="skipped-list hidden" id="skippedPanel" role="status" aria-live="polite">
+          <strong>Skipped / Deduplicated Files:</strong>
+          <ul id="skippedList"></ul>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CANDIDATE PROFILE DETAIL (PANEL 6) -->
+      <section id="view-candidate-detail" class="panel hidden">
+        <div style="margin-bottom: 14px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="backToResultsBtn">&larr; Back to Results</button>
+        </div>
+
+        <div class="detail-header">
+          <div class="candidate-hero">
+            <div class="avatar-lg" id="detailAvatar">C</div>
+            <div>
+              <h2 id="detailName" style="font-size: 1.35rem; margin-bottom: 2px;">Candidate Name</h2>
+              <p class="muted" id="detailRoleSub">Predicted Role</p>
+            </div>
+          </div>
+          <div style="text-align: right;">
+            <span class="chip chip-match" id="detailRankBadge">Rank #1</span>
+            <div style="font-size: 1.55rem; font-weight: 700; margin-top: 4px;" id="detailMatchPct">0.0% Match</div>
+          </div>
+        </div>
+
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-detail-tab="overview">Overview</button>
+          <button type="button" class="tab-btn" data-detail-tab="skills">Skills</button>
+          <button type="button" class="tab-btn" data-detail-tab="experience">Experience &amp; Education</button>
+        </div>
+
+        <div id="detail-tab-overview" class="detail-grid">
+          <div>
+            <h3 style="font-size: 1rem; margin-bottom: 8px;">AI Match Summary</h3>
+            <p class="muted" id="detailSummaryText" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55;"></p>
+            <div style="margin-top: 16px;">
+              <strong style="font-size: 0.86rem;">Experience Level</strong>
+              <p class="muted" id="detailExpText" style="margin-top: 3px; font-size: 0.9rem;"></p>
+            </div>
+            <div style="margin-top: 12px;">
+              <strong style="font-size: 0.86rem;">Qualification</strong>
+              <p class="muted" id="detailQualText" style="margin-top: 3px; font-size: 0.9rem;"></p>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">Matched Skills</h3>
+            <div id="detailMatchedList"></div>
+          </div>
+
+          <div>
+            <h3 style="font-size: 1rem; margin-bottom: 10px;">Missing Skills</h3>
+            <div id="detailMissingList"></div>
+          </div>
+        </div>
+
+        <div id="detail-tab-skills" class="hidden">
+          <h3 style="font-size: 1rem; margin-bottom: 10px;">All Extracted &amp; Additional Skills</h3>
+          <div id="detailExtraSkills"></div>
+        </div>
+
+        <div id="detail-tab-experience" class="hidden">
+          <div class="settings-card">
+            <div>
+              <strong>File &amp; Extraction Method</strong>
+              <div class="muted" id="detailExtractionMeta"></div>
+            </div>
+            <div>
+              <strong>Score Breakdown</strong>
+              <div class="muted" id="detailScoreSplit"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: OPEN JOB POSTINGS & APPLICANT PIPELINE -->
+      <section id="view-postings" class="panel hidden">
+        <div class="results-header">
+          <div>
+            <h2>Open Job Postings &amp; Applicant Pipeline</h2>
+            <p class="muted">Publish roles to the Applicant Portal, inspect submissions, rank applicants, and shortlist candidates.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="refreshPostingsBtn">Refresh Postings</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 14px; align-items: end;">
+          <div class="field-group" style="margin-bottom: 0;">
+            <label for="publishTitle">Job Title</label>
+            <input id="publishTitle" type="text" />
+          </div>
+          <div class="field-group" style="margin-bottom: 0;">
+            <label for="publishDept">Department</label>
+            <input id="publishDept" type="text" value="Engineering" />
+          </div>
+          <button type="button" class="btn btn-primary" id="publishRoleBtn">Publish Current JD</button>
+        </div>
+
+        <div class="banner hidden" id="portalStatusBanner" role="status" aria-live="polite"></div>
+        <div id="recruiterPostingsList" style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+          <p class="muted">No job postings published yet.</p>
+        </div>
+      </section>
+
+      <!-- VIEW 5: USER PROFILE & ACCOUNT SETTINGS -->
+      <section id="view-profile" class="hidden" aria-labelledby="profilePageHeading">
+        <div class="results-header">
+          <div>
+            <h2 id="profilePageHeading" style="font-size: 1.35rem;">User Profile</h2>
+            <p class="muted">Manage your personal details, professional identity, preferences, security, and privacy.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-primary" id="editProfileBtn">Edit Profile</button>
+            <button type="button" class="btn btn-primary hidden" id="saveProfileBtn">Save Changes</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelProfileBtn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="banner hidden" id="profileBanner" role="alert" aria-live="assertive" style="margin-bottom: 14px;"></div>
+
+        <form id="profileForm" class="profile-sections" novalidate>
+          <!-- 1. Personal Information -->
+          <div class="profile-card" id="sec-personal">
+            <div class="profile-card-head">
+              <div>
+                <h3>Personal Information</h3>
+                <p class="muted">Your account identity and contact details</p>
+              </div>
+            </div>
+
+            <div class="avatar-upload-row">
+              <div class="avatar-lg" id="profileAvatarPreview">NH</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <button type="button" class="btn btn-secondary btn-sm" id="uploadAvatarBtn">Upload Profile Image</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="removeAvatarBtn">Remove Image</button>
+                <span class="muted">PNG, JPEG, or WebP (max 350 KB)</span>
+              </div>
+            </div>
+
+            <div class="profile-form-grid">
+              <div class="field-group">
+                <label for="profFullName">Full Name *</label>
+                <input id="profFullName" type="text" disabled required />
+              </div>
+              <div class="field-group">
+                <label for="profEmail">Email Address *</label>
+                <input id="profEmail" type="email" disabled required />
+              </div>
+              <div class="field-group hidden" id="emailReauthWrap">
+                <label for="profEmailPassword">Current Password (required to confirm email change)</label>
+                <input id="profEmailPassword" type="password" autocomplete="current-password" />
+              </div>
+              <div class="field-group">
+                <label for="profPhone">Phone Number</label>
+                <input id="profPhone" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profJobTitle">Job Title</label>
+                <input id="profJobTitle" type="text" disabled />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Professional Details -->
+          <div class="profile-card" id="sec-professional">
+            <div class="profile-card-head">
+              <div>
+                <h3>Professional Details</h3>
+                <p class="muted">Organization and recruiting context</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div class="field-group">
+                <label for="profCompany">Company</label>
+                <input id="profCompany" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profDepartment">Department</label>
+                <input id="profDepartment" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profDesignation">Designation</label>
+                <input id="profDesignation" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profLocation">Location</label>
+                <input id="profLocation" type="text" disabled />
+              </div>
+              <div class="field-group full-span">
+                <label for="profBio">Bio</label>
+                <textarea id="profBio" rows="3" style="min-height: 90px;" disabled></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Account Information -->
+          <div class="profile-card" id="sec-account-info">
+            <div class="profile-card-head">
+              <div>
+                <h3>Account Information</h3>
+                <p class="muted">Read-only account attributes managed by Nexus Hire</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div>
+                <div class="muted">Account Role / Type</div>
+                <strong id="infoAccountRole" style="text-transform: capitalize;">Recruiter</strong>
+              </div>
+              <div>
+                <div class="muted">Account Creation Date</div>
+                <strong id="infoCreatedAt">—</strong>
+              </div>
+              <div>
+                <div class="muted">Email Verification Status</div>
+                <div style="margin-top: 4px;"><span class="chip chip-match" id="infoVerifyStatus">Verified</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Preferences -->
+          <div class="profile-card" id="sec-preferences">
+            <div class="profile-card-head">
+              <div>
+                <h3>Preferences</h3>
+                <p class="muted">Display, notification, and default screening settings</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div class="field-group">
+                <label for="prefTheme">Theme</label>
+                <select id="prefTheme" disabled>
+                  <option value="light">Light (Default)</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="prefKwWeight">Default Screening Keyword Weight: <strong id="prefKwLabel">55%</strong></label>
+                <input id="prefKwWeight" type="range" min="0" max="100" value="55" disabled style="accent-color: var(--primary);" />
+              </div>
+              <div class="field-group full-span" style="display: flex; flex-wrap: wrap; gap: 18px;">
+                <label class="checkbox-label">
+                  <input id="prefEmailNotif" type="checkbox" disabled />
+                  <span>Email notifications</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="prefAppUpdates" type="checkbox" disabled />
+                  <span>Applicant submission alerts</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="prefSecurityAlerts" type="checkbox" disabled />
+                  <span>Security alerts</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <!-- 5. Security -->
+        <div class="profile-card" id="sec-security" style="margin-top: 18px;">
+          <div class="profile-card-head">
+            <div>
+              <h3>Security</h3>
+              <p class="muted">Password management, connected login providers, and active sessions</p>
+            </div>
+            <span class="chip chip-extra" id="secGoogleStatus">Google: Not connected</span>
+          </div>
+
+          <div id="changePwWrap">
+            <h4 style="font-size: 0.96rem; margin-bottom: 10px;">Change Password</h4>
+            <form id="changePwForm" style="max-width: 440px;">
+              <div class="field-group">
+                <label for="curPwInput">Current Password</label>
+                <input id="curPwInput" type="password" required />
+              </div>
+              <div class="field-group">
+                <label for="newPwInput">New Password</label>
+                <input id="newPwInput" type="password" required />
+              </div>
+              <div class="field-group">
+                <label for="confirmNewPwInput">Confirm New Password</label>
+                <input id="confirmNewPwInput" type="password" required />
+              </div>
+              <button type="submit" class="btn btn-primary" id="changePwBtn">Update Password</button>
+            </form>
+            <div class="banner hidden" id="securityBanner" role="alert" aria-live="assertive"></div>
+          </div>
+
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <h4 style="font-size: 0.96rem;">Active Sessions</h4>
+                <p class="muted">Devices and browser sessions currently authorized for your account</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="revokeOthersBtn">Sign Out of Other Sessions</button>
+            </div>
+            <div id="activeSessionsList"><p class="muted">Loading sessions...</p></div>
+          </div>
+        </div>
+
+        <!-- 6. Privacy -->
+        <div class="profile-card" id="sec-privacy" style="margin-top: 18px;">
+          <div class="profile-card-head">
+            <div>
+              <h3>Privacy</h3>
+              <p class="muted">Export your personal account information or permanently delete your account</p>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div>
+              <strong>Export Account Data</strong>
+              <div class="muted">Download your personal profile, preferences, and session metadata (excludes candidate resumes).</div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="exportDataBtn">Export JSON</button>
+          </div>
+
+          <div class="danger-box">
+            <strong style="color: var(--danger);">Delete Account</strong>
+            <p class="muted" style="margin: 4px 0 12px;">Permanently delete your Nexus Hire account, sessions, and postings. This action cannot be undone.</p>
+            <div class="profile-form-grid" style="max-width: 560px;">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label for="deleteConfirmInput">Type DELETE to confirm</label>
+                <input id="deleteConfirmInput" type="text" />
+              </div>
+              <div class="field-group" id="deletePwWrap" style="margin-bottom: 0;">
+                <label for="deletePwInput">Current Password</label>
+                <input id="deletePwInput" type="password" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="deleteAccountBtn" style="margin-top: 12px; color: var(--danger); border-color: rgba(220,38,38,0.35);">Delete My Account</button>
+            <div class="banner hidden" id="privacyBanner" role="alert" aria-live="assertive"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Help & Support Modal -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 id="helpTitle">Help &amp; Support</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeHelpBtn">Close</button>
+      </div>
+      <p class="muted" style="line-height: 1.55;">
+        Nexus Hire supports multi-format resume uploads (PDF, DOCX, Images with OCR, Text, HTML, and ZIP archives),
+        AI role classification, hybrid JD scoring, and role-based Applicant Portal workflows.
+      </p>
+      <p class="muted" style="margin-top: 10px; line-height: 1.55;">
+        For password resets or verification issues, verify SMTP settings in backend <code>.env</code> or use Google OAuth sign-in.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function buildStructuredJD({
+      title,
+      department,
+      experience,
+      employmentType = "Full-time",
+      workMode = "On-site / Hybrid",
+      location = "Hyderabad, India",
+      reportsTo,
+      about,
+      responsibilities,
+      required,
+      preferred,
+      lookFor
+    }) {
+      return [
+        `# Job Description: ${title}`,
+        ``,
+        `**Job Title:** ${title}`,
+        `**Department:** ${department}`,
+        `**Experience:** ${experience}`,
+        `**Employment Type:** ${employmentType}`,
+        `**Work Mode:** ${workMode}`,
+        `**Location:** ${location}`,
+        `**Reports To:** ${reportsTo}`,
+        ``,
+        `## About the Role`,
+        about,
+        ``,
+        `## Key Responsibilities`,
+        ...responsibilities.map((item) => `- ${item}`),
+        ``,
+        `## Required Qualifications & Skills`,
+        ...required.map((item) => `- ${item}`),
+        ``,
+        `## Preferred / Nice-to-Have`,
+        ...preferred.map((item) => `- ${item}`),
+        ``,
+        `## What We Look For`,
+        lookFor
+      ].join("\n");
+    }
+
+    const PRESETS = {
+      py_jr: {
+        jd: buildStructuredJD({
+          title: "Junior Python Developer",
+          department: "Engineering",
+          experience: "0–2 years",
+          reportsTo: "Software Engineering Lead",
+          about: "We are looking for a motivated Junior Python Developer to build, test, and maintain backend services, APIs, and automation workflows.",
+          responsibilities: [
+            "Write clean, modular, well-tested Python code for REST APIs and data pipelines.",
+            "Integrate relational databases using SQL and handle JSON payloads cleanly.",
+            "Debug defects, write unit tests, and collaborate through Git workflows."
+          ],
+          required: [
+            "Strong foundations in Python (3.9+).",
+            "Working knowledge of REST APIs, JSON, and SQL databases.",
+            "Familiarity with Git and core CS fundamentals."
+          ],
+          preferred: [
+            "Exposure to FastAPI, Flask, Django, Docker, or Linux."
+          ],
+          lookFor: "Ownership mindset, problem-solving ability, and clean readable code."
+        }),
+        skills: "Python, REST APIs, JSON, SQL, Git"
+      },
+      ds: {
+        jd: buildStructuredJD({
+          title: "Data Scientist",
+          department: "Data & Analytics",
+          experience: "2–5 years",
+          reportsTo: "Head of Data Science",
+          about: "Design predictive models, run statistical analysis, and deliver production-ready machine learning workflows.",
+          responsibilities: [
+            "Develop supervised and unsupervised machine learning models using Python and Scikit-Learn.",
+            "Perform exploratory data analysis with Pandas and NumPy and query SQL data warehouses."
+          ],
+          required: [
+            "Strong proficiency in Python, SQL, Pandas, NumPy, and Scikit-Learn.",
+            "Experience with Machine Learning, statistical modeling, and data visualization."
+          ],
+          preferred: [
+            "Experience with NLP, TensorFlow, PyTorch, or Deep Learning."
+          ],
+          lookFor: "Strong analytical rigor and clear communication of model insights."
+        }),
+        skills: "Python, SQL, Machine Learning, Pandas, Scikit-Learn, Statistics"
+      },
+      fe: {
+        jd: buildStructuredJD({
+          title: "Frontend Developer",
+          department: "Product Engineering",
+          experience: "1–4 years",
+          reportsTo: "Frontend Architecture Lead",
+          about: "Craft responsive, accessible web interfaces with React, TypeScript, and modern CSS.",
+          responsibilities: [
+            "Build reusable React components backed by REST APIs.",
+            "Optimize accessibility, Core Web Vitals, and cross-browser responsiveness."
+          ],
+          required: [
+            "Strong proficiency in React, TypeScript, JavaScript, HTML, and CSS.",
+            "Experience integrating REST APIs and Git workflows."
+          ],
+          preferred: [
+            "Experience with Next.js, Tailwind, or Redux."
+          ],
+          lookFor: "Sharp eye for UI craft, state architecture, and frontend performance."
+        }),
+        skills: "React, TypeScript, JavaScript, HTML, CSS, REST APIs, Git"
+      },
+      be: {
+        jd: buildStructuredJD({
+          title: "Backend Developer",
+          department: "Platform Engineering",
+          experience: "2–5 years",
+          reportsTo: "Principal Backend Architect",
+          about: "Architect reliable APIs, data pipelines, and containerized microservices.",
+          responsibilities: [
+            "Design scalable backend APIs with Python, FastAPI/Django or Node.js.",
+            "Optimize SQL queries and deploy containerized workloads with Docker."
+          ],
+          required: [
+            "Proficiency in Python or Node.js, FastAPI/Django, PostgreSQL/SQL, Docker, and Git.",
+            "Experience building secure REST APIs."
+          ],
+          preferred: [
+            "Experience with Kubernetes, Redis, AWS, or Microservices."
+          ],
+          lookFor: "Strong system design instincts and production reliability discipline."
+        }),
+        skills: "Python, FastAPI, SQL, PostgreSQL, Docker, REST APIs, Git"
+      },
+      fsj: {
+        jd: buildStructuredJD({
+          title: "Full Stack Java Developer",
+          department: "Enterprise Applications",
+          experience: "2–5 years",
+          reportsTo: "Engineering Manager",
+          about: "Build scalable Java Spring Boot services paired with modern React/Angular web applications.",
+          responsibilities: [
+            "Develop REST microservices using Java and Spring Boot.",
+            "Build responsive frontend views in React or Angular backed by SQL databases."
+          ],
+          required: [
+            "Strong proficiency in Java, Spring Boot, SQL, React or Angular, and REST APIs.",
+            "Working experience with Git and Microservices."
+          ],
+          preferred: [
+            "Exposure to Docker, Jenkins, or Cloud deployment."
+          ],
+          lookFor: "End-to-end ownership from SQL schema through frontend UX."
+        }),
+        skills: "Java, Spring Boot, React, SQL, REST APIs, Git"
+      },
+      aiml: {
+        jd: buildStructuredJD({
+          title: "AIML Engineer",
+          department: "Applied AI",
+          experience: "1–4 years",
+          reportsTo: "AI Lead",
+          about: "Build, evaluate, and serve NLP, LLM, and Deep Learning pipelines into production.",
+          responsibilities: [
+            "Train and fine-tune NLP and Deep Learning models with PyTorch and Transformers.",
+            "Expose ML inference services through FastAPI and Docker."
+          ],
+          required: [
+            "Strong proficiency in Python, Machine Learning, Deep Learning, PyTorch or TensorFlow, NLP, and FastAPI.",
+            "Experience with Docker and Git."
+          ],
+          preferred: [
+            "Experience with Vector Search, RAG, or Cloud ML."
+          ],
+          lookFor: "Rigorous offline evaluation balanced with pragmatic engineering."
+        }),
+        skills: "Python, Machine Learning, Deep Learning, PyTorch, NLP, FastAPI, Docker"
+      },
+      custom: { jd: "", skills: "" }
+    };
+
+    const API_BASE = (window.location.protocol.startsWith("http")
+      ? window.location.origin
+      : "http://127.0.0.1:8001").replace(/\/+$/, "");
+
+    let currentSessionId = null;
+    let lastSessionData = null;
+    let currentDetailCandidate = null;
+    let currentProfile = null;
+    let isEditingProfile = false;
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
+    }
+
+    function initials(name) {
+      const parts = String(name || "NH").trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return (parts[0] || "NH").slice(0, 2).toUpperCase();
+    }
+
+    function switchView(viewName, focusSectionId) {
+      const resolved = viewName === "settings" ? "profile" : viewName;
+      const allViews = ["dashboard", "results", "candidate-detail", "postings", "profile"];
+      allViews.forEach((v) => {
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.toggle("hidden", v !== resolved);
+      });
+
+      document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+        const nav = btn.dataset.view;
+        btn.classList.toggle(
+          "active",
+          nav === viewName || (resolved === "candidate-detail" && nav === "results") || (resolved === "profile" && nav === "settings")
+        );
+      });
+
+      if (resolved === "postings") {
+        loadRecruiterPostings();
+      } else if (resolved === "profile") {
+        loadProfileData();
+        if (focusSectionId) {
+          setTimeout(() => {
+            const target = document.getElementById(focusSectionId);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        }
+      }
+    }
+
+    function closeProfileMenu() {
+      document.getElementById("profileDropdown").classList.add("hidden");
+      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", "false");
+    }
+
+    function setBanner(boxId, type, message) {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      if (!message) {
+        box.className = "banner hidden";
+        box.textContent = "";
+        return;
+      }
+      box.className = `banner ${type}`;
+      box.textContent = message;
+    }
+
+    async function ensureAuthenticatedRecruiter() {
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+        if (res.status === 401) {
+          window.location.href = "login.html";
+          return;
+        }
+        if (!res.ok) return;
+        const prof = await res.json();
+        if (prof.role !== "recruiter") {
+          window.location.href = "applicant.html";
+          return;
+        }
+        applyProfileToUi(prof);
+        await loadOverviewKpis();
+      } catch (_) {}
+    }
+
+    function renderAvatarInto(el, avatarData, fallbackText) {
+      if (avatarData) {
+        el.classList.add("avatar-photo");
+        el.innerHTML = `<img src="${esc(avatarData)}" alt="Profile avatar" />`;
+      } else {
+        el.classList.remove("avatar-photo");
+        el.textContent = fallbackText;
+      }
+    }
+
+    function applyProfileToUi(prof) {
+      currentProfile = prof;
+      const display = prof.full_name || prof.email;
+      const abbr = initials(display);
+      document.getElementById("welcomeHeading").textContent = `Welcome back, ${display}!`;
+      renderAvatarInto(document.getElementById("topAvatar"), prof.avatar_data, abbr);
+      renderAvatarInto(document.getElementById("profileAvatarPreview"), prof.avatar_data, abbr);
+      document.getElementById("removeAvatarBtn").classList.toggle("hidden", !prof.avatar_data);
+
+      document.getElementById("ddUserName").textContent = display;
+      document.getElementById("ddUserEmail").textContent = prof.email;
+      const ddBadge = document.getElementById("ddVerifyBadge");
+      ddBadge.textContent = prof.email_verified ? "Verified Email" : "Unverified Email";
+      ddBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
+
+      document.getElementById("profFullName").value = prof.full_name || "";
+      document.getElementById("profEmail").value = prof.email || "";
+      document.getElementById("profPhone").value = prof.phone || "";
+      document.getElementById("profJobTitle").value = prof.job_title || "";
+      document.getElementById("profCompany").value = prof.company || "";
+      document.getElementById("profDepartment").value = prof.department || "";
+      document.getElementById("profDesignation").value = prof.designation || "";
+      document.getElementById("profLocation").value = prof.location || "";
+      document.getElementById("profBio").value = prof.bio || "";
+      document.getElementById("profEmailPassword").value = "";
+      document.getElementById("emailReauthWrap").classList.add("hidden");
+
+      document.getElementById("infoAccountRole").textContent = prof.role === "recruiter" ? "Recruiter" : "Job Applicant";
+      document.getElementById("infoCreatedAt").textContent = prof.created_at || "—";
+      const infoBadge = document.getElementById("infoVerifyStatus");
+      infoBadge.textContent = prof.email_verified ? "Verified" : "Pending Verification";
+      infoBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
+
+      const prefs = prof.preferences || {};
+      const theme = prefs.theme === "dark" ? "dark" : "light";
+      document.body.setAttribute("data-theme", theme);
+      document.getElementById("prefTheme").value = theme;
+      document.getElementById("prefEmailNotif").checked = prefs.email_notifications !== false;
+      document.getElementById("prefAppUpdates").checked = prefs.application_updates !== false;
+      document.getElementById("prefSecurityAlerts").checked = prefs.security_alerts !== false;
+      const kwPct = Math.round(Number(prefs.default_keyword_weight ?? 0.55) * 100);
+      document.getElementById("prefKwWeight").value = String(kwPct);
+      document.getElementById("prefKwLabel").textContent = `${kwPct}%`;
+      document.getElementById("kwWeight").value = String(kwPct);
+      document.getElementById("kwWeightLabel").textContent = `${kwPct}%`;
+      document.getElementById("semWeightLabel").textContent = `${100 - kwPct}%`;
+
+      const gPill = document.getElementById("secGoogleStatus");
+      gPill.textContent = prof.google_connected ? "Google: Connected" : "Google: Not connected";
+      gPill.className = `chip ${prof.google_connected ? "chip-match" : "chip-extra"}`;
+
+      const hasLocalPw = prof.auth_provider === "local";
+      document.getElementById("changePwWrap").querySelector("h4").classList.toggle("hidden", !hasLocalPw);
+      document.getElementById("changePwForm").classList.toggle("hidden", !hasLocalPw);
+      document.getElementById("deletePwWrap").classList.toggle("hidden", !hasLocalPw);
+
+      renderActiveSessions(prof.active_sessions || []);
+    }
+
+    function renderActiveSessions(sessions) {
+      const box = document.getElementById("activeSessionsList");
+      if (!sessions.length) {
+        box.innerHTML = '<p class="muted">No active sessions found.</p>';
+        return;
+      }
+      box.innerHTML = sessions.map((s) => `
+        <div class="session-item">
+          <div>
+            <strong>${s.is_current ? "Current Browser Session" : "Signed-in Session"}</strong>
+            <div class="muted">Created: ${esc(s.created_at)} · Expires: ${esc(s.expires_at)}</div>
+          </div>
+          <span class="chip ${s.is_current ? "chip-match" : "chip-extra"}">${s.is_current ? "Current" : (s.remember_me ? "Remembered" : "Standard")}</span>
+        </div>
+      `).join("");
+    }
+
+    async function loadProfileData() {
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+        if (res.status === 401) {
+          window.location.href = "login.html";
+          return;
+        }
+        if (res.ok) {
+          const prof = await res.json();
+          applyProfileToUi(prof);
+        }
+      } catch (_) {}
+    }
+
+    function setProfileEditMode(editing) {
+      isEditingProfile = editing;
+      const fields = [
+        "profFullName", "profEmail", "profPhone", "profJobTitle",
+        "profCompany", "profDepartment", "profDesignation", "profLocation", "profBio",
+        "prefTheme", "prefKwWeight", "prefEmailNotif", "prefAppUpdates", "prefSecurityAlerts"
+      ];
+      fields.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !editing;
+      });
+      document.getElementById("editProfileBtn").classList.toggle("hidden", editing);
+      document.getElementById("saveProfileBtn").classList.toggle("hidden", !editing);
+      document.getElementById("cancelProfileBtn").classList.toggle("hidden", !editing);
+      if (!editing) {
+        document.getElementById("emailReauthWrap").classList.add("hidden");
+        document.getElementById("profEmailPassword").value = "";
+      }
+    }
+
+    async function loadOverviewKpis() {
+      try {
+        const [sessRes, jobsRes] = await Promise.all([
+          fetch(`${API_BASE}/api/screening/sessions`, { credentials: "include" }),
+          fetch(`${API_BASE}/api/portal/jobs?scope=mine`, { credentials: "include" })
+        ]);
+        if (sessRes.ok) {
+          const sData = await sessRes.json();
+          const sessions = sData.sessions || [];
+          document.getElementById("kpiSessions").textContent = String(sessions.length);
+        }
+        if (jobsRes.ok) {
+          const jData = await jobsRes.json();
+          const jobs = jData.jobs || [];
+          let totalShortlisted = 0;
+          for (const j of jobs.slice(0, 8)) {
+            if (j.application_count > 0) {
+              const aRes = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(j.posting_id)}/applications`, {
+                credentials: "include"
+              });
+              if (aRes.ok) {
+                const aData = await aRes.json();
+                totalShortlisted += (aData.applications || []).filter((a) => a.status === "shortlisted").length;
+              }
+            }
+          }
+          document.getElementById("kpiShortlisted").textContent = String(totalShortlisted);
+        }
+      } catch (_) {}
+    }
+
+    async function loadSavedSessions() {}
+
+    function renderBarList(elId, entries, fillClass) {
+      const box = document.getElementById(elId);
+      if (!entries.length) {
+        box.innerHTML = '<p class="muted">No data</p>';
+        return;
+      }
+      const maxVal = Math.max(...entries.map(([, v]) => v), 1);
+      box.innerHTML = entries
+        .map(([label, val]) => `
+          <div class="bar-row">
+            <div class="bar-label"><span>${esc(label)}</span><strong>${val}</strong></div>
+            <div class="bar-track"><div class="${fillClass}" style="width:${((val / maxVal) * 100).toFixed(0)}%"></div></div>
+          </div>
+        `).join("");
+    }
+
+    function renderAnalytics(candidates) {
+      const panel = document.getElementById("analyticsPanel");
+      if (!candidates.length) {
+        panel.classList.add("hidden");
+        return;
+      }
+      panel.classList.remove("hidden");
+
+      const roleCounts = new Map();
+      const missCounts = new Map();
+      for (const c of candidates) {
+        roleCounts.set(c.predicted_role, (roleCounts.get(c.predicted_role) || 0) + 1);
+        for (const m of c.missing_skills || []) {
+          missCounts.set(m, (missCounts.get(m) || 0) + 1);
+        }
+      }
+      renderBarList("roleChart", Array.from(roleCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5), "bar-fill-role");
+      renderBarList("missingChart", Array.from(missCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5), "bar-fill-miss");
+
+      const splitBox = document.getElementById("scoreSplitChart");
+      splitBox.innerHTML = candidates.slice(0, 4).map((c) => {
+        const name = c.candidate_name && c.candidate_name !== "Not specified" ? c.candidate_name : c.candidate_id;
+        return `
+          <div class="bar-row">
+            <div class="bar-label"><span>${esc(name)}</span><span>KW ${c.keyword_score.toFixed(0)}% · Sem ${c.semantic_score.toFixed(0)}%</span></div>
+            <div class="bar-track">
+              <div class="bar-fill-kw" style="width:${(c.keyword_score / 2).toFixed(0)}%"></div>
+              <div class="bar-fill-sem" style="width:${(c.semantic_score / 2).toFixed(0)}%"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderResults(session) {
+      if (!session) return;
+      lastSessionData = session;
+      const candidates = session.ranked_candidates || [];
+      const skipped = session.skipped_files || [];
+      const filter = document.getElementById("filterInput").value.trim().toLowerCase();
+
+      document.getElementById("kpiRankedSub").textContent = `${candidates.length} ranked (${skipped.length} skipped)`;
+      document.getElementById("kpiAvgScore").textContent = candidates.length
+        ? `${(candidates.reduce((a, c) => a + c.overall_score, 0) / candidates.length).toFixed(1)}%`
+        : "—";
+      document.getElementById("kpiTopScoreSub").textContent = candidates.length
+        ? `Top score: ${candidates[0].overall_score.toFixed(1)}%`
+        : "Top score: —";
+      document.getElementById("kpiTopRole").textContent = candidates.length ? candidates[0].predicted_role : "—";
+      document.getElementById("kpiBackendSub").textContent = `Backend: ${session.scoring_backend}`;
+      document.getElementById("resultsSubtitle").textContent =
+        `${candidates.length} candidate(s) ranked · Scoring backend: ${session.scoring_backend}`;
+
+      document.getElementById("exportBtn").disabled = !currentSessionId || candidates.length === 0;
+
+      const tbody = document.getElementById("resultsBody");
+      const filtered = candidates.filter((c) => {
+        if (!filter) return true;
+        return `${c.candidate_id} ${c.candidate_name || ""} ${c.filename} ${c.predicted_role} ${c.matched_skills.join(" ")} ${c.qualification}`
+          .toLowerCase()
+          .includes(filter);
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map((c) => {
+          const displayName = c.candidate_name && c.candidate_name !== "Not specified" ? c.candidate_name : c.candidate_id;
+          const expExtra = c.experience_years && c.experience_years !== "Not specified"
+            ? `${c.experience_level} (${c.experience_years})`
+            : c.experience_level;
+          return `
+            <tr>
+              <td><span class="rank-badge ${c.rank === 1 ? "rank-1" : ""}">${c.rank}</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="avatar-circle" style="width:32px; height:32px; font-size:0.76rem; flex-shrink:0;">${esc(initials(displayName))}</span>
+                  <div>
+                    <strong>${esc(displayName)}</strong>
+                    <div class="muted">${esc(c.filename)} · ${esc(c.extraction_method || "pdf_text")}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="role-pill">${esc(c.predicted_role)}</span></td>
+              <td>
+                <strong>${c.overall_score.toFixed(1)}%</strong>
+                <div class="score-bar"><div class="score-fill" style="width:${Math.min(100, c.overall_score).toFixed(0)}%"></div></div>
+              </td>
+              <td><div class="chip-list">${c.matched_skills.length ? c.matched_skills.slice(0, 4).map((s) => `<span class="chip chip-match">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
+              <td><div class="chip-list">${c.missing_skills.length ? c.missing_skills.slice(0, 3).map((s) => `<span class="chip chip-miss">${esc(s)}</span>`).join("") : '<span class="muted">All matched</span>'}</div></td>
+              <td>${esc(expExtra)}</td>
+              <td><button type="button" class="btn btn-primary btn-sm view-cand-btn" data-cid="${esc(c.candidate_id)}">View</button></td>
+            </tr>`;
+        }).join("");
+
+        tbody.querySelectorAll(".view-cand-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cand = candidates.find((x) => x.candidate_id === btn.dataset.cid);
+            if (cand) openCandidateDetail(cand);
+          });
+        });
+      }
+
+      const evalBar = document.getElementById("evaluatedSkillsBar");
+      const reqList = session.required_skills || [];
+      if (reqList.length) {
+        evalBar.classList.remove("hidden");
+        evalBar.textContent = `Evaluated Required Skills (${reqList.length}): ${reqList.join(", ")}`;
+      } else {
+        evalBar.classList.add("hidden");
+      }
+
+      const skippedPanel = document.getElementById("skippedPanel");
+      const skippedList = document.getElementById("skippedList");
+      if (skipped.length) {
+        skippedPanel.classList.remove("hidden");
+        skippedList.innerHTML = skipped.map((s) => `<li><strong>${esc(s.filename)}</strong> [${esc(s.status)}]: ${esc(s.reason)}</li>`).join("");
+      } else {
+        skippedPanel.classList.add("hidden");
+      }
+
+      renderAnalytics(candidates);
+    }
+
+    function openCandidateDetail(c) {
+      currentDetailCandidate = c;
+      const displayName = c.candidate_name && c.candidate_name !== "Not specified" ? c.candidate_name : c.candidate_id;
+      document.getElementById("detailAvatar").textContent = initials(displayName);
+      document.getElementById("detailName").textContent = displayName;
+      document.getElementById("detailRoleSub").textContent = `${c.predicted_role} · ${c.predicted_category}`;
+      document.getElementById("detailRankBadge").textContent = `Rank #${c.rank}`;
+      document.getElementById("detailMatchPct").textContent = `${c.overall_score.toFixed(1)}% Match`;
+      document.getElementById("detailSummaryText").textContent = c.score_explanation;
+      document.getElementById("detailExpText").textContent =
+        c.experience_years && c.experience_years !== "Not specified"
+          ? `${c.experience_level} (${c.experience_years})`
+          : c.experience_level;
+      document.getElementById("detailQualText").textContent = c.qualification;
+
+      document.getElementById("detailMatchedList").innerHTML = (c.matched_skills || []).length
+        ? c.matched_skills.map((s) => `<div class="skill-bullet"><span class="chip chip-match">&#10003;</span><span>${esc(s)}</span></div>`).join("")
+        : '<p class="muted">No required skills matched.</p>';
+
+      document.getElementById("detailMissingList").innerHTML = (c.missing_skills || []).length
+        ? c.missing_skills.map((s) => `<div class="skill-bullet"><span class="chip chip-miss">!</span><span>${esc(s)}</span></div>`).join("")
+        : '<p class="muted">All required skills matched.</p>';
+
+      const extra = c.additional_skills || [];
+      document.getElementById("detailExtraSkills").innerHTML = extra.length
+        ? `<div class="chip-list">${extra.map((s) => `<span class="chip chip-extra">${esc(s)}</span>`).join("")}</div>`
+        : '<p class="muted">No extra skills detected.</p>';
+
+      document.getElementById("detailExtractionMeta").textContent = `${c.filename} (${c.extraction_method || "pdf_text"})`;
+      document.getElementById("detailScoreSplit").textContent =
+        `Keyword Score: ${c.keyword_score.toFixed(1)}% · Semantic Score: ${c.semantic_score.toFixed(1)}%`;
+
+      switchDetailTab("overview");
+      switchView("candidate-detail");
+    }
+
+    function switchDetailTab(tab) {
+      ["overview", "skills", "experience"].forEach((t) => {
+        document.getElementById(`detail-tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("[data-detail-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.detailTab === tab);
+      });
+    }
+
+    function switchSettingsTab(tab) {
+      ["account", "security", "system"].forEach((t) => {
+        document.getElementById(`settings-tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.settingsTab === tab);
+      });
+    }
+
+    async function runScreening() {
+      const jd = document.getElementById("jdText").value.trim();
+      const files = document.getElementById("pdfUpload").files;
+      const reqSkills = document.getElementById("reqSkills").value.trim();
+      const kwVal = Number(document.getElementById("kwWeight").value) / 100;
+      const semVal = (100 - Number(document.getElementById("kwWeight").value)) / 100;
+
+      if (jd.length < 10) {
+        setBanner("statusBanner", "error", "Please enter a job description with at least 10 characters.");
+        return;
+      }
+      if (!files.length) {
+        setBanner("statusBanner", "error", "Please select or drop at least one resume file.");
+        return;
+      }
+
+      const btn = document.getElementById("screenBtn");
+      btn.disabled = true;
+      btn.textContent = "Screening...";
+      setBanner("statusBanner", "info", `Screening ${files.length} resume file(s)...`);
+
+      try {
+        const fd = new FormData();
+        fd.append("job_description", jd);
+        if (reqSkills) fd.append("required_skills", reqSkills);
+        fd.append("keyword_weight", kwVal.toFixed(2));
+        fd.append("semantic_weight", semVal.toFixed(2));
+        for (const f of files) fd.append("files", f);
+
+        const res = await fetch(`${API_BASE}/api/screening/screen`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+          body: fd
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          if (res.status === 401) {
+            window.location.href = "login.html";
+            return;
+          }
+          throw new Error(err.detail || `Server error (${res.status})`);
+        }
+        const data = await res.json();
+        currentSessionId = data.session_id;
+        renderResults(data);
+        setBanner("statusBanner", "", "");
+        await loadOverviewKpis();
+        switchView("results");
+      } catch (err) {
+        setBanner("statusBanner", "error", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Start Screening →";
+      }
+    }
+
+    async function loadRecruiterPostings() {
+      const list = document.getElementById("recruiterPostingsList");
+      try {
+        const res = await fetch(`${API_BASE}/api/portal/jobs?scope=mine`, { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const jobs = data.jobs || [];
+        if (!jobs.length) {
+          list.innerHTML = '<p class="muted">No job postings published yet. Enter a title and click Publish Current JD.</p>';
+          return;
+        }
+        list.innerHTML = jobs.map((j) => `
+          <div style="background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 14px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <strong>${esc(j.title)}</strong>
+                <span class="muted">· ${esc(j.department)} · ${Number(j.application_count || 0)} applicant(s)</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <span class="chip ${j.status === "open" ? "chip-match" : "chip-extra"}">${esc(j.status)}</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="viewPostingApplications('${esc(j.posting_id)}')">View Applicants</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="rankPostingApplicants('${esc(j.posting_id)}')">Rank Applicants</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="togglePostingStatus('${esc(j.posting_id)}', '${j.status === "open" ? "closed" : "open"}')">${j.status === "open" ? "Close" : "Reopen"}</button>
+                <button type="button" class="btn btn-secondary btn-sm" style="color:var(--danger);" onclick="deletePosting('${esc(j.posting_id)}')">Delete</button>
+              </div>
+            </div>
+            <div id="apps-${esc(j.posting_id)}" class="hidden" style="margin-top: 12px;"></div>
+          </div>
+        `).join("");
+      } catch (_) {}
+    }
+
+    async function viewPostingApplications(postingId) {
+      const box = document.getElementById(`apps-${postingId}`);
+      if (!box) return;
+      if (!box.classList.contains("hidden") && box.dataset.loaded === "1") {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      box.innerHTML = '<p class="muted">Loading applications...</p>';
+      try {
+        const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}/applications`, { credentials: "include" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          box.innerHTML = `<p class="muted">${esc(data.detail || "Could not load applications.")}</p>`;
+          return;
+        }
+        const apps = data.applications || [];
+        box.dataset.loaded = "1";
+        if (!apps.length) {
+          box.innerHTML = '<p class="muted">No applications submitted for this posting yet.</p>';
+          return;
+        }
+        box.innerHTML = `
+          <div class="table-wrap" style="background:#ffffff;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Applicant</th>
+                  <th>Resume</th>
+                  <th>AI Match</th>
+                  <th>Predicted Role</th>
+                  <th>Status</th>
+                  <th>Decision</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${apps.map((a) => `
+                  <tr>
+                    <td><strong>${esc(a.applicant_name)}</strong><div class="muted">${esc(a.applicant_email)}</div></td>
+                    <td>${esc(a.resume_filename)}</td>
+                    <td><strong>${Number(a.ai_match_score).toFixed(1)}%</strong></td>
+                    <td><span class="role-pill">${esc(a.predicted_role)}</span></td>
+                    <td><span class="chip ${a.status === "shortlisted" ? "chip-match" : a.status === "rejected" ? "chip-danger" : "chip-extra"}">${esc(a.status)}</span></td>
+                    <td style="display:flex; gap:6px;">
+                      <button type="button" class="btn btn-soft btn-sm" onclick="updateAppStatus('${esc(a.application_id)}', 'shortlisted', '${esc(postingId)}')">Shortlist</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="updateAppStatus('${esc(a.application_id)}', 'rejected', '${esc(postingId)}')">Reject</button>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } catch (err) {
+        box.innerHTML = `<p class="muted">Error: ${esc(err.message)}</p>`;
+      }
+    }
+
+    async function updateAppStatus(applicationId, status, postingId) {
+      const res = await fetch(`${API_BASE}/api/portal/applications/${encodeURIComponent(applicationId)}/status`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("portalStatusBanner", "error", data.detail || "Could not update status.");
+        return;
+      }
+      setBanner("portalStatusBanner", "success", `Updated applicant status to ${status}.`);
+      const box = document.getElementById(`apps-${postingId}`);
+      if (box) {
+        box.dataset.loaded = "0";
+        box.classList.add("hidden");
+      }
+      await Promise.all([viewPostingApplications(postingId), loadOverviewKpis()]);
+    }
+
+    async function rankPostingApplicants(postingId) {
+      setBanner("portalStatusBanner", "info", "Ranking submitted applicant resumes with Nexus Hire AI...");
+      const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}/rank-applicants`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("portalStatusBanner", "error", data.detail || `Ranking failed (${res.status}).`);
+        return;
+      }
+      currentSessionId = data.session_id;
+      renderResults(data);
+      setBanner("portalStatusBanner", "", "");
+      switchView("results");
+    }
+
+    async function togglePostingStatus(postingId, nextStatus) {
+      await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      await loadRecruiterPostings();
+    }
+
+    async function deletePosting(postingId) {
+      await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      await Promise.all([loadRecruiterPostings(), loadOverviewKpis()]);
+    }
+
+    async function logoutUser() {
+      try {
+        await fetch(`${API_BASE}/api/auth/logout`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+        });
+      } finally {
+        window.location.href = "login.html";
+      }
+    }
+
+    window.viewPostingApplications = viewPostingApplications;
+    window.updateAppStatus = updateAppStatus;
+    window.rankPostingApplicants = rankPostingApplicants;
+    window.togglePostingStatus = togglePostingStatus;
+    window.deletePosting = deletePosting;
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll("[data-detail-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchDetailTab(btn.dataset.detailTab));
+    });
+
+    // Top-right profile dropdown wiring
+    document.getElementById("profileMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById("profileDropdown");
+      const open = dd.classList.contains("hidden");
+      dd.classList.toggle("hidden", !open);
+      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("profileMenuWrap").contains(e.target)) closeProfileMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeProfileMenu();
+        document.getElementById("helpModal").classList.add("hidden");
+      }
+    });
+    document.getElementById("menuViewProfile").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-personal");
+    });
+    document.getElementById("menuAccountSettings").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-preferences");
+    });
+    document.getElementById("menuSecurity").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-security");
+    });
+    document.getElementById("menuHelpSupport").addEventListener("click", () => {
+      closeProfileMenu();
+      document.getElementById("helpModal").classList.remove("hidden");
+    });
+    document.getElementById("closeHelpBtn").addEventListener("click", () => {
+      document.getElementById("helpModal").classList.add("hidden");
+    });
+
+    document.getElementById("backToResultsBtn").addEventListener("click", () => switchView("results"));
+    document.getElementById("newSearchBtn").addEventListener("click", () => switchView("dashboard"));
+    document.getElementById("sidebarQuickScreenBtn").addEventListener("click", () => {
+      switchView("dashboard");
+      document.getElementById("jdText").focus();
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        document.getElementById("jdText").value = p.jd;
+        document.getElementById("reqSkills").value = p.skills;
+      });
+    });
+
+    document.getElementById("kwWeight").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      document.getElementById("kwWeightLabel").textContent = `${val}%`;
+      document.getElementById("semWeightLabel").textContent = `${100 - val}%`;
+    });
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("pdfUpload");
+    function updateFileLabel(files) {
+      const count = files.length;
+      document.getElementById("fileSummary").textContent = count
+        ? `${count} file(s) selected: ${Array.from(files).map((f) => f.name).join(", ")}`
+        : "No resume files selected.";
+    }
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        updateFileLabel(fileInput.files);
+      }
+    });
+    fileInput.addEventListener("change", (e) => updateFileLabel(e.target.files));
+
+    document.getElementById("screenBtn").addEventListener("click", runScreening);
+    document.getElementById("filterInput").addEventListener("input", () => renderResults(lastSessionData));
+
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      if (!currentSessionId) return;
+      const res = await fetch(`${API_BASE}/api/screening/results/${currentSessionId}/export`, { credentials: "include" });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "NexusHire_Ranked_Results.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      fileInput.value = "";
+      updateFileLabel([]);
+      setBanner("statusBanner", "", "");
+    });
+
+    document.getElementById("refreshPostingsBtn").addEventListener("click", loadRecruiterPostings);
+    document.getElementById("publishRoleBtn").addEventListener("click", async () => {
+      const title = document.getElementById("publishTitle").value.trim();
+      const department = document.getElementById("publishDept").value.trim() || "Engineering";
+      const jd = document.getElementById("jdText").value.trim();
+      const reqSkillsRaw = document.getElementById("reqSkills").value.trim();
+      if (title.length < 2) {
+        setBanner("portalStatusBanner", "error", "Enter a Job Title (at least 2 characters) to publish.");
+        return;
+      }
+      if (jd.length < 10) {
+        setBanner("portalStatusBanner", "error", "Enter a Job Description on Dashboard / Screen Candidates before publishing.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/portal/jobs`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({
+          title,
+          department,
+          job_description: jd,
+          required_skills: reqSkillsRaw ? reqSkillsRaw.split(",").map((s) => s.trim()).filter(Boolean) : null
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("portalStatusBanner", "error", data.detail || "Could not publish role.");
+        return;
+      }
+      document.getElementById("publishTitle").value = "";
+      setBanner("portalStatusBanner", "success", `Published "${data.job.title}" to Applicant Portal.`);
+      await loadRecruiterPostings();
+    });
+
+    // Profile Edit / Save / Cancel & Avatar / Security / Privacy handlers
+    document.getElementById("editProfileBtn").addEventListener("click", () => {
+      setBanner("profileBanner", "", "");
+      setProfileEditMode(true);
+    });
+    document.getElementById("cancelProfileBtn").addEventListener("click", () => {
+      if (currentProfile) applyProfileToUi(currentProfile);
+      setProfileEditMode(false);
+      setBanner("profileBanner", "", "");
+    });
+    document.getElementById("profEmail").addEventListener("input", () => {
+      if (!currentProfile || currentProfile.auth_provider !== "local") return;
+      const changed = document.getElementById("profEmail").value.trim().toLowerCase() !== currentProfile.email.toLowerCase();
+      document.getElementById("emailReauthWrap").classList.toggle("hidden", !changed);
+    });
+    document.getElementById("prefKwWeight").addEventListener("input", (e) => {
+      document.getElementById("prefKwLabel").textContent = `${e.target.value}%`;
+    });
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const full_name = document.getElementById("profFullName").value.trim();
+      const email = document.getElementById("profEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("profPhone").value.trim();
+      if (full_name.length < 2) {
+        setBanner("profileBanner", "error", "Full name must be at least 2 characters.");
+        return;
+      }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setBanner("profileBanner", "error", "Please enter a valid email address.");
+        return;
+      }
+      if (phone && !/^[+\d\s().-]{7,20}$/.test(phone)) {
+        setBanner("profileBanner", "error", "Phone number must be 7–20 valid characters or left blank.");
+        return;
+      }
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      setBanner("profileBanner", "info", "Saving profile changes...");
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+          body: JSON.stringify({
+            full_name,
+            email,
+            current_password: document.getElementById("profEmailPassword").value || null,
+            phone,
+            job_title: document.getElementById("profJobTitle").value.trim(),
+            company: document.getElementById("profCompany").value.trim(),
+            department: document.getElementById("profDepartment").value.trim(),
+            designation: document.getElementById("profDesignation").value.trim(),
+            location: document.getElementById("profLocation").value.trim(),
+            bio: document.getElementById("profBio").value.trim(),
+            preferences: {
+              theme: document.getElementById("prefTheme").value,
+              email_notifications: document.getElementById("prefEmailNotif").checked,
+              application_updates: document.getElementById("prefAppUpdates").checked,
+              security_alerts: document.getElementById("prefSecurityAlerts").checked,
+              default_keyword_weight: Number(document.getElementById("prefKwWeight").value) / 100
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setBanner("profileBanner", "error", data.detail || `Could not save profile (HTTP ${res.status}).`);
+          return;
+        }
+        applyProfileToUi(data);
+        setProfileEditMode(false);
+        setBanner(
+          "profileBanner",
+          "success",
+          data.email_verification_sent
+            ? "Profile saved. A verification link was sent to your new email address."
+            : "Profile changes saved."
+        );
+      } catch (err) {
+        setBanner("profileBanner", "error", `Save failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
+
+    document.getElementById("uploadAvatarBtn").addEventListener("click", () => {
+      document.getElementById("avatarFileInput").click();
+    });
+    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("file", f);
+      setBanner("profileBanner", "info", "Uploading profile image...");
+      const res = await fetch(`${API_BASE}/api/profile/avatar`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("profileBanner", "error", data.detail || "Could not upload profile image.");
+        return;
+      }
+      applyProfileToUi(data);
+      setBanner("profileBanner", "success", "Profile image updated.");
+      e.target.value = "";
+    });
+    document.getElementById("removeAvatarBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/avatar`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      if (res.ok) {
+        applyProfileToUi(await res.json());
+        setBanner("profileBanner", "success", "Profile image removed.");
+      }
+    });
+
+    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const current_password = document.getElementById("curPwInput").value;
+      const new_password = document.getElementById("newPwInput").value;
+      const confirm_password = document.getElementById("confirmNewPwInput").value;
+      const missing = [];
+      if (new_password.length < 8) missing.push("at least 8 characters");
+      if (!/[A-Z]/.test(new_password)) missing.push("an uppercase letter (A-Z)");
+      if (!/[a-z]/.test(new_password)) missing.push("a lowercase letter (a-z)");
+      if (!/\d/.test(new_password)) missing.push("a number (0-9)");
+      if (!/[^A-Za-z0-9\s]/.test(new_password)) missing.push("a special character (e.g. !@#$%^&*)");
+      if (missing.length) {
+        setBanner("securityBanner", "error", `Incorrect password: missing ${missing.join(", ")}.`);
+        return;
+      }
+      if (new_password !== confirm_password) {
+        setBanner("securityBanner", "error", "New passwords do not match.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/auth/change-password`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ current_password, new_password, confirm_password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("securityBanner", "error", data.detail || "Password change failed.");
+        return;
+      }
+      e.target.reset();
+      setBanner("securityBanner", "success", data.message);
+    });
+
+    document.getElementById("revokeOthersBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/sessions/revoke-others`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("securityBanner", "error", data.detail || "Could not sign out other sessions.");
+        return;
+      }
+      setBanner("securityBanner", "success", data.message);
+      await loadProfileData();
+    });
+
+    document.getElementById("exportDataBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/export`, { credentials: "include" });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "NexusHire_Account_Data.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+      const confirm_text = document.getElementById("deleteConfirmInput").value.trim();
+      const current_password = document.getElementById("deletePwInput").value || null;
+      if (confirm_text !== "DELETE") {
+        setBanner("privacyBanner", "error", "Type DELETE exactly to confirm account deletion.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/profile`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ confirm_text, current_password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setBanner("privacyBanner", "error", data.detail || "Could not delete account.");
+        return;
+      }
+      window.location.href = "login.html";
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", logoutUser);
+    document.getElementById("sidebarLogoutBtn").addEventListener("click", logoutUser);
+
+    document.getElementById("jdText").value = "";
+    document.getElementById("reqSkills").value = "";
+    ensureAuthenticatedRecruiter();
+  </script>
+</body>
+</html>

@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Applicant Portal — Nexus Hire</title>
+  <link rel="stylesheet" href="dashboard.css" />
+</head>
+<body>
+  <div class="saas-shell">
+    <aside class="saas-sidebar" aria-label="Applicant navigation">
+      <div>
+        <div class="sidebar-brand">
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.16)" />
+            <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2" />
+            <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
+          </svg>
+          <span>Nexus Hire</span>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" data-view="jobs">Open Roles</button>
+          <button type="button" class="nav-item" data-view="applications">My Applications</button>
+          <button type="button" class="nav-item" data-view="profile">Settings</button>
+          <button type="button" class="nav-item" id="sidebarLogoutBtn">Logout</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-promo" style="text-align: left;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#c7d2fe;">Application Guide</span>
+          <span style="width:8px; height:8px; border-radius:50%; background:#34d399; display:inline-block;"></span>
+        </div>
+        <p style="margin-top:0; font-size:0.79rem; line-height:1.4; color:#e2e8f0; font-weight:400;">
+          Upload PDF, DOCX, Images (OCR), Text, or ZIP resumes to receive instant AI skill match scores.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" id="sidebarBrowseJobsBtn" style="width:100%; margin-top:10px;">Browse Open Roles</button>
+      </div>
+    </aside>
+
+    <main class="saas-main">
+      <header class="saas-topbar">
+        <div>
+          <h1 id="welcomeHeading">Welcome back!</h1>
+          <p>Browse open roles, submit your resume in any format, and track your status</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="profile-menu-wrap" id="profileMenuWrap">
+            <button type="button" class="profile-trigger" id="profileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
+              <span class="avatar-circle" id="topAvatar">NH</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
+              <div class="profile-dd-header">
+                <div class="profile-dd-name" id="ddUserName">Loading...</div>
+                <div class="profile-dd-email" id="ddUserEmail"></div>
+                <span class="chip chip-match" id="ddVerifyBadge">Verified</span>
+              </div>
+              <div class="profile-dd-group">
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuViewProfile">View Profile</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuAccountSettings">Account Settings</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuSecurity">Security</button>
+                <button type="button" class="profile-dd-item" role="menuitem" id="menuHelpSupport">Help &amp; Support</button>
+              </div>
+              <div class="profile-dd-divider"></div>
+              <button type="button" class="profile-dd-item danger" role="menuitem" id="logoutBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                  <path d="M16 17l5-5-5-5" />
+                  <path d="M21 12H9" />
+                </svg>
+                <span>Log out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Applicant summary metrics">
+        <div class="kpi-card">
+          <div class="kpi-icon indigo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="7" width="18" height="13" rx="2" />
+              <path d="M9 7V5a3 3 0 016 0v2" />
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-label">Open Roles</div>
+            <div class="kpi-value" id="kpiOpenJobs">0</div>
+            <div class="kpi-sub">Published by recruiters</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="3" width="16" height="18" rx="2" />
+              <path d="M8 8h8M8 12h8" />
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-label">My Applications</div>
+            <div class="kpi-value" id="kpiMyApps">0</div>
+            <div class="kpi-sub">Active submissions</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 11l2 2 4-4" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M2 21v-2a4 4 0 014-4h6" />
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-label">Shortlisted</div>
+            <div class="kpi-value" id="kpiShortlisted">0</div>
+            <div class="kpi-sub">Moved forward</div>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="kpi-label">Best AI Match</div>
+            <div class="kpi-value" id="kpiBestMatch">—</div>
+            <div class="kpi-sub">Across submitted resumes</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-jobs" class="panel">
+        <div class="results-header">
+          <div>
+            <h2>Open Job Roles</h2>
+            <p class="muted">Upload a PDF, image, text, DOCX, or ZIP resume to apply directly.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">Refresh Roles</button>
+        </div>
+        <div class="banner hidden" id="portalBanner" role="alert" aria-live="assertive"></div>
+        <div id="openJobsList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px;">
+          <p class="muted">Loading open roles...</p>
+        </div>
+      </section>
+
+      <section id="view-applications" class="panel hidden">
+        <div class="results-header">
+          <div>
+            <h2>My Submitted Applications</h2>
+            <p class="muted">Live AI match feedback and recruiter decisions</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Role &amp; Department</th>
+                <th>Resume File</th>
+                <th>AI Match Score</th>
+                <th>Predicted Profile Role</th>
+                <th>Matched Skills</th>
+                <th>Missing Skills</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="appsBody">
+              <tr>
+                <td colspan="7" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-profile" class="hidden" aria-labelledby="profilePageHeading">
+        <div class="results-header">
+          <div>
+            <h2 id="profilePageHeading" style="font-size: 1.35rem;">User Profile</h2>
+            <p class="muted">Manage your personal details, professional identity, preferences, security, and privacy.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-primary" id="editProfileBtn">Edit Profile</button>
+            <button type="button" class="btn btn-primary hidden" id="saveProfileBtn">Save Changes</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelProfileBtn">Cancel</button>
+          </div>
+        </div>
+
+        <div class="banner hidden" id="profileBanner" role="alert" aria-live="assertive" style="margin-bottom: 14px;"></div>
+
+        <form id="profileForm" class="profile-sections" novalidate>
+          <div class="profile-card" id="sec-personal">
+            <div class="profile-card-head">
+              <div>
+                <h3>Personal Information</h3>
+                <p class="muted">Your account identity and contact details</p>
+              </div>
+            </div>
+
+            <div class="avatar-upload-row">
+              <div class="avatar-lg" id="profileAvatarPreview">NH</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+                <button type="button" class="btn btn-secondary btn-sm" id="uploadAvatarBtn">Upload Profile Image</button>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="removeAvatarBtn">Remove Image</button>
+                <span class="muted">PNG, JPEG, or WebP (max 350 KB)</span>
+              </div>
+            </div>
+
+            <div class="profile-form-grid">
+              <div class="field-group">
+                <label for="profFullName">Full Name *</label>
+                <input id="profFullName" type="text" disabled required />
+              </div>
+              <div class="field-group">
+                <label for="profEmail">Email Address *</label>
+                <input id="profEmail" type="email" disabled required />
+              </div>
+              <div class="field-group hidden" id="emailReauthWrap">
+                <label for="profEmailPassword">Current Password (required to confirm email change)</label>
+                <input id="profEmailPassword" type="password" autocomplete="current-password" />
+              </div>
+              <div class="field-group">
+                <label for="profPhone">Phone Number</label>
+                <input id="profPhone" type="text" disabled />
+              </div>
+              <div class="field-group">
+                <label for="profJobTitle">Target Job Title</label>
+                <input id="profJobTitle" type="text" disabled />
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-card" id="sec-professional">
+            <div class="profile-card-head">
+              <div>
+                <h3>Background &amp; Location</h3>
+                <p class="muted">Helpful context for your applicant profile</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div class="field-group full-span">
+                <label for="profLocation">Location</label>
+                <input id="profLocation" type="text" disabled />
+              </div>
+              <div class="field-group full-span">
+                <label for="profBio">Bio</label>
+                <textarea id="profBio" rows="3" style="min-height: 90px;" disabled></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-card" id="sec-account-info">
+            <div class="profile-card-head">
+              <div>
+                <h3>Account Information</h3>
+                <p class="muted">Read-only account attributes managed by Nexus Hire</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div>
+                <div class="muted">Account Role / Type</div>
+                <strong id="infoAccountRole">Job Applicant</strong>
+              </div>
+              <div>
+                <div class="muted">Account Creation Date</div>
+                <strong id="infoCreatedAt">—</strong>
+              </div>
+              <div>
+                <div class="muted">Email Verification Status</div>
+                <div style="margin-top: 4px;"><span class="chip chip-match" id="infoVerifyStatus">Verified</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-card" id="sec-preferences">
+            <div class="profile-card-head">
+              <div>
+                <h3>Preferences</h3>
+                <p class="muted">Display and notification preferences</p>
+              </div>
+            </div>
+            <div class="profile-form-grid">
+              <div class="field-group">
+                <label for="prefTheme">Theme</label>
+                <select id="prefTheme" disabled>
+                  <option value="light">Light (Default)</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="field-group full-span" style="display: flex; flex-wrap: wrap; gap: 18px;">
+                <label class="checkbox-label">
+                  <input id="prefEmailNotif" type="checkbox" disabled />
+                  <span>Email notifications</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="prefAppUpdates" type="checkbox" disabled />
+                  <span>Application status updates</span>
+                </label>
+                <label class="checkbox-label">
+                  <input id="prefSecurityAlerts" type="checkbox" disabled />
+                  <span>Security alerts</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <div class="profile-card" id="sec-security" style="margin-top: 18px;">
+          <div class="profile-card-head">
+            <div>
+              <h3>Security</h3>
+              <p class="muted">Password management, connected login providers, and active sessions</p>
+            </div>
+            <span class="chip chip-extra" id="secGoogleStatus">Google: Not connected</span>
+          </div>
+
+          <div id="changePwWrap">
+            <h4 style="font-size: 0.96rem; margin-bottom: 10px;">Change Password</h4>
+            <form id="changePwForm" style="max-width: 440px;">
+              <div class="field-group">
+                <label for="curPwInput">Current Password</label>
+                <input id="curPwInput" type="password" required />
+              </div>
+              <div class="field-group">
+                <label for="newPwInput">New Password</label>
+                <input id="newPwInput" type="password" required />
+              </div>
+              <div class="field-group">
+                <label for="confirmNewPwInput">Confirm New Password</label>
+                <input id="confirmNewPwInput" type="password" required />
+              </div>
+              <button type="submit" class="btn btn-primary" id="changePwBtn">Update Password</button>
+            </form>
+            <div class="banner hidden" id="securityBanner" role="alert" aria-live="assertive"></div>
+          </div>
+
+          <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+              <div>
+                <h4 style="font-size: 0.96rem;">Active Sessions</h4>
+                <p class="muted">Devices and browser sessions currently authorized for your account</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="revokeOthersBtn">Sign Out of Other Sessions</button>
+            </div>
+            <div id="activeSessionsList"><p class="muted">Loading sessions...</p></div>
+          </div>
+        </div>
+
+        <div class="profile-card" id="sec-privacy" style="margin-top: 18px;">
+          <div class="profile-card-head">
+            <div>
+              <h3>Privacy</h3>
+              <p class="muted">Export your personal account information or permanently delete your account</p>
+            </div>
+          </div>
+          <div class="settings-card">
+            <div>
+              <strong>Export Account Data</strong>
+              <div class="muted">Download your personal profile, preferences, and session metadata.</div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="exportDataBtn">Export JSON</button>
+          </div>
+
+          <div class="danger-box">
+            <strong style="color: var(--danger);">Delete Account</strong>
+            <p class="muted" style="margin: 4px 0 12px;">Permanently delete your Nexus Hire account and submitted application history.</p>
+            <div class="profile-form-grid" style="max-width: 560px;">
+              <div class="field-group" style="margin-bottom: 0;">
+                <label for="deleteConfirmInput">Type DELETE to confirm</label>
+                <input id="deleteConfirmInput" type="text" />
+              </div>
+              <div class="field-group" id="deletePwWrap" style="margin-bottom: 0;">
+                <label for="deletePwInput">Current Password</label>
+                <input id="deletePwInput" type="password" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="deleteAccountBtn" style="margin-top: 12px; color: var(--danger); border-color: rgba(220,38,38,0.35);">Delete My Account</button>
+            <div class="banner hidden" id="privacyBanner" role="alert" aria-live="assertive"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h3 id="helpTitle">Help &amp; Support</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeHelpBtn">Close</button>
+      </div>
+      <p class="muted" style="line-height: 1.55;">
+        Upload resumes in PDF, DOCX, image, text, or ZIP formats on any open job posting to get immediate AI skill match feedback and track recruiter status updates.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.protocol.startsWith("http")
+      ? window.location.origin
+      : "http://127.0.0.1:8001";
+
+    let currentProfile = null;
+
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+      return m ? decodeURIComponent(m[2]) : "";
+    }
+
+    function initials(name) {
+      const parts = String(name || "NH").trim().split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      return (parts[0] || "NH").slice(0, 2).toUpperCase();
+    }
+
+    function closeProfileMenu() {
+      document.getElementById("profileDropdown").classList.add("hidden");
+      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", "false");
+    }
+
+    function switchView(viewName, focusSectionId) {
+      ["jobs", "applications", "profile"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      if (viewName === "profile") {
+        loadProfileData();
+        if (focusSectionId) {
+          setTimeout(() => {
+            const target = document.getElementById(focusSectionId);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 60);
+        }
+      }
+    }
+
+    function showBanner(elId, type, msg) {
+      const el = document.getElementById(elId);
+      if (!msg) {
+        el.className = "banner hidden";
+        el.textContent = "";
+        return;
+      }
+      el.className = `banner ${type}`;
+      el.textContent = msg;
+    }
+
+    function renderChips(items, cls) {
+      if (!items || !items.length) return '<span class="muted">None</span>';
+      return `<div class="chip-list">${items.map((x) => `<span class="chip ${cls}">${escapeHtml(x)}</span>`).join("")}</div>`;
+    }
+
+    function statusChip(st) {
+      const s = String(st || "submitted").toLowerCase();
+      if (s === "shortlisted") return '<span class="chip chip-match">Shortlisted</span>';
+      if (s === "rejected") return '<span class="chip chip-danger">Rejected</span>';
+      return '<span class="chip chip-extra">Submitted</span>';
+    }
+
+    function renderAvatarInto(el, avatarData, fallbackText) {
+      if (avatarData) {
+        el.classList.add("avatar-photo");
+        el.innerHTML = `<img src="${escapeHtml(avatarData)}" alt="Profile avatar" />`;
+      } else {
+        el.classList.remove("avatar-photo");
+        el.textContent = fallbackText;
+      }
+    }
+
+    function applyProfileUi(prof) {
+      currentProfile = prof;
+      const name = prof.full_name || prof.email;
+      const abbr = initials(name);
+      document.getElementById("welcomeHeading").textContent = `Welcome back, ${name}!`;
+      renderAvatarInto(document.getElementById("topAvatar"), prof.avatar_data, abbr);
+      renderAvatarInto(document.getElementById("profileAvatarPreview"), prof.avatar_data, abbr);
+      document.getElementById("removeAvatarBtn").classList.toggle("hidden", !prof.avatar_data);
+
+      document.getElementById("ddUserName").textContent = name;
+      document.getElementById("ddUserEmail").textContent = prof.email;
+      const ddBadge = document.getElementById("ddVerifyBadge");
+      ddBadge.textContent = prof.email_verified ? "Verified Email" : "Unverified Email";
+      ddBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
+
+      document.getElementById("profFullName").value = prof.full_name || "";
+      document.getElementById("profEmail").value = prof.email || "";
+      document.getElementById("profPhone").value = prof.phone || "";
+      document.getElementById("profJobTitle").value = prof.job_title || "";
+      document.getElementById("profLocation").value = prof.location || "";
+      document.getElementById("profBio").value = prof.bio || "";
+      document.getElementById("profEmailPassword").value = "";
+      document.getElementById("emailReauthWrap").classList.add("hidden");
+
+      document.getElementById("infoAccountRole").textContent = "Job Applicant";
+      document.getElementById("infoCreatedAt").textContent = prof.created_at || "—";
+      const infoBadge = document.getElementById("infoVerifyStatus");
+      infoBadge.textContent = prof.email_verified ? "Verified" : "Pending Verification";
+      infoBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
+
+      const prefs = prof.preferences || {};
+      const theme = prefs.theme === "dark" ? "dark" : "light";
+      document.body.setAttribute("data-theme", theme);
+      document.getElementById("prefTheme").value = theme;
+      document.getElementById("prefEmailNotif").checked = prefs.email_notifications !== false;
+      document.getElementById("prefAppUpdates").checked = prefs.application_updates !== false;
+      document.getElementById("prefSecurityAlerts").checked = prefs.security_alerts !== false;
+
+      const gPill = document.getElementById("secGoogleStatus");
+      gPill.textContent = prof.google_connected ? "Google: Connected" : "Google: Not connected";
+      gPill.className = `chip ${prof.google_connected ? "chip-match" : "chip-extra"}`;
+
+      const hasLocalPw = prof.auth_provider === "local";
+      document.getElementById("changePwWrap").querySelector("h4").classList.toggle("hidden", !hasLocalPw);
+      document.getElementById("changePwForm").classList.toggle("hidden", !hasLocalPw);
+      document.getElementById("deletePwWrap").classList.toggle("hidden", !hasLocalPw);
+
+      const sessionsBox = document.getElementById("activeSessionsList");
+      const sessions = prof.active_sessions || [];
+      sessionsBox.innerHTML = sessions.length
+        ? sessions.map((s) => `
+          <div class="session-item">
+            <div>
+              <strong>${s.is_current ? "Current Browser Session" : "Signed-in Session"}</strong>
+              <div class="muted">Created: ${escapeHtml(s.created_at)} · Expires: ${escapeHtml(s.expires_at)}</div>
+            </div>
+            <span class="chip ${s.is_current ? "chip-match" : "chip-extra"}">${s.is_current ? "Current" : (s.remember_me ? "Remembered" : "Standard")}</span>
+          </div>`).join("")
+        : '<p class="muted">No active sessions found.</p>';
+    }
+
+    function setProfileEditMode(editing) {
+      [
+        "profFullName", "profEmail", "profPhone", "profJobTitle",
+        "profLocation", "profBio",
+        "prefTheme", "prefEmailNotif", "prefAppUpdates", "prefSecurityAlerts"
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !editing;
+      });
+      document.getElementById("editProfileBtn").classList.toggle("hidden", editing);
+      document.getElementById("saveProfileBtn").classList.toggle("hidden", !editing);
+      document.getElementById("cancelProfileBtn").classList.toggle("hidden", !editing);
+      if (!editing) {
+        document.getElementById("emailReauthWrap").classList.add("hidden");
+        document.getElementById("profEmailPassword").value = "";
+      }
+    }
+
+    async function ensureApplicant() {
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+        if (!res.ok) {
+          window.location.href = "login.html";
+          return null;
+        }
+        const prof = await res.json();
+        if (prof.role === "recruiter") {
+          window.location.href = "dashboard.html";
+          return null;
+        }
+        applyProfileUi(prof);
+        return prof;
+      } catch (_) {
+        window.location.href = "login.html";
+        return null;
+      }
+    }
+
+    async function loadProfileData() {
+      const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+      if (res.ok) applyProfileUi(await res.json());
+    }
+
+    async function loadOpenJobs() {
+      const container = document.getElementById("openJobsList");
+      try {
+        const res = await fetch(`${API_BASE}/api/portal/jobs?scope=open`, { credentials: "include" });
+        if (!res.ok) {
+          container.innerHTML = '<p class="muted">Could not load open roles.</p>';
+          return;
+        }
+        const data = await res.json();
+        const jobs = data.jobs || [];
+        document.getElementById("kpiOpenJobs").textContent = String(jobs.length);
+
+        if (!jobs.length) {
+          container.innerHTML = '<p class="muted">No open job postings available right now.</p>';
+          return;
+        }
+
+        container.innerHTML = jobs.map((job) => {
+          const preview = job.job_description.length > 220 ? job.job_description.slice(0, 220) + "..." : job.job_description;
+          return `
+            <article style="background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <div>
+                    <h3 style="font-size:1.02rem; font-weight:700;">${escapeHtml(job.title)}</h3>
+                    <div class="muted">${escapeHtml(job.department)} · Posted by ${escapeHtml(job.owner_name || "Recruiter")}</div>
+                  </div>
+                  <span class="chip chip-match">Open</span>
+                </div>
+                <p class="muted" style="margin: 10px 0;">${escapeHtml(preview)}</p>
+                ${renderChips((job.required_skills || []).slice(0, 8), "chip-extra")}
+              </div>
+              <form class="apply-form" data-posting-id="${escapeHtml(job.posting_id)}" style="margin-top: 8px; display:flex; flex-direction:column; gap:8px;">
+                <input type="file" name="resumeFile" required />
+                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Resume &amp; Apply</button>
+              </form>
+            </article>`;
+        }).join("");
+
+        container.querySelectorAll(".apply-form").forEach((form) => {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const postingId = form.dataset.postingId;
+            const fileInput = form.querySelector('input[type="file"]');
+            const btn = form.querySelector('button[type="submit"]');
+            if (!fileInput.files || !fileInput.files.length) {
+              showBanner("portalBanner", "error", "Select a resume file before submitting.");
+              return;
+            }
+            btn.disabled = true;
+            btn.textContent = "Evaluating & Submitting...";
+            showBanner("portalBanner", "info", "Parsing resume and computing AI skill match...");
+            try {
+              const fd = new FormData();
+              fd.append("file", fileInput.files[0]);
+              const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}/apply`, {
+                method: "POST",
+                credentials: "include",
+                headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+                body: fd
+              });
+              const payload = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                showBanner("portalBanner", "error", payload.detail || `Application failed (HTTP ${res.status}).`);
+                return;
+              }
+              const app = payload.application;
+              showBanner(
+                "portalBanner",
+                "success",
+                `Submitted to ${app.job_title}! AI Match: ${app.ai_match_score.toFixed(1)}% · Predicted Role: ${app.predicted_role}`
+              );
+              form.reset();
+              await loadMyApplications();
+            } catch (err) {
+              showBanner("portalBanner", "error", `Submission error: ${err.message}`);
+            } finally {
+              btn.disabled = false;
+              btn.textContent = "Submit Resume & Apply";
+            }
+          });
+        });
+      } catch (err) {
+        container.innerHTML = `<p class="muted">Failed to load jobs: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function loadMyApplications() {
+      const tbody = document.getElementById("appsBody");
+      try {
+        const res = await fetch(`${API_BASE}/api/portal/my-applications`, { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const apps = data.applications || [];
+
+        document.getElementById("kpiMyApps").textContent = String(apps.length);
+        document.getElementById("kpiShortlisted").textContent = String(apps.filter((a) => a.status === "shortlisted").length);
+        const best = apps.length ? Math.max(...apps.map((a) => Number(a.ai_match_score) || 0)) : null;
+        document.getElementById("kpiBestMatch").textContent = best !== null ? `${best.toFixed(1)}%` : "—";
+
+        if (!apps.length) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = apps.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.job_title)}</strong><div class="muted">${escapeHtml(a.job_department)}</div></td>
+            <td>${escapeHtml(a.resume_filename)}</td>
+            <td><strong>${Number(a.ai_match_score).toFixed(1)}%</strong></td>
+            <td><span class="role-pill">${escapeHtml(a.predicted_role)}</span></td>
+            <td>${renderChips(a.matched_skills, "chip-match")}</td>
+            <td>${renderChips(a.missing_skills, "chip-miss")}</td>
+            <td>${statusChip(a.status)}</td>
+          </tr>`).join("");
+      } catch (_) {}
+    }
+
+    async function logoutUser() {
+      try {
+        await fetch(`${API_BASE}/api/auth/logout`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+        });
+      } finally {
+        window.location.href = "login.html";
+      }
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+    document.getElementById("profileMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const dd = document.getElementById("profileDropdown");
+      const open = dd.classList.contains("hidden");
+      dd.classList.toggle("hidden", !open);
+      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (e) => {
+      if (!document.getElementById("profileMenuWrap").contains(e.target)) closeProfileMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeProfileMenu();
+        document.getElementById("helpModal").classList.add("hidden");
+      }
+    });
+    document.getElementById("menuViewProfile").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-personal");
+    });
+    document.getElementById("menuAccountSettings").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-preferences");
+    });
+    document.getElementById("menuSecurity").addEventListener("click", () => {
+      closeProfileMenu();
+      switchView("profile", "sec-security");
+    });
+    document.getElementById("menuHelpSupport").addEventListener("click", () => {
+      closeProfileMenu();
+      document.getElementById("helpModal").classList.remove("hidden");
+    });
+    document.getElementById("closeHelpBtn").addEventListener("click", () => {
+      document.getElementById("helpModal").classList.add("hidden");
+    });
+
+    document.getElementById("sidebarBrowseJobsBtn").addEventListener("click", () => switchView("jobs"));
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      await Promise.all([loadOpenJobs(), loadMyApplications()]);
+    });
+
+    document.getElementById("editProfileBtn").addEventListener("click", () => {
+      showBanner("profileBanner", "", "");
+      setProfileEditMode(true);
+    });
+    document.getElementById("cancelProfileBtn").addEventListener("click", () => {
+      if (currentProfile) applyProfileUi(currentProfile);
+      setProfileEditMode(false);
+      showBanner("profileBanner", "", "");
+    });
+    document.getElementById("profEmail").addEventListener("input", () => {
+      if (!currentProfile || currentProfile.auth_provider !== "local") return;
+      const changed = document.getElementById("profEmail").value.trim().toLowerCase() !== currentProfile.email.toLowerCase();
+      document.getElementById("emailReauthWrap").classList.toggle("hidden", !changed);
+    });
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+      const full_name = document.getElementById("profFullName").value.trim();
+      const email = document.getElementById("profEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("profPhone").value.trim();
+      if (full_name.length < 2) {
+        showBanner("profileBanner", "error", "Full name must be at least 2 characters.");
+        return;
+      }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        showBanner("profileBanner", "error", "Please enter a valid email address.");
+        return;
+      }
+      if (phone && !/^[+\d\s().-]{7,20}$/.test(phone)) {
+        showBanner("profileBanner", "error", "Phone number must be 7–20 valid characters or left blank.");
+        return;
+      }
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      showBanner("profileBanner", "info", "Saving profile changes...");
+      try {
+        const res = await fetch(`${API_BASE}/api/profile`, {
+          method: "PATCH",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+          body: JSON.stringify({
+            full_name,
+            email,
+            current_password: document.getElementById("profEmailPassword").value || null,
+            phone,
+            job_title: document.getElementById("profJobTitle").value.trim(),
+            company: "",
+            department: "",
+            designation: "",
+            location: document.getElementById("profLocation").value.trim(),
+            bio: document.getElementById("profBio").value.trim(),
+            preferences: {
+              theme: document.getElementById("prefTheme").value,
+              email_notifications: document.getElementById("prefEmailNotif").checked,
+              application_updates: document.getElementById("prefAppUpdates").checked,
+              security_alerts: document.getElementById("prefSecurityAlerts").checked,
+              default_keyword_weight: 0.55
+            }
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner("profileBanner", "error", data.detail || `Could not save profile (HTTP ${res.status}).`);
+          return;
+        }
+        applyProfileUi(data);
+        setProfileEditMode(false);
+        showBanner("profileBanner", "success", "Profile changes saved.");
+      } catch (err) {
+        showBanner("profileBanner", "error", `Save failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+      }
+    });
+
+    document.getElementById("uploadAvatarBtn").addEventListener("click", () => {
+      document.getElementById("avatarFileInput").click();
+    });
+    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("file", f);
+      const res = await fetch(`${API_BASE}/api/profile/avatar`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: fd
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showBanner("profileBanner", "error", data.detail || "Could not upload profile image.");
+        return;
+      }
+      applyProfileUi(data);
+      showBanner("profileBanner", "success", "Profile image updated.");
+      e.target.value = "";
+    });
+    document.getElementById("removeAvatarBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/avatar`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      if (res.ok) {
+        applyProfileUi(await res.json());
+        showBanner("profileBanner", "success", "Profile image removed.");
+      }
+    });
+
+    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const current_password = document.getElementById("curPwInput").value;
+      const new_password = document.getElementById("newPwInput").value;
+      const confirm_password = document.getElementById("confirmNewPwInput").value;
+      const missing = [];
+      if (new_password.length < 8) missing.push("at least 8 characters");
+      if (!/[A-Z]/.test(new_password)) missing.push("an uppercase letter (A-Z)");
+      if (!/[a-z]/.test(new_password)) missing.push("a lowercase letter (a-z)");
+      if (!/\d/.test(new_password)) missing.push("a number (0-9)");
+      if (!/[^A-Za-z0-9\s]/.test(new_password)) missing.push("a special character (e.g. !@#$%^&*)");
+      if (missing.length) {
+        showBanner("securityBanner", "error", `Incorrect password: missing ${missing.join(", ")}.`);
+        return;
+      }
+      if (new_password !== confirm_password) {
+        showBanner("securityBanner", "error", "New passwords do not match.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/auth/change-password`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ current_password, new_password, confirm_password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showBanner("securityBanner", "error", data.detail || "Password change failed.");
+        return;
+      }
+      e.target.reset();
+      showBanner("securityBanner", "success", data.message);
+    });
+
+    document.getElementById("revokeOthersBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/sessions/revoke-others`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showBanner("securityBanner", "error", data.detail || "Could not sign out other sessions.");
+        return;
+      }
+      showBanner("securityBanner", "success", data.message);
+      await loadProfileData();
+    });
+
+    document.getElementById("exportDataBtn").addEventListener("click", async () => {
+      const res = await fetch(`${API_BASE}/api/profile/export`, { credentials: "include" });
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "NexusHire_Account_Data.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+      const confirm_text = document.getElementById("deleteConfirmInput").value.trim();
+      const current_password = document.getElementById("deletePwInput").value || null;
+      if (confirm_text !== "DELETE") {
+        showBanner("privacyBanner", "error", "Type DELETE exactly to confirm account deletion.");
+        return;
+      }
+      const res = await fetch(`${API_BASE}/api/profile`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({ confirm_text, current_password })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showBanner("privacyBanner", "error", data.detail || "Could not delete account.");
+        return;
+      }
+      window.location.href = "login.html";
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", logoutUser);
+    document.getElementById("sidebarLogoutBtn").addEventListener("click", logoutUser);
+
+    (async () => {
+      const prof = await ensureApplicant();
+      if (!prof) return;
+      await Promise.all([loadOpenJobs(), loadMyApplications()]);
+    })();
+  </script>
+</body>
+</html>
