@@ -13,10 +13,11 @@ from src.utils.validators import validate_job_data, validate_resume_data, valida
 from tests.conftest import create_verified_user_headers
 
 
-def test_root_redirects_to_login(client: TestClient):
+def test_root_serves_landing_page(client: TestClient):
     response = client.get("/", follow_redirects=False)
-    assert response.status_code in (302, 307)
-    assert response.headers["location"] == "/dashboard/login.html"
+    assert response.status_code == 200
+    assert "Nexus Hire" in response.text
+    assert "/dashboard/login.html" in response.text
 
 
 def test_validators():
