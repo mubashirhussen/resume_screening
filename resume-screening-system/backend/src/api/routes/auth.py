@@ -337,7 +337,7 @@ def register_account(payload: RegisterRequest, request: Request):
     ).isoformat()
     auth_store.save_auth_token(hash_token(raw_token), user_id, "verify_email", expires_at)
 
-    verify_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/verify-email.html?token={raw_token}"
+    verify_url = f"{settings.frontend_url('/verify-email')}?token={raw_token}"
     try:
         email_service.send_verification_email(
             clean_email, user["full_name"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES
@@ -391,7 +391,7 @@ def resend_verification(payload: EmailOnlyRequest, request: Request):
             datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_TOKEN_EXPIRE_MINUTES)
         ).isoformat()
         auth_store.save_auth_token(hash_token(raw_token), user["user_id"], "verify_email", expires_at)
-        verify_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/verify-email.html?token={raw_token}"
+        verify_url = f"{settings.frontend_url('/verify-email')}?token={raw_token}"
         try:
             email_service.send_verification_email(
                 clean_email, user["full_name"] or user["username"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES
@@ -515,7 +515,7 @@ def forgot_password(payload: EmailOnlyRequest, request: Request):
             datetime.now(timezone.utc) + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)
         ).isoformat()
         auth_store.save_auth_token(hash_token(raw_token), user["user_id"], "reset_password", expires_at)
-        reset_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/forgot-password.html?token={raw_token}"
+        reset_url = f"{settings.frontend_url('/forgot-password')}?token={raw_token}"
         try:
             email_service.send_password_reset_email(
                 clean_email, user["full_name"] or user["username"], reset_url, settings.RESET_TOKEN_EXPIRE_MINUTES
@@ -600,7 +600,7 @@ def google_oauth_callback(
     state: Optional[str] = None,
     error: Optional[str] = None,
 ):
-    login_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/login.html"
+    login_url = settings.frontend_url("/login")
     if error:
         return RedirectResponse(url=f"{login_url}?error=google_cancelled", status_code=302)
 
@@ -679,9 +679,9 @@ def google_oauth_callback(
         )
 
     redirect_target = (
-        f"{settings.FRONTEND_BASE_URL.rstrip('/')}/dashboard.html"
+        settings.frontend_url("/dashboard")
         if user["role"] == "recruiter"
-        else f"{settings.FRONTEND_BASE_URL.rstrip('/')}/applicant.html"
+        else settings.frontend_url("/applicant")
     )
     resp = RedirectResponse(url=redirect_target, status_code=302)
     resp.delete_cookie(key=OAUTH_STATE_COOKIE, path="/")

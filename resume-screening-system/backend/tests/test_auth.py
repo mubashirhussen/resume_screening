@@ -17,7 +17,7 @@ def test_root_serves_landing_page(client: TestClient):
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 200
     assert "Nexus Hire" in response.text
-    assert "/dashboard/login.html" in response.text
+    assert "/login" in response.text
 
 
 def test_validators():
@@ -359,7 +359,7 @@ def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient,
 
     ok_cb = client.get(f"/api/auth/google/callback?code=valid_code&state={state}", follow_redirects=False)
     assert ok_cb.status_code == 302
-    assert ok_cb.headers["location"].endswith("/dashboard.html")
+    assert ok_cb.headers["location"].endswith("/dashboard")
     me = client.get("/api/auth/me")
     assert me.status_code == 200
     assert me.json()["email"] == google_email

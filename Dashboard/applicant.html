@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Applicant Portal — Nexus Hire</title>
-  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="/styles" />
 </head>
 <body>
   <div class="saas-shell">
@@ -431,14 +431,34 @@
       document.getElementById("profileMenuBtn").setAttribute("aria-expanded", "false");
     }
 
-    function switchView(viewName, focusSectionId) {
+    const APPLICANT_VIEW_PATHS = {
+      jobs: "/open-roles",
+      applications: "/my-applications",
+      profile: "/applicant/profile",
+      settings: "/applicant/settings"
+    };
+
+    function applicantViewFromPath(pathname) {
+      const clean = (pathname || "/applicant").replace(/\/+$/, "").toLowerCase();
+      if (clean === "/my-applications") return "applications";
+      if (clean === "/applicant/settings") return "settings";
+      if (clean === "/applicant/profile") return "profile";
+      return "jobs";
+    }
+
+    function switchView(viewName, focusSectionId, updateHistory = true) {
+      const resolved = viewName === "settings" ? "profile" : viewName;
       ["jobs", "applications", "profile"].forEach((v) => {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== viewName);
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== resolved);
       });
       document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === viewName);
+        btn.classList.toggle("active", btn.dataset.view === resolved);
       });
-      if (viewName === "profile") {
+      const targetPath = APPLICANT_VIEW_PATHS[viewName] || APPLICANT_VIEW_PATHS[resolved];
+      if (updateHistory && targetPath && window.location.protocol.startsWith("http") && window.location.pathname !== targetPath) {
+        window.history.pushState({ view: viewName }, "", targetPath);
+      }
+      if (resolved === "profile") {
         loadProfileData();
         if (focusSectionId) {
           setTimeout(() => {
@@ -448,6 +468,10 @@
         }
       }
     }
+
+    window.addEventListener("popstate", () => {
+      switchView(applicantViewFromPath(window.location.pathname), null, false);
+    });
 
     function showBanner(elId, type, msg) {
       const el = document.getElementById(elId);
@@ -565,18 +589,18 @@
       try {
         const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
         if (!res.ok) {
-          window.location.href = "login.html";
+          window.location.href = "/login";
           return null;
         }
         const prof = await res.json();
         if (prof.role === "recruiter") {
-          window.location.href = "dashboard.html";
+          window.location.href = "/dashboard";
           return null;
         }
         applyProfileUi(prof);
         return prof;
       } catch (_) {
-        window.location.href = "login.html";
+        window.location.href = "/login";
         return null;
       }
     }
@@ -712,7 +736,7 @@
           headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
         });
       } finally {
-        window.location.href = "login.html";
+        window.location.href = "/login";
       }
     }
 
@@ -741,11 +765,11 @@
     });
     document.getElementById("menuAccountSettings").addEventListener("click", () => {
       closeProfileMenu();
-      switchView("profile", "sec-preferences");
+      switchView("settings", "sec-preferences");
     });
     document.getElementById("menuSecurity").addEventListener("click", () => {
       closeProfileMenu();
-      switchView("profile", "sec-security");
+      switchView("settings", "sec-security");
     });
     document.getElementById("menuHelpSupport").addEventListener("click", () => {
       closeProfileMenu();
@@ -948,13 +972,14 @@
         showBanner("privacyBanner", "error", data.detail || "Could not delete account.");
         return;
       }
-      window.location.href = "login.html";
+      window.location.href = "/login";
     });
 
     document.getElementById("logoutBtn").addEventListener("click", logoutUser);
     document.getElementById("sidebarLogoutBtn").addEventListener("click", logoutUser);
 
     (async () => {
+      switchView(applicantViewFromPath(window.location.pathname), null, false);
       const prof = await ensureApplicant();
       if (!prof) return;
       await Promise.all([loadOpenJobs(), loadMyApplications()]);

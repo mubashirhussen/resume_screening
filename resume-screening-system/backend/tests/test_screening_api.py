@@ -31,7 +31,7 @@ def test_health_and_dashboard_endpoints(client: TestClient):
         "sentence-transformers:all-MiniLM-L6-v2",
     }
 
-    dash_html = client.get("/dashboard/dashboard.html")
+    dash_html = client.get("/dashboard")
     assert dash_html.status_code == 200
     assert "Nexus Hire" in dash_html.text
     assert "/api/screening/screen" in dash_html.text
@@ -43,15 +43,32 @@ def test_health_and_dashboard_endpoints(client: TestClient):
     assert "missingChart" in dash_html.text
     assert "scoreSplitChart" in dash_html.text
 
-    login_html = client.get("/dashboard/login.html")
+    for route in (
+        "/results",
+        "/candidate-detail",
+        "/job-posting",
+        "/job posting",
+        "/settings",
+        "/profile",
+        "/applicant",
+        "/open-roles",
+        "/my-applications",
+        "/applicant/settings",
+        "/applicant/profile",
+    ):
+        assert client.get(route, follow_redirects=False).status_code == 200
+
+    login_html = client.get("/login")
     assert login_html.status_code == 200
     assert "Continue with Google" in login_html.text
-    assert client.get("/dashboard/register.html").status_code == 200
-    assert client.get("/dashboard/verify-email.html").status_code == 200
-    assert client.get("/dashboard/forgot-password.html").status_code == 200
+    assert client.get("/register").status_code == 200
+    assert client.get("/verify-email").status_code == 200
+    assert client.get("/forgot-password").status_code == 200
 
-    dash_css = client.get("/dashboard/dashboard.css")
+    dash_css = client.get("/styles")
     assert dash_css.status_code == 200
+    assert "text/css" in dash_css.headers["content-type"]
+    assert client.get("/dashboard/dashboard.css").status_code == 200
 
 
 def test_batch_screening_ranking_dedup_and_edge_cases(client: TestClient, recruiter_headers: dict):

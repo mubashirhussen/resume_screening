@@ -82,6 +82,14 @@ class Settings(BaseSettings):
     SENTENCE_MODEL_NAME: str = "all-MiniLM-L6-v2"
     MAX_PDF_SIZE_MB: int = 10
 
+    def frontend_url(self, path: str) -> str:
+        """Build a clean, extension-free frontend URL from FRONTEND_BASE_URL."""
+        base = self.FRONTEND_BASE_URL.strip().rstrip("/")
+        if base.endswith("/dashboard"):
+            base = base[: -len("/dashboard")]
+        clean_path = path.lstrip("/")
+        return f"{base}/{clean_path}" if clean_path else base
+
     if HAS_PYDANTIC_SETTINGS:
         model_config = SettingsConfigDict(env_file=str(BACKEND_DIR / ".env"), extra="ignore")
     else:  # pragma: no cover

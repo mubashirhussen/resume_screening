@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus Hire — Recruiter Dashboard</title>
-  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="/styles" />
 </head>
 <body>
   <div class="saas-shell">
@@ -834,7 +834,26 @@
       return (parts[0] || "NH").slice(0, 2).toUpperCase();
     }
 
-    function switchView(viewName, focusSectionId) {
+    const RECRUITER_VIEW_PATHS = {
+      dashboard: "/dashboard",
+      results: "/results",
+      "candidate-detail": "/candidate-detail",
+      postings: "/job-posting",
+      settings: "/settings",
+      profile: "/profile"
+    };
+
+    function recruiterViewFromPath(pathname) {
+      const clean = decodeURIComponent(pathname || "/dashboard").replace(/\/+$/, "").toLowerCase();
+      if (clean === "/job-posting" || clean === "/job-postings" || clean === "/job posting") return "postings";
+      if (clean === "/results") return "results";
+      if (clean === "/candidate-detail") return "candidate-detail";
+      if (clean === "/settings") return "settings";
+      if (clean === "/profile") return "profile";
+      return "dashboard";
+    }
+
+    function switchView(viewName, focusSectionId, updateHistory = true) {
       const resolved = viewName === "settings" ? "profile" : viewName;
       const allViews = ["dashboard", "results", "candidate-detail", "postings", "profile"];
       allViews.forEach((v) => {
@@ -850,6 +869,11 @@
         );
       });
 
+      const targetPath = RECRUITER_VIEW_PATHS[viewName] || RECRUITER_VIEW_PATHS[resolved];
+      if (updateHistory && targetPath && window.location.protocol.startsWith("http") && window.location.pathname !== targetPath) {
+        window.history.pushState({ view: viewName }, "", targetPath);
+      }
+
       if (resolved === "postings") {
         loadRecruiterPostings();
       } else if (resolved === "profile") {
@@ -862,6 +886,11 @@
         }
       }
     }
+
+    window.addEventListener("popstate", () => {
+      const view = recruiterViewFromPath(window.location.pathname);
+      switchView(view === "candidate-detail" ? "results" : view, null, false);
+    });
 
     function closeProfileMenu() {
       document.getElementById("profileDropdown").classList.add("hidden");
@@ -884,13 +913,13 @@
       try {
         const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
         if (res.status === 401) {
-          window.location.href = "login.html";
+          window.location.href = "/login";
           return;
         }
         if (!res.ok) return;
         const prof = await res.json();
         if (prof.role !== "recruiter") {
-          window.location.href = "applicant.html";
+          window.location.href = "/applicant";
           return;
         }
         applyProfileToUi(prof);
@@ -988,7 +1017,7 @@
       try {
         const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
         if (res.status === 401) {
-          window.location.href = "login.html";
+          window.location.href = "/login";
           return;
         }
         if (res.ok) {
@@ -1325,7 +1354,7 @@
           });
           if (!res.ok) {
             if (res.status === 401) {
-              window.location.href = "login.html";
+              window.location.href = "/login";
               return;
             }
             throw new Error(await parseApiError(res));
@@ -1354,7 +1383,7 @@
             });
             if (!uploadRes.ok) {
               if (uploadRes.status === 401) {
-                window.location.href = "login.html";
+                window.location.href = "/login";
                 return;
               }
               throw new Error(await parseApiError(uploadRes));
@@ -1383,7 +1412,7 @@
           });
           if (!rankRes.ok) {
             if (rankRes.status === 401) {
-              window.location.href = "login.html";
+              window.location.href = "/login";
               return;
             }
             throw new Error(await parseApiError(rankRes));
@@ -1559,7 +1588,7 @@
           headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
         });
       } finally {
-        window.location.href = "login.html";
+        window.location.href = "/login";
       }
     }
 
@@ -1599,11 +1628,11 @@
     });
     document.getElementById("menuAccountSettings").addEventListener("click", () => {
       closeProfileMenu();
-      switchView("profile", "sec-preferences");
+      switchView("settings", "sec-preferences");
     });
     document.getElementById("menuSecurity").addEventListener("click", () => {
       closeProfileMenu();
-      switchView("profile", "sec-security");
+      switchView("settings", "sec-security");
     });
     document.getElementById("menuHelpSupport").addEventListener("click", () => {
       closeProfileMenu();
@@ -1921,7 +1950,7 @@
         setBanner("privacyBanner", "error", data.detail || "Could not delete account.");
         return;
       }
-      window.location.href = "login.html";
+      window.location.href = "/login";
     });
 
     document.getElementById("signOutBtn").addEventListener("click", logoutUser);
@@ -1929,6 +1958,8 @@
 
     document.getElementById("jdText").value = "";
     document.getElementById("reqSkills").value = "";
+    const initialView = recruiterViewFromPath(window.location.pathname);
+    switchView(initialView === "candidate-detail" ? "results" : initialView, null, false);
     ensureAuthenticatedRecruiter();
   </script>
 </body>

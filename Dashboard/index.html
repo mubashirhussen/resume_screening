@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Nexus Hire — AI-powered resume screening, structured job matching, and recruiter & applicant portals." />
   <title>Nexus Hire — AI Resume Screening &amp; Candidate Ranking</title>
-  <link rel="stylesheet" href="/dashboard/dashboard.css" />
+  <link rel="stylesheet" href="/styles" />
   <style>
     .landing-shell {
       min-height: 100vh;
@@ -282,8 +282,8 @@
           <span>Nexus Hire</span>
         </a>
         <nav class="landing-nav-actions" aria-label="Primary actions">
-          <a class="btn btn-secondary" href="/dashboard/login.html" id="navPrimaryAction">Sign In</a>
-          <a class="btn btn-primary" href="/dashboard/register.html" id="navSecondaryAction">Create Account</a>
+          <a class="btn btn-secondary" href="/login" id="navPrimaryAction">Sign In</a>
+          <a class="btn btn-primary" href="/register" id="navSecondaryAction">Create Account</a>
         </nav>
       </div>
     </header>
@@ -298,8 +298,8 @@
             and provides dedicated workspaces for recruiters and applicants.
           </p>
           <div class="landing-cta-row">
-            <a class="btn btn-hero-light" href="/dashboard/login.html" id="heroPrimaryCta">Sign In to Portal</a>
-            <a class="btn btn-hero-outline" href="/dashboard/register.html">Register as Recruiter or Applicant</a>
+            <a class="btn btn-hero-light" href="/login" id="heroPrimaryCta">Sign In to Portal</a>
+            <a class="btn btn-hero-outline" href="/register">Register as Recruiter or Applicant</a>
           </div>
         </div>
 
@@ -383,8 +383,8 @@
       <div class="landing-footer-inner">
         <span>Nexus Hire — AI Resume Screening Platform</span>
         <div style="display: flex; gap: 16px;">
-          <a href="/dashboard/login.html">Sign In</a>
-          <a href="/dashboard/register.html">Create Account</a>
+          <a href="/login">Sign In</a>
+          <a href="/register">Create Account</a>
           <a href="/api/screening/health">API Health</a>
         </div>
       </div>
@@ -397,7 +397,7 @@
         const res = await fetch("/api/auth/me", { credentials: "include" });
         if (!res.ok) return;
         const user = await res.json();
-        const target = user.role === "recruiter" ? "/dashboard/dashboard.html" : "/dashboard/applicant.html";
+        const target = user.role === "recruiter" ? "/dashboard" : "/applicant";
         const primary = document.getElementById("navPrimaryAction");
         const heroCta = document.getElementById("heroPrimaryCta");
         if (primary) {

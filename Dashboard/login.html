@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In — Nexus Hire</title>
-  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="/styles" />
 </head>
 <body class="auth-page">
   <main class="auth-split-card" aria-labelledby="loginTitle">
@@ -93,7 +93,7 @@
             <input id="rememberMe" type="checkbox" />
             <span>Remember me</span>
           </label>
-          <a class="auth-link" href="forgot-password.html">Forgot password?</a>
+          <a class="auth-link" href="/forgot-password">Forgot password?</a>
         </div>
 
         <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">Sign In</button>
@@ -114,7 +114,7 @@
       <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
 
       <p class="auth-footer">
-        Don't have an account? <a class="auth-link" href="register.html">Create Account</a>
+        Don't have an account? <a class="auth-link" href="/register">Create Account</a>
       </p>
     </section>
   </main>
@@ -167,7 +167,7 @@
         const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
         if (meRes.ok) {
           const user = await meRes.json();
-          window.location.href = user.role === "recruiter" ? "dashboard.html" : "applicant.html";
+          window.location.href = user.role === "recruiter" ? "/dashboard" : "/applicant";
           return;
         }
       } catch (_) {}
@@ -234,14 +234,14 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           if (res.status === 403) {
-            showBanner("warn", `${data.detail || "Email not verified."} Visit verify-email.html to resend verification.`);
+            showBanner("warn", `${data.detail || "Email not verified."} Visit /verify-email to resend verification.`);
           } else {
             showBanner("error", data.detail || `Sign in failed (HTTP ${res.status}).`);
           }
           return;
         }
         showBanner("success", "Signed in successfully. Redirecting...");
-        window.location.href = data.user.role === "recruiter" ? "dashboard.html" : "applicant.html";
+        window.location.href = data.user.role === "recruiter" ? "/dashboard" : "/applicant";
       } catch (err) {
         showBanner("error", `Unable to reach authentication server: ${err.message}`);
       } finally {

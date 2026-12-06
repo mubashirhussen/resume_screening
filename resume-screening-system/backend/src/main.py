@@ -1,8 +1,9 @@
 from pathlib import Path
+from typing import Optional
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api.routes import auth, portal, profile, screening
@@ -24,15 +25,67 @@ app.include_router(portal.router)
 app.include_router(screening.router)
 
 dashboard_dir = Path(WORKSPACE_DIR) / "Dashboard"
-if dashboard_dir.exists():
-    app.mount("/dashboard", StaticFiles(directory=str(dashboard_dir), html=True), name="dashboard")
+
+
+def _serve_dashboard_file(filename: str, media_type: Optional[str] = None):
+    target = dashboard_dir / filename
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Page not found.")
+    return FileResponse(str(target), media_type=media_type)
 
 
 @app.get("/")
 def read_root():
-    if dashboard_dir.exists():
-        index_file = dashboard_dir / "index.html"
-        if index_file.exists():
-            return FileResponse(str(index_file))
-        return RedirectResponse(url="/dashboard/login.html")
+    if (dashboard_dir / "index.html").exists():
+        return _serve_dashboard_file("index.html")
     return {"message": "Welcome to Nexus Hire — Resume Screening API"}
+
+
+@app.get("/styles", include_in_schema=False)
+def serve_styles():
+    return _serve_dashboard_file("dashboard.css", media_type="text/css")
+
+
+@app.get("/login", include_in_schema=False)
+def serve_login():
+    return _serve_dashboard_file("login.html")
+
+
+@app.get("/register", include_in_schema=False)
+def serve_register():
+    return _serve_dashboard_file("register.html")
+
+
+@app.get("/forgot-password", include_in_schema=False)
+def serve_forgot_password():
+    return _serve_dashboard_file("forgot-password.html")
+
+
+@app.get("/verify-email", include_in_schema=False)
+def serve_verify_email():
+    return _serve_dashboard_file("verify-email.html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+@app.get("/results", include_in_schema=False)
+@app.get("/candidate-detail", include_in_schema=False)
+@app.get("/job-posting", include_in_schema=False)
+@app.get("/job-postings", include_in_schema=False)
+@app.get("/job posting", include_in_schema=False)
+@app.get("/settings", include_in_schema=False)
+@app.get("/profile", include_in_schema=False)
+def serve_recruiter_workspace():
+    return _serve_dashboard_file("dashboard.html")
+
+
+@app.get("/applicant", include_in_schema=False)
+@app.get("/open-roles", include_in_schema=False)
+@app.get("/my-applications", include_in_schema=False)
+@app.get("/applicant/settings", include_in_schema=False)
+@app.get("/applicant/profile", include_in_schema=False)
+def serve_applicant_workspace():
+    return _serve_dashboard_file("applicant.html")
+
+
+if dashboard_dir.exists():
+    app.mount("/dashboard", StaticFiles(directory=str(dashboard_dir), html=True), name="dashboard")

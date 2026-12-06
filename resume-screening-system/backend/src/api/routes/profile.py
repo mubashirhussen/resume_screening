@@ -167,7 +167,7 @@ def update_profile(payload: ProfileUpdatePayload, user: Dict[str, Any] = Depends
             datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_TOKEN_EXPIRE_MINUTES)
         ).isoformat()
         auth_store.save_auth_token(hash_token(raw_token), user["user_id"], "verify_email", expires_at)
-        verify_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/verify-email.html?token={raw_token}"
+        verify_url = f"{settings.frontend_url('/verify-email')}?token={raw_token}"
         try:
             email_service.send_verification_email(
                 new_email, updated["full_name"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES

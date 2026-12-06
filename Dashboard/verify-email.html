@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Verify Your Email — Nexus Hire</title>
-  <link rel="stylesheet" href="dashboard.css" />
+  <link rel="stylesheet" href="/styles" />
 </head>
 <body class="auth-page">
   <main class="auth-center-card" aria-labelledby="verifyTitle">
@@ -38,7 +38,7 @@
     </form>
 
     <p class="auth-footer">
-      <a class="auth-link" href="login.html">&larr; Back to Sign In</a>
+      <a class="auth-link" href="/login">&larr; Back to Sign In</a>
     </p>
   </main>
 
@@ -73,7 +73,7 @@
         }
         showBanner("success", data.message || "Email verified. Redirecting to sign in...");
         setTimeout(() => {
-          window.location.href = "login.html?verified=1";
+          window.location.href = "/login?verified=1";
         }, 1500);
       } catch (err) {
         showBanner("error", `Verification failed: ${err.message}`);
