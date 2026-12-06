@@ -1,3 +1,4 @@
+import re
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 
@@ -67,22 +68,68 @@ def health_check():
 @router.post("/resumes/upload", response_model=UploadBatchResponse)
 async def upload_resumes(
     files: List[UploadFile] = File(...),
+    batch_id: Optional[str] = Form(None),
     current_user: Optional[Dict[str, Any]] = Depends(require_recruiter_if_enabled),
 ):
     if not files:
         raise HTTPException(status_code=400, detail="At least one resume file is required.")
 
+    owner_id = current_user["user_id"] if current_user else None
+    existing_batch: Optional[Dict[str, Any]] = None
+    resolved_batch_id = (batch_id or "").strip() or uuid4().hex[:12]
+
+    if batch_id and batch_id.strip():
+        existing_batch = screening_store.get_batch(resolved_batch_id)
+        if existing_batch is None:
+            raise HTTPException(status_code=404, detail=f"Upload batch '{resolved_batch_id}' not found.")
+        _check_ownership(existing_batch.get("owner_user_id"), current_user)
+        owner_id = existing_batch.get("owner_user_id")
+
     raw_files = await _read_upload_files(files)
     accepted, skipped = screening_service.parse_resume_uploads(raw_files)
-    batch_id = uuid4().hex[:12]
-    owner_id = current_user["user_id"] if current_user else None
 
-    screening_store.save_batch(batch_id, len(raw_files), accepted, skipped, owner_user_id=owner_id)
+    if existing_batch is not None:
+        existing_texts = {
+            re.sub(r"\s+", " ", (c.get("resume_text") or "").lower()).strip()
+            for c in existing_batch["candidates"]
+            if c.get("resume_text")
+        }
+        deduped_accepted: List[Dict[str, Any]] = []
+        for cand in accepted:
+            norm_text = re.sub(r"\s+", " ", (cand.get("resume_text") or "").lower()).strip()
+            if norm_text and norm_text in existing_texts:
+                skipped.append(
+                    {
+                        "filename": cand["filename"],
+                        "status": "duplicate",
+                        "reason": "Duplicate resume content in batch.",
+                    }
+                )
+                continue
+            if norm_text:
+                existing_texts.add(norm_text)
+            deduped_accepted.append(cand)
+
+        total_uploaded = existing_batch["total_uploaded"] + len(raw_files)
+        all_accepted = existing_batch["candidates"] + deduped_accepted
+        all_skipped = existing_batch["skipped_files"] + skipped
+    else:
+        total_uploaded = len(raw_files)
+        all_accepted = accepted
+        all_skipped = skipped
+
+    screening_store.save_batch(
+        resolved_batch_id,
+        total_uploaded,
+        all_accepted,
+        all_skipped,
+        owner_user_id=owner_id,
+    )
 
     return UploadBatchResponse(
-        batch_id=batch_id,
-        uploaded_count=len(accepted),
-        skipped_count=len(skipped),
+        batch_id=resolved_batch_id,
+        uploaded_count=len(all_accepted),
+        skipped_count=len(all_skipped),
         candidates=[
             ParsedCandidateOut(
                 candidate_id=c["candidate_id"],
@@ -94,9 +141,9 @@ async def upload_resumes(
                 experience_years=c.get("experience_years", "Not specified"),
                 extraction_method=c.get("extraction_method", "pdf_text"),
             )
-            for c in accepted
+            for c in all_accepted
         ],
-        skipped_files=skipped,
+        skipped_files=all_skipped,
     )
 
 

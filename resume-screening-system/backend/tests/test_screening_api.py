@@ -397,3 +397,65 @@ def test_skill_alias_normalization_and_shortlist_csv_export(client: TestClient, 
     rows = list(csv.DictReader(io.StringIO(csv_short.text)))
     assert len(rows) == 1
     assert rows[0]["Candidate Name"] == "Dev One"
+
+
+def test_chunked_batch_upload_appends_deduplicates_and_ranks(client: TestClient, recruiter_headers: dict):
+    pdf_a = _make_pdf_bytes(
+        [
+            "Name: Alice Verma",
+            "Qualification: Bachelor's in Computer Science",
+            "Experience: 3 years of experience",
+            "Skills: Python, FastAPI, SQL, Git",
+        ]
+    )
+    pdf_b = _make_pdf_bytes(
+        [
+            "Name: Bob Rao",
+            "Qualification: Master's in Data Science",
+            "Experience: 4 years of experience",
+            "Skills: Python, Pandas, Machine Learning, SQL",
+        ]
+    )
+
+    chunk1 = client.post(
+        "/api/screening/resumes/upload",
+        headers=recruiter_headers,
+        files=[("files", ("alice.pdf", pdf_a, "application/pdf"))],
+    )
+    assert chunk1.status_code == 200
+    batch_id = chunk1.json()["batch_id"]
+    assert chunk1.json()["uploaded_count"] == 1
+
+    # Second chunk adds Bob + a duplicate copy of Alice
+    chunk2 = client.post(
+        "/api/screening/resumes/upload",
+        headers=recruiter_headers,
+        data={"batch_id": batch_id},
+        files=[
+            ("files", ("bob.pdf", pdf_b, "application/pdf")),
+            ("files", ("alice_copy.pdf", pdf_a, "application/pdf")),
+        ],
+    )
+    assert chunk2.status_code == 200
+    body2 = chunk2.json()
+    assert body2["batch_id"] == batch_id
+    assert body2["uploaded_count"] == 2
+    assert body2["skipped_count"] == 1
+    assert body2["skipped_files"][0]["status"] == "duplicate"
+
+    ranked = client.post(
+        f"/api/screening/batches/{batch_id}/rank",
+        headers=recruiter_headers,
+        json={
+            "job_description": "Backend Python Engineer with FastAPI, SQL, and Git.",
+            "required_skills": ["Python", "FastAPI", "SQL", "Git"],
+            "keyword_weight": 0.7,
+            "semantic_weight": 0.3,
+        },
+    )
+    assert ranked.status_code == 200
+    result = ranked.json()
+    assert result["total_uploaded"] == 3
+    assert result["processed_count"] == 2
+    assert result["skipped_count"] == 1
+    assert result["ranked_candidates"][0]["candidate_name"] == "Alice Verma"

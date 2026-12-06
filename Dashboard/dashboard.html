@@ -1244,9 +1244,39 @@
       });
     }
 
+    function buildUploadChunks(fileList, maxBytes = 2 * 1024 * 1024, maxFiles = 5) {
+      const files = Array.from(fileList || []);
+      const chunks = [];
+      let current = [];
+      let currentBytes = 0;
+
+      for (const file of files) {
+        const size = file.size || 0;
+        const wouldExceedBytes = current.length > 0 && (currentBytes + size > maxBytes);
+        const wouldExceedCount = current.length >= maxFiles;
+        if (wouldExceedBytes || wouldExceedCount) {
+          chunks.push(current);
+          current = [];
+          currentBytes = 0;
+        }
+        current.push(file);
+        currentBytes += size;
+      }
+      if (current.length) chunks.push(current);
+      return chunks;
+    }
+
+    async function parseApiError(res) {
+      if (res.status === 413) {
+        return "Upload chunk exceeded the 4.5 MB server payload limit. Try compressing oversized files.";
+      }
+      const err = await res.json().catch(() => ({}));
+      return err.detail || `Server error (${res.status})`;
+    }
+
     async function runScreening() {
       const jd = document.getElementById("jdText").value.trim();
-      const files = document.getElementById("pdfUpload").files;
+      const files = Array.from(document.getElementById("pdfUpload").files || []);
       const reqSkills = document.getElementById("reqSkills").value.trim();
       const kwVal = Number(document.getElementById("kwWeight").value) / 100;
       const semVal = (100 - Number(document.getElementById("kwWeight").value)) / 100;
@@ -1260,34 +1290,107 @@
         return;
       }
 
+      const oversizedSingle = files.find((f) => (f.size || 0) > 4.2 * 1024 * 1024);
+      if (oversizedSingle) {
+        setBanner(
+          "statusBanner",
+          "error",
+          `"${oversizedSingle.name}" exceeds the 4.2 MB single-file serverless upload limit. Please compress or shrink it first.`
+        );
+        return;
+      }
+
       const btn = document.getElementById("screenBtn");
       btn.disabled = true;
       btn.textContent = "Screening...";
-      setBanner("statusBanner", "info", `Screening ${files.length} resume file(s)...`);
+      const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0);
+      const chunks = buildUploadChunks(files);
 
       try {
-        const fd = new FormData();
-        fd.append("job_description", jd);
-        if (reqSkills) fd.append("required_skills", reqSkills);
-        fd.append("keyword_weight", kwVal.toFixed(2));
-        fd.append("semantic_weight", semVal.toFixed(2));
-        for (const f of files) fd.append("files", f);
+        let data;
+        if (chunks.length === 1 && totalBytes <= 2 * 1024 * 1024) {
+          setBanner("statusBanner", "info", `Screening ${files.length} resume file(s)...`);
+          const fd = new FormData();
+          fd.append("job_description", jd);
+          if (reqSkills) fd.append("required_skills", reqSkills);
+          fd.append("keyword_weight", kwVal.toFixed(2));
+          fd.append("semantic_weight", semVal.toFixed(2));
+          for (const f of files) fd.append("files", f);
 
-        const res = await fetch(`${API_BASE}/api/screening/screen`, {
-          method: "POST",
-          credentials: "include",
-          headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
-          body: fd
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          if (res.status === 401) {
-            window.location.href = "login.html";
-            return;
+          const res = await fetch(`${API_BASE}/api/screening/screen`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+            body: fd
+          });
+          if (!res.ok) {
+            if (res.status === 401) {
+              window.location.href = "login.html";
+              return;
+            }
+            throw new Error(await parseApiError(res));
           }
-          throw new Error(err.detail || `Server error (${res.status})`);
+          data = await res.json();
+        } else {
+          let batchId = null;
+          let uploadedSoFar = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            const chunk = chunks[i];
+            uploadedSoFar += chunk.length;
+            setBanner(
+              "statusBanner",
+              "info",
+              `Uploading & parsing resumes (batch ${i + 1} of ${chunks.length} — ${uploadedSoFar}/${files.length} files)...`
+            );
+            const fd = new FormData();
+            if (batchId) fd.append("batch_id", batchId);
+            for (const f of chunk) fd.append("files", f);
+
+            const uploadRes = await fetch(`${API_BASE}/api/screening/resumes/upload`, {
+              method: "POST",
+              credentials: "include",
+              headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+              body: fd
+            });
+            if (!uploadRes.ok) {
+              if (uploadRes.status === 401) {
+                window.location.href = "login.html";
+                return;
+              }
+              throw new Error(await parseApiError(uploadRes));
+            }
+            const uploadData = await uploadRes.json();
+            batchId = uploadData.batch_id;
+          }
+
+          setBanner("statusBanner", "info", `Ranking ${files.length} resume(s) against job description...`);
+          const parsedReqSkills = reqSkills
+            ? reqSkills.split(",").map((s) => s.trim()).filter(Boolean)
+            : null;
+          const rankRes = await fetch(`${API_BASE}/api/screening/batches/${encodeURIComponent(batchId)}/rank`, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": getCookie("nexus_csrf")
+            },
+            body: JSON.stringify({
+              job_description: jd,
+              required_skills: parsedReqSkills && parsedReqSkills.length ? parsedReqSkills : null,
+              keyword_weight: Number(kwVal.toFixed(2)),
+              semantic_weight: Number(semVal.toFixed(2))
+            })
+          });
+          if (!rankRes.ok) {
+            if (rankRes.status === 401) {
+              window.location.href = "login.html";
+              return;
+            }
+            throw new Error(await parseApiError(rankRes));
+          }
+          data = await rankRes.json();
         }
-        const data = await res.json();
+
         currentSessionId = data.session_id;
         renderResults(data);
         setBanner("statusBanner", "", "");
