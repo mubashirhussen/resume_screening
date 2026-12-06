@@ -145,6 +145,14 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(82, 67, 216, 0.14);
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 textarea {
   resize: vertical;
   min-height: 170px;
@@ -253,9 +261,10 @@ textarea {
 
 .auth-split-card {
   width: 100%;
-  max-width: 980px;
+  max-width: 940px;
   display: grid;
-  grid-template-columns: 44% 56%;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -313,42 +322,56 @@ textarea {
 }
 
 .auth-form-pane {
-  padding: 38px 42px;
+  padding: 40px 38px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
+}
+
+.auth-form-inner {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
 }
 
 .auth-form-pane h1 {
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .auth-subtitle {
   color: var(--text-muted);
-  font-size: 0.9rem;
-  margin: 4px 0 22px;
+  font-size: 0.92rem;
+  margin: 6px 0 24px;
 }
 
 .input-icon-wrap {
   position: relative;
+  width: 100%;
   display: flex;
   align-items: center;
 }
 
 .input-icon {
   position: absolute;
-  left: 12px;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   color: #94a3b8;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
 }
 
 .input-icon-wrap input,
 .input-icon-wrap select {
-  padding-left: 38px;
+  height: 44px;
+  padding: 10px 14px 10px 42px;
 }
 
 .password-wrap input {
@@ -357,18 +380,28 @@ textarea {
 
 .toggle-pw {
   position: absolute;
-  right: 10px;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
   background: transparent;
   border: none;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 6px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 0.78rem;
   font-weight: 600;
+}
+
+.auth-form-pane .btn-primary,
+.auth-form-pane .google-btn {
+  min-height: 44px;
+  padding: 11px 16px;
 }
 
 .toggle-pw:hover {

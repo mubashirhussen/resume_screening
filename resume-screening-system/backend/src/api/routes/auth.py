@@ -411,6 +411,12 @@ def login_account(payload: LoginRequest, request: Request, response: Response):
     rate_limiter.check(f"login:{client_ip(request)}", max_requests=12, window_seconds=300)
 
     user = auth_store.get_user_by_email(clean_email)
+    if user and not user.get("password_hash") and user.get("auth_provider") == "google":
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="This account uses Google Sign-In. Click 'Continue with Google' below (or use 'Forgot password?' to add a password).",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     if not user or not user.get("password_hash") or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -509,7 +515,7 @@ def forgot_password(payload: EmailOnlyRequest, request: Request):
         )
 
     user = auth_store.get_user_by_email(clean_email)
-    if user and user["email_verified"] and user["auth_provider"] == "local":
+    if user and user["email_verified"]:
         raw_token = generate_token(32)
         expires_at = (
             datetime.now(timezone.utc) + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)

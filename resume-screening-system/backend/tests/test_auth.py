@@ -365,6 +365,14 @@ def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient,
     assert me.json()["email"] == google_email
     assert me.json()["auth_provider"] == "google"
 
+    # Password login attempt on Google-only account explains to use Google or reset password
+    pw_attempt = client.post(
+        "/api/auth/login",
+        json={"email": google_email, "password": "SomePassword123!"},
+    )
+    assert pw_attempt.status_code == 401
+    assert "Google Sign-In" in pw_attempt.json()["detail"]
+
 
 def test_rate_limiting_and_authorization_isolation(client: TestClient):
     # Unauthenticated private route rejected
