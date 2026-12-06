@@ -70,6 +70,13 @@ def test_health_and_dashboard_endpoints(client: TestClient):
     assert "text/css" in dash_css.headers["content-type"]
     assert client.get("/dashboard/dashboard.css").status_code == 200
 
+    legacy_reg = client.get("/dashboard/register.html", follow_redirects=False)
+    assert legacy_reg.status_code == 307
+    assert legacy_reg.headers["location"] == "/register"
+    legacy_verify = client.get("/dashboard/verify-email.html?token=abc", follow_redirects=False)
+    assert legacy_verify.status_code == 307
+    assert legacy_verify.headers["location"] == "/verify-email?token=abc"
+
 
 def test_batch_screening_ranking_dedup_and_edge_cases(client: TestClient, recruiter_headers: dict):
     exact_pdf = _make_pdf_bytes(

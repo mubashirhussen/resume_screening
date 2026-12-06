@@ -1,9 +1,9 @@
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api.routes import auth, portal, profile, screening
@@ -85,6 +85,31 @@ def serve_recruiter_workspace():
 @app.get("/applicant/profile", include_in_schema=False)
 def serve_applicant_workspace():
     return _serve_dashboard_file("applicant.html")
+
+
+_LEGACY_HTML_REDIRECTS = {
+    "/dashboard/index.html": "/",
+    "/dashboard/login.html": "/login",
+    "/dashboard/register.html": "/register",
+    "/dashboard/forgot-password.html": "/forgot-password",
+    "/dashboard/verify-email.html": "/verify-email",
+    "/dashboard/dashboard.html": "/dashboard",
+    "/dashboard/applicant.html": "/applicant",
+}
+
+
+@app.get("/dashboard/index.html", include_in_schema=False)
+@app.get("/dashboard/login.html", include_in_schema=False)
+@app.get("/dashboard/register.html", include_in_schema=False)
+@app.get("/dashboard/forgot-password.html", include_in_schema=False)
+@app.get("/dashboard/verify-email.html", include_in_schema=False)
+@app.get("/dashboard/dashboard.html", include_in_schema=False)
+@app.get("/dashboard/applicant.html", include_in_schema=False)
+def redirect_legacy_html_urls(request: Request):
+    target = _LEGACY_HTML_REDIRECTS.get(request.url.path, "/")
+    if request.url.query:
+        target = f"{target}?{request.url.query}"
+    return RedirectResponse(url=target, status_code=307)
 
 
 if dashboard_dir.exists():
