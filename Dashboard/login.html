@@ -131,6 +131,7 @@
 
     let googleConfigured = false;
     let oauthOrigin = API_BASE;
+    let configReady = null;
 
     function showBanner(type, msg) {
       const el = document.getElementById("banner");
@@ -165,6 +166,20 @@
         showBanner("error", errorMessages[errParam]);
       }
 
+      configReady = (async () => {
+        try {
+          const cfgRes = await fetch(`${API_BASE}/api/auth/config`);
+          if (cfgRes.ok) {
+            const cfg = await cfgRes.json();
+            googleConfigured = Boolean(cfg.google_oauth_configured);
+            if (cfg.oauth_origin) oauthOrigin = cfg.oauth_origin;
+            if (!googleConfigured) {
+              document.getElementById("googleBtn").title = "Requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server";
+            }
+          }
+        } catch (_) {}
+      })();
+
       try {
         const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
         if (meRes.ok) {
@@ -174,17 +189,7 @@
         }
       } catch (_) {}
 
-      try {
-        const cfgRes = await fetch(`${API_BASE}/api/auth/config`);
-        if (cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          googleConfigured = Boolean(cfg.google_oauth_configured);
-          if (cfg.oauth_origin) oauthOrigin = cfg.oauth_origin;
-          if (!googleConfigured) {
-            document.getElementById("googleBtn").title = "Requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the server";
-          }
-        }
-      } catch (_) {}
+      await configReady;
     }
 
     document.getElementById("togglePwBtn").addEventListener("click", () => {
@@ -197,7 +202,8 @@
       btn.setAttribute("aria-pressed", String(!showing));
     });
 
-    document.getElementById("googleBtn").addEventListener("click", () => {
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      if (configReady) await configReady;
       if (!googleConfigured) {
         showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be configured in backend .env.");
         return;

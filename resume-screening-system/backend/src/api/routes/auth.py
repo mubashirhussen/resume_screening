@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Literal, Optional
@@ -558,7 +559,11 @@ def reset_password(payload: ResetPasswordRequest, request: Request):
 
 
 @router.get("/google/login")
-def google_oauth_login(role: Literal["recruiter", "applicant"] = "recruiter", remember_me: bool = False):
+def google_oauth_login(
+    request: Request,
+    role: Literal["recruiter", "applicant"] = "recruiter",
+    remember_me: bool = False,
+):
     if not _google_configured():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -568,11 +573,31 @@ def google_oauth_login(role: Literal["recruiter", "applicant"] = "recruiter", re
             ),
         )
 
+    parsed_redirect = urlparse(settings.GOOGLE_REDIRECT_URI)
+    if (
+        parsed_redirect.hostname in {"localhost", "127.0.0.1"}
+        and request.url.hostname in {"localhost", "127.0.0.1"}
+        and request.url.netloc != parsed_redirect.netloc
+    ):
+        canonical_qs = urlencode({"role": role, "remember_me": str(remember_me).lower()})
+        return RedirectResponse(
+            url=f"{parsed_redirect.scheme}://{parsed_redirect.netloc}/api/auth/google/login?{canonical_qs}",
+            status_code=302,
+        )
+
     state = generate_token(24)
     nonce = generate_token(24)
+    state_data = {"state": state, "nonce": nonce, "role": role, "remember_me": remember_me}
     state_jwt = create_access_token(
-        {"state": state, "nonce": nonce, "role": role, "remember_me": remember_me},
+        state_data,
         expires_delta=timedelta(minutes=10),
+    )
+    state_expires = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
+    auth_store.save_auth_token(
+        hash_token(state),
+        json.dumps(state_data),
+        "oauth_state",
+        state_expires,
     )
 
     params = urlencode(
@@ -591,7 +616,7 @@ def google_oauth_login(role: Literal["recruiter", "applicant"] = "recruiter", re
         key=OAUTH_STATE_COOKIE,
         value=state_jwt,
         httponly=True,
-        secure=settings.COOKIE_SECURE,
+        secure=settings.COOKIE_SECURE or parsed_redirect.scheme == "https",
         samesite="lax",
         max_age=600,
         path="/",
@@ -610,9 +635,26 @@ def google_oauth_callback(
     if error:
         return RedirectResponse(url=f"{login_url}?error=google_cancelled", status_code=302)
 
+    if not code or not state:
+        return RedirectResponse(url=f"{login_url}?error=google_invalid_state", status_code=302)
+
     state_cookie = request.cookies.get(OAUTH_STATE_COOKIE)
-    state_payload = decode_access_token(state_cookie) if state_cookie else {}
-    if not code or not state or state_payload.get("state") != state:
+    cookie_payload = decode_access_token(state_cookie) if state_cookie else {}
+    db_state_raw = auth_store.consume_auth_token(hash_token(state), "oauth_state")
+    db_payload: Dict[str, Any] = {}
+    if db_state_raw:
+        try:
+            db_payload = json.loads(db_state_raw)
+        except Exception:
+            db_payload = {}
+
+    if cookie_payload.get("state") == state and db_payload.get("state") == state:
+        state_payload = cookie_payload
+    elif db_payload.get("state") == state and (not cookie_payload or cookie_payload.get("state") != state):
+        # Fallback to single-use server-issued OAuth state when loopback hostnames or strict
+        # cookie policies prevented the cookie from accompanying the Google redirect.
+        state_payload = db_payload
+    else:
         return RedirectResponse(url=f"{login_url}?error=google_invalid_state", status_code=302)
 
     if not _google_configured():

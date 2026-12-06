@@ -373,6 +373,50 @@ def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient,
     assert pw_attempt.status_code == 401
     assert "Google Sign-In" in pw_attempt.json()["detail"]
 
+    # Loopback canonicalization (127.0.0.1 -> localhost when GOOGLE_REDIRECT_URI uses localhost)
+    monkeypatch.setattr(settings, "GOOGLE_REDIRECT_URI", "http://localhost:8001/api/auth/google/callback")
+    canon = client.get(
+        "/api/auth/google/login?role=recruiter",
+        headers={"host": "127.0.0.1:8001"},
+        follow_redirects=False,
+    )
+    assert canon.status_code == 302
+    assert canon.headers["location"].startswith("http://localhost:8001/api/auth/google/login?")
+
+    # Single-use server-side oauth_state fallback when cookie is missing/cleared
+    start2 = client.get(
+        "/api/auth/google/login?role=recruiter",
+        headers={"host": "localhost:8001"},
+        follow_redirects=False,
+    )
+    assert start2.status_code == 302
+    qs2 = parse_qs(urlparse(start2.headers["location"]).query)
+    state2 = qs2["state"][0]
+    nonce2 = qs2["nonce"][0]
+    client.cookies.clear()
+
+    monkeypatch.setattr(
+        auth_routes.google_id_token,
+        "verify_oauth2_token",
+        lambda tok, req, aud: {
+            "iss": "https://accounts.google.com",
+            "aud": aud,
+            "sub": "google-sub-12345",
+            "email": google_email,
+            "email_verified": True,
+            "name": "Google Recruiter",
+            "nonce": nonce2,
+        },
+    )
+    cb_no_cookie = client.get(f"/api/auth/google/callback?code=valid_code&state={state2}", follow_redirects=False)
+    assert cb_no_cookie.status_code == 302
+    assert cb_no_cookie.headers["location"].endswith("/dashboard")
+
+    # Replaying consumed state fails
+    replay = client.get(f"/api/auth/google/callback?code=valid_code&state={state2}", follow_redirects=False)
+    assert replay.status_code == 302
+    assert "error=google_invalid_state" in replay.headers["location"]
+
 
 def test_rate_limiting_and_authorization_isolation(client: TestClient):
     # Unauthenticated private route rejected

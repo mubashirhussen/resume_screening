@@ -157,6 +157,7 @@
 
     let googleConfigured = false;
     let oauthOrigin = API_BASE;
+    let configReady = null;
 
     function getPasswordError(pw) {
       const missing = [];
@@ -203,7 +204,8 @@
       });
     });
 
-    document.getElementById("googleBtn").addEventListener("click", () => {
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      if (configReady) await configReady;
       if (!googleConfigured) {
         showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend .env.");
         return;
@@ -276,7 +278,7 @@
       }
     });
 
-    loadConfig();
+    configReady = loadConfig();
   </script>
 </body>
 </html>
