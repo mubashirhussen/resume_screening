@@ -207,7 +207,14 @@ class ScreeningStore:
             )
             self._ensure_columns(conn, "upload_batches", {"owner_user_id": "TEXT"})
             self._ensure_columns(conn, "submitted_jobs", {"owner_user_id": "TEXT"})
-            self._ensure_columns(conn, "screening_sessions", {"owner_user_id": "TEXT"})
+            self._ensure_columns(
+                conn,
+                "screening_sessions",
+                {
+                    "owner_user_id": "TEXT",
+                    "meta_json": "TEXT NOT NULL DEFAULT '{}'",
+                },
+            )
             self._ensure_columns(
                 conn,
                 "users",
@@ -383,14 +390,21 @@ class ScreeningStore:
         ]
 
     def save_session(self, session_data: Dict[str, Any]) -> None:
+        meta = {
+            "target_role": session_data.get("target_role", "Not specified"),
+            "preferred_skills": session_data.get("preferred_skills", []),
+            "required_qualification": session_data.get("required_qualification", "Not specified"),
+            "required_experience_level": session_data.get("required_experience_level", "Not specified"),
+            "jd_warnings": session_data.get("jd_warnings", []),
+        }
         with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO screening_sessions (
                     session_id, owner_user_id, job_description, required_skills_json, keyword_weight,
                     semantic_weight, scoring_backend, total_uploaded, processed_count,
-                    skipped_count, ranked_json, skipped_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    skipped_count, ranked_json, skipped_json, meta_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (session_id) DO UPDATE SET
                     owner_user_id = excluded.owner_user_id,
                     job_description = excluded.job_description,
@@ -402,7 +416,8 @@ class ScreeningStore:
                     processed_count = excluded.processed_count,
                     skipped_count = excluded.skipped_count,
                     ranked_json = excluded.ranked_json,
-                    skipped_json = excluded.skipped_json
+                    skipped_json = excluded.skipped_json,
+                    meta_json = excluded.meta_json
                 """,
                 (
                     session_data["session_id"],
@@ -417,6 +432,7 @@ class ScreeningStore:
                     session_data["skipped_count"],
                     json.dumps(session_data["ranked_candidates"]),
                     json.dumps(session_data["skipped_files"]),
+                    json.dumps(meta),
                 ),
             )
 
@@ -426,18 +442,27 @@ class ScreeningStore:
                 """
                 SELECT session_id, owner_user_id, job_description, required_skills_json, keyword_weight,
                        semantic_weight, scoring_backend, total_uploaded, processed_count,
-                       skipped_count, ranked_json, skipped_json
+                       skipped_count, ranked_json, skipped_json, meta_json
                 FROM screening_sessions WHERE session_id = ?
                 """,
                 (session_id,),
             ).fetchone()
         if not row:
             return None
+        try:
+            meta = json.loads(row.get("meta_json") or "{}") if isinstance(row, dict) else json.loads(row["meta_json"] or "{}")
+        except Exception:
+            meta = {}
         return {
             "session_id": row["session_id"],
             "owner_user_id": row["owner_user_id"],
             "job_description": row["job_description"],
+            "target_role": meta.get("target_role", "Not specified"),
             "required_skills": json.loads(row["required_skills_json"]),
+            "preferred_skills": meta.get("preferred_skills", []),
+            "required_qualification": meta.get("required_qualification", "Not specified"),
+            "required_experience_level": meta.get("required_experience_level", "Not specified"),
+            "jd_warnings": meta.get("jd_warnings", []),
             "keyword_weight": row["keyword_weight"],
             "semantic_weight": row["semantic_weight"],
             "scoring_backend": row["scoring_backend"],

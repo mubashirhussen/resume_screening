@@ -225,10 +225,23 @@
           </div>
           <div class="results-controls">
             <input id="filterInput" class="filter-input" type="text" aria-label="Filter ranked candidates" placeholder="Filter by name, role, or skill..." />
+            <select id="filterAlignment" class="filter-input" aria-label="Filter by role alignment" style="width:auto; min-width:150px;">
+              <option value="all">All Alignments</option>
+              <option value="Aligned">Aligned</option>
+              <option value="Partially Aligned">Partially Aligned</option>
+              <option value="Not Aligned">Not Aligned</option>
+              <option value="Insufficient Evidence">Insufficient Evidence</option>
+            </select>
+            <select id="sortResultsBy" class="filter-input" aria-label="Sort results" style="width:auto; min-width:150px;">
+              <option value="score">Sort: Match Score</option>
+              <option value="rank">Sort: Rank</option>
+            </select>
             <button type="button" class="btn btn-secondary" id="exportBtn" disabled>Export CSV</button>
             <button type="button" class="btn btn-primary" id="newSearchBtn">New Search</button>
           </div>
         </div>
+
+        <div class="banner warn hidden" id="jdWarningsBanner" role="status" aria-live="polite" style="margin-bottom:14px;"></div>
 
         <div class="table-wrap">
           <table>
@@ -305,6 +318,10 @@
           <div>
             <h3 style="font-size: 1rem; margin-bottom: 8px;">AI Match Summary</h3>
             <p class="muted" id="detailSummaryText" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55;"></p>
+            <div style="margin-top: 12px;">
+              <strong style="font-size: 0.86rem;">Target Role &amp; Role Alignment</strong>
+              <p class="muted" id="detailAlignmentText" style="margin-top: 3px; font-size: 0.88rem; line-height: 1.45;"></p>
+            </div>
             <div style="margin-top: 16px;">
               <strong style="font-size: 0.86rem;">Experience Level</strong>
               <p class="muted" id="detailExpText" style="margin-top: 3px; font-size: 0.9rem;"></p>
@@ -327,6 +344,7 @@
         </div>
 
         <div id="detail-tab-skills" class="hidden">
+          <div id="detailPreferredWrap" style="margin-bottom: 16px;"></div>
           <h3 style="font-size: 1rem; margin-bottom: 10px;">All Extracted &amp; Additional Skills</h3>
           <div id="detailExtraSkills"></div>
         </div>
@@ -1135,6 +1153,8 @@
       const candidates = session.ranked_candidates || [];
       const skipped = session.skipped_files || [];
       const filter = document.getElementById("filterInput").value.trim().toLowerCase();
+      const alignFilter = document.getElementById("filterAlignment") ? document.getElementById("filterAlignment").value : "all";
+      const sortBy = document.getElementById("sortResultsBy") ? document.getElementById("sortResultsBy").value : "score";
 
       document.getElementById("kpiRankedSub").textContent = `${candidates.length} ranked (${skipped.length} skipped)`;
       document.getElementById("kpiAvgScore").textContent = candidates.length
@@ -1145,18 +1165,36 @@
         : "Top score: —";
       document.getElementById("kpiTopRole").textContent = candidates.length ? candidates[0].predicted_role : "—";
       document.getElementById("kpiBackendSub").textContent = `Backend: ${session.scoring_backend}`;
+      const targetRoleNote = session.target_role && session.target_role !== "Not specified"
+        ? `Target Role: ${session.target_role} · `
+        : "";
       document.getElementById("resultsSubtitle").textContent =
-        `${candidates.length} candidate(s) ranked · Scoring backend: ${session.scoring_backend}`;
+        `${targetRoleNote}${candidates.length} candidate(s) ranked · Scoring backend: ${session.scoring_backend}`;
+
+      const warnBanner = document.getElementById("jdWarningsBanner");
+      const jdWarnings = session.jd_warnings || [];
+      if (warnBanner) {
+        if (jdWarnings.length) {
+          warnBanner.classList.remove("hidden");
+          warnBanner.textContent = `JD Review Notice: ${jdWarnings.join(" ")}`;
+        } else {
+          warnBanner.classList.add("hidden");
+          warnBanner.textContent = "";
+        }
+      }
 
       document.getElementById("exportBtn").disabled = !currentSessionId || candidates.length === 0;
 
       const tbody = document.getElementById("resultsBody");
-      const filtered = candidates.filter((c) => {
-        if (!filter) return true;
-        return `${c.candidate_id} ${c.candidate_name || ""} ${c.filename} ${c.predicted_role} ${c.matched_skills.join(" ")} ${c.qualification}`
-          .toLowerCase()
-          .includes(filter);
-      });
+      const filtered = candidates
+        .filter((c) => {
+          if (alignFilter !== "all" && (c.role_alignment || "Not specified") !== alignFilter) return false;
+          if (!filter) return true;
+          return `${c.candidate_id} ${c.candidate_name || ""} ${c.filename} ${c.predicted_role} ${c.role_alignment || ""} ${c.matched_skills.join(" ")} ${c.qualification}`
+            .toLowerCase()
+            .includes(filter);
+        })
+        .sort((a, b) => sortBy === "rank" ? (a.rank - b.rank) : (b.overall_score - a.overall_score || a.rank - b.rank));
 
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
@@ -1166,6 +1204,8 @@
           const expExtra = c.experience_years && c.experience_years !== "Not specified"
             ? `${c.experience_level} (${c.experience_years})`
             : c.experience_level;
+          const alignLabel = c.role_alignment || "Not specified";
+          const alignChipClass = alignLabel === "Aligned" ? "chip-match" : (alignLabel === "Partially Aligned" ? "chip-extra" : "chip-miss");
           return `
             <tr>
               <td><span class="rank-badge ${c.rank === 1 ? "rank-1" : ""}">${c.rank}</span></td>
@@ -1178,7 +1218,10 @@
                   </div>
                 </div>
               </td>
-              <td><span class="role-pill">${esc(c.predicted_role)}</span></td>
+              <td>
+                <span class="role-pill">${esc(c.predicted_role)}</span>
+                <div style="margin-top:4px;"><span class="chip ${alignChipClass}" style="font-size:0.7rem;">${esc(alignLabel)}</span></div>
+              </td>
               <td>
                 <strong>${c.overall_score.toFixed(1)}%</strong>
                 <div class="score-bar"><div class="score-fill" style="width:${Math.min(100, c.overall_score).toFixed(0)}%"></div></div>
@@ -1200,9 +1243,11 @@
 
       const evalBar = document.getElementById("evaluatedSkillsBar");
       const reqList = session.required_skills || [];
-      if (reqList.length) {
+      const prefList = session.preferred_skills || [];
+      if (reqList.length || prefList.length) {
         evalBar.classList.remove("hidden");
-        evalBar.textContent = `Evaluated Required Skills (${reqList.length}): ${reqList.join(", ")}`;
+        const prefText = prefList.length ? ` | Preferred (${prefList.length}): ${prefList.join(", ")}` : "";
+        evalBar.textContent = `Evaluated Required Skills (${reqList.length}): ${reqList.length ? reqList.join(", ") : "None detected"}${prefText}`;
       } else {
         evalBar.classList.add("hidden");
       }
@@ -1228,19 +1273,45 @@
       document.getElementById("detailRankBadge").textContent = `Rank #${c.rank}`;
       document.getElementById("detailMatchPct").textContent = `${c.overall_score.toFixed(1)}% Match`;
       document.getElementById("detailSummaryText").textContent = c.score_explanation;
+      const alignBox = document.getElementById("detailAlignmentText");
+      if (alignBox) {
+        const targetLabel = c.target_role && c.target_role !== "Not specified" ? c.target_role : "Not specified in JD";
+        alignBox.textContent = `Target: ${targetLabel} | Status: ${c.role_alignment || "Not specified"}. ${c.role_alignment_explanation || ""}`;
+      }
       document.getElementById("detailExpText").textContent =
         c.experience_years && c.experience_years !== "Not specified"
           ? `${c.experience_level} (${c.experience_years})`
           : c.experience_level;
       document.getElementById("detailQualText").textContent = c.qualification;
 
+      const evidenceMap = c.skill_evidence || {};
       document.getElementById("detailMatchedList").innerHTML = (c.matched_skills || []).length
-        ? c.matched_skills.map((s) => `<div class="skill-bullet"><span class="chip chip-match">&#10003;</span><span>${esc(s)}</span></div>`).join("")
+        ? c.matched_skills.map((s) => {
+            const ev = evidenceMap[s] ? `<span class="muted" style="display:block; font-size:0.74rem;">${esc(evidenceMap[s])}</span>` : "";
+            return `<div class="skill-bullet"><span class="chip chip-match">&#10003;</span><div><span>${esc(s)}</span>${ev}</div></div>`;
+          }).join("")
         : '<p class="muted">No required skills matched.</p>';
 
       document.getElementById("detailMissingList").innerHTML = (c.missing_skills || []).length
         ? c.missing_skills.map((s) => `<div class="skill-bullet"><span class="chip chip-miss">!</span><span>${esc(s)}</span></div>`).join("")
         : '<p class="muted">All required skills matched.</p>';
+
+      const prefMatched = c.matched_preferred_skills || [];
+      const prefMissing = c.missing_preferred_skills || [];
+      const prefWrap = document.getElementById("detailPreferredWrap");
+      if (prefWrap) {
+        if (prefMatched.length || prefMissing.length) {
+          prefWrap.innerHTML = `
+            <h3 style="font-size: 1rem; margin-bottom: 8px;">Preferred Skills</h3>
+            <div class="chip-list" style="margin-bottom:8px;">
+              ${prefMatched.map((s) => `<span class="chip chip-match">&#10003; ${esc(s)}</span>`).join("")}
+              ${prefMissing.map((s) => `<span class="chip chip-miss">Missing: ${esc(s)}</span>`).join("")}
+            </div>
+          `;
+        } else {
+          prefWrap.innerHTML = "";
+        }
+      }
 
       const extra = c.additional_skills || [];
       document.getElementById("detailExtraSkills").innerHTML = extra.length
@@ -1697,6 +1768,8 @@
 
     document.getElementById("screenBtn").addEventListener("click", runScreening);
     document.getElementById("filterInput").addEventListener("input", () => renderResults(lastSessionData));
+    document.getElementById("filterAlignment").addEventListener("change", () => renderResults(lastSessionData));
+    document.getElementById("sortResultsBy").addEventListener("change", () => renderResults(lastSessionData));
 
     document.getElementById("exportBtn").addEventListener("click", async () => {
       if (!currentSessionId) return;

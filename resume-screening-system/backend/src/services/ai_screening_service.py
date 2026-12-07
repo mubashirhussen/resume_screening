@@ -23,89 +23,30 @@ from sklearn.svm import LinearSVC
 
 from ..config import settings
 from ..utils.logger import setup_logger
+from .skill_matcher import (
+    DEFAULT_KNOWN_SKILLS,
+    canonical_skill_key,
+    extract_skills_from_text,
+    match_candidate_skills,
+    normalize_skills,
+)
 
 logger = setup_logger("nexus_hire.screening")
 
-SKILL_ALIASES: Dict[str, str] = {
-    "web3js": "Web3",
-    "ui/ux design": "UI/UX",
-    "android development": "Android SDK",
-    "ml": "Machine Learning",
-    "dl": "Deep Learning",
-    "js": "JavaScript",
-    "ts": "TypeScript",
-    "oop": "Object-Oriented Programming",
-    "unit tests": "Unit Testing",
-}
-
-DEFAULT_EXTRA_SKILLS = {
-    "PyTorch",
-    "Scikit-Learn",
-    "FastAPI",
-    "Flask",
-    "Django",
-    "Git",
-    "GraphQL",
-    "Go",
-    "Rust",
-    "Power BI",
-    "Spark",
-    "Python",
-    "SQL",
-    "Java",
-    "React",
-    "TypeScript",
-    "JavaScript",
-    "HTML",
-    "CSS",
-    "TensorFlow",
-    "Machine Learning",
-    "Deep Learning",
-    "NLP",
-    "Spring",
-    "Spring Boot",
-    "Microservices",
-    "REST APIs",
-    "JSON",
-    "Docker",
-    "Kubernetes",
-    "AWS",
-    "Linux",
-    "CI/CD",
-    "pytest",
-    "unittest",
+DEFAULT_EXTRA_SKILLS = DEFAULT_KNOWN_SKILLS | {
     "Unit Testing",
     "Object-Oriented Programming",
-    "Communication",
-    "Teamwork",
-    "Problem Solving",
 }
 
+# Require explicit degree keywords or uppercase abbreviations (B.E./M.E.) so lowercase "be" never triggers
 EDU_PATTERN = re.compile(
-    r"((?:Ph\.?D\.?|Doctorate|Master'?s?|M\.?Sc\.?|M\.?Tech\.?|MBA|"
-    r"Bachelor'?s?|B\.?Sc\.?|B\.?Tech\.?|B\.?E\.?)\s+(?:in|of)?\s*[A-Za-z &/]+)",
-    re.IGNORECASE,
+    r"(?:"
+    r"(?:Ph\.?D\.?|Doctorate|Master'?s?|M\.?Sc\.?|M\.?Tech\.?|MBA|MCA|"
+    r"Bachelor'?s?|B\.?Sc\.?|B\.?Tech\.?|BCA|Diploma)"
+    r"|\b(?:B\.E\.(?!\w)|B\.E\b|M\.E\.(?!\w)|M\.E\b)"
+    r")"
+    r"(?:\s+(?:in|of)\s+[A-Za-z][A-Za-z &/]{1,50})?",
 )
-
-
-def normalize_skills(skills_input: Any) -> List[str]:
-    """Normalize a comma-separated string or iterable of skills without duplicates."""
-    if skills_input is None or (isinstance(skills_input, float) and np.isnan(skills_input)):
-        return []
-    if isinstance(skills_input, str):
-        raw_items = [s.strip() for s in skills_input.split(",") if s.strip()]
-    else:
-        raw_items = [str(s).strip() for s in skills_input if str(s).strip()]
-
-    cleaned: List[str] = []
-    seen = set()
-    for item in raw_items:
-        canon = SKILL_ALIASES.get(item.lower(), item)
-        key = canon.lower()
-        if key not in seen:
-            seen.add(key)
-            cleaned.append(canon)
-    return cleaned
 
 
 def clean_experience_level(value: Optional[str]) -> str:
@@ -471,21 +412,6 @@ def _try_ocr_pdf_bytes(raw_bytes: bytes) -> str:
         return ""
 
 
-def extract_skills_from_text(text: str, skill_vocab: Sequence[str]) -> List[str]:
-    if not text:
-        return []
-    found: List[str] = []
-    seen = set()
-    for skill in skill_vocab:
-        pattern = r"(?<![A-Za-z0-9])" + re.escape(skill) + r"(?![A-Za-z0-9])"
-        if re.search(pattern, text, re.IGNORECASE):
-            canon = SKILL_ALIASES.get(skill.lower(), skill)
-            if canon.lower() not in seen:
-                seen.add(canon.lower())
-                found.append(canon)
-    return found
-
-
 def extract_jd_core_sections(job_description: str) -> Tuple[str, str]:
     """Split structured markdown JDs into (required_text, semantic_text) to avoid boilerplate dilution."""
     if "##" not in job_description:
@@ -501,7 +427,7 @@ def extract_jd_core_sections(job_description: str) -> Tuple[str, str]:
         if any(k in heading for k in ("application", "what we look for")):
             continue
         semantic_parts.append(body)
-        if any(k in heading for k in ("required", "responsibilities", "about")):
+        if any(k in heading for k in ("required", "must-have", "must have", "responsibilities", "about")):
             required_parts.append(body)
 
     required_text = "\n".join(p for p in required_parts if p).strip() or job_description
@@ -509,11 +435,64 @@ def extract_jd_core_sections(job_description: str) -> Tuple[str, str]:
     return required_text, semantic_text
 
 
+def extract_jd_preferred_text(job_description: str) -> str:
+    """Return preferred/optional JD section text when explicitly demarcated."""
+    if "##" not in job_description:
+        m = re.search(
+            r"(?is)(?:preferred|nice[- ]to[- ]have|optional|bonus)\s*(?:skills|qualifications)?\s*[:\n]+(.+?)(?:\n\s*\n|$)",
+            job_description,
+        )
+        return m.group(1).strip() if m else ""
+
+    sections = re.split(r"(?m)^##+\s*(.+)$", job_description)
+    pref_parts: List[str] = []
+    for i in range(1, len(sections) - 1, 2):
+        heading = sections[i].strip().lower()
+        body = sections[i + 1].strip()
+        if any(k in heading for k in ("preferred", "nice-to-have", "nice to have", "bonus", "optional")):
+            pref_parts.append(body)
+    return "\n".join(p for p in pref_parts if p).strip()
+
+
+def extract_target_role_from_jd(job_description: str) -> str:
+    """Extract target job title from structured JD headers without inventing unspecified roles."""
+    text = (job_description or "").strip()
+    if not text:
+        return "Not specified"
+
+    for pat in (
+        r"(?im)^\*{0,2}(?:Job\s*Title|Target\s*Role|Role|Position)\*{0,2}\s*:\s*\*{0,2}([^\n*]+)",
+        r"(?im)^#\s*Job\s*Description\s*:\s*(.+)$",
+        r"(?i)(?:seeking|looking\s+for|hiring)\s+(?:an?|the)\s+([A-Z][A-Za-z0-9/+#& -]{2,55}?)(?:\s+(?:with|who|skilled|proficient|to)\b|[.,\n])",
+    ):
+        m = re.search(pat, text)
+        if m:
+            candidate = re.sub(r"\s+", " ", m.group(1)).strip(" -–|:.")
+            if 2 <= len(candidate) <= 70 and candidate.lower() not in {"candidate", "developer", "engineer", "someone"}:
+                return candidate
+
+    first_line = next((ln.strip("#* ") for ln in text.splitlines() if ln.strip()), "")
+    if first_line and len(first_line.split()) <= 6 and not first_line.endswith("."):
+        lower = first_line.lower()
+        role_cues = (
+            "developer", "engineer", "scientist", "analyst", "manager", "designer",
+            "architect", "consultant", "specialist", "lead", "intern", "administrator",
+        )
+        if any(cue in lower for cue in role_cues):
+            return first_line
+    return "Not specified"
+
+
 def extract_qualification_from_text(text: str) -> str:
     if not text:
         return "Not specified"
     match = EDU_PATTERN.search(text)
-    return " ".join(match.group(1).split()) if match else "Not specified"
+    if not match:
+        return "Not specified"
+    # Stop trailing academic phrase cleanly before common non-degree words
+    raw = re.split(r"[\r\n,;|•]", match.group(0))[0]
+    cleaned = " ".join(raw.split()).strip(" .,-")
+    return cleaned if len(cleaned) >= 3 else "Not specified"
 
 
 def extract_candidate_name_from_text(text: str) -> str:
@@ -539,9 +518,18 @@ def extract_candidate_name_from_text(text: str) -> str:
 def extract_experience_years_from_text(text: str) -> str:
     if not text:
         return "Not specified"
-    m_years = re.search(r"(\d+\s*\+?)\s*(?:years?|yrs?)\s+(?:of\s+)?experience", text, re.IGNORECASE)
+    m_years = re.search(
+        r"(\d+\s*\+?)\s*(?:years?|yrs?)(?:\s+(?:of\s+)?(?:experience|exp\.?)|\b)",
+        text,
+        re.IGNORECASE,
+    )
     if m_years:
         val = m_years.group(1).replace(" ", "")
+        unit = "year" if val == "1" else "years"
+        return f"{val} {unit}"
+    m_label = re.search(r"Experience\s*:\s*(\d+\s*\+?)\s*(?:years?|yrs?)", text, re.IGNORECASE)
+    if m_label:
+        val = m_label.group(1).replace(" ", "")
         unit = "year" if val == "1" else "years"
         return f"{val} {unit}"
     return "Not specified"
@@ -550,7 +538,13 @@ def extract_experience_years_from_text(text: str) -> str:
 def extract_experience_from_text(text: str) -> str:
     if not text:
         return "Not specified"
-    m_years = re.search(r"(\d+)\s*\+?\s*(?:years?|yrs?)\s+(?:of\s+)?experience", text, re.IGNORECASE)
+    m_years = re.search(
+        r"(\d+)\s*\+?\s*(?:years?|yrs?)(?:\s+(?:of\s+)?(?:experience|exp\.?)|\b)",
+        text,
+        re.IGNORECASE,
+    )
+    if not m_years:
+        m_years = re.search(r"Experience\s*:\s*(\d+)\s*\+?\s*(?:years?|yrs?)", text, re.IGNORECASE)
     if m_years:
         yrs = int(m_years.group(1))
         if yrs >= 5:
@@ -561,6 +555,8 @@ def extract_experience_from_text(text: str) -> str:
     for level in ("Senior", "Mid", "Entry"):
         if re.search(rf"\b{level}\b", text, re.IGNORECASE):
             return level
+    if re.search(r"\b(?:Fresher|Intern|Internship|Graduate Trainee)\b", text, re.IGNORECASE):
+        return "Entry"
     return "Not specified"
 
 
@@ -609,7 +605,7 @@ class AIScreeningService:
                 if bundle.get("dataset_hash") == dataset_hash:
                     self.role_model = bundle["role_model"]
                     self.category_model = bundle["category_model"]
-                    self.known_skills = bundle["known_skills"]
+                    self.known_skills = sorted(set(bundle["known_skills"]) | DEFAULT_EXTRA_SKILLS, key=len, reverse=True)
                     self.unique_training_profiles = bundle["unique_training_profiles"]
                     logger.info(
                         "Loaded cached LinearSVC models (%d unique profiles) from %s.",
@@ -673,14 +669,112 @@ class AIScreeningService:
             self.semantic_backend = "tfidf-cosine-fallback"
             logger.info("SentenceTransformer unavailable (%s); using TF-IDF cosine fallback.", type(exc).__name__)
 
-    def extract_required_skills(self, job_description: str, explicit_skills: Optional[List[str]] = None) -> List[str]:
+    def parse_job_description(
+        self, job_description: str, explicit_skills: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
+        """Extract structured JD criteria, separating required skills from preferred skills."""
+        jd_clean = (job_description or "").strip()
+        target_role = extract_target_role_from_jd(jd_clean)
+        required_text, _ = extract_jd_core_sections(jd_clean)
+        preferred_text = extract_jd_preferred_text(jd_clean)
+
         if explicit_skills:
-            normalized = normalize_skills(explicit_skills)
-            if normalized:
-                return normalized
-        required_text, _ = extract_jd_core_sections(job_description)
-        extracted = extract_skills_from_text(required_text, self.known_skills)
-        return extracted or extract_skills_from_text(job_description, self.known_skills)
+            required_skills = normalize_skills(explicit_skills)
+        else:
+            extracted_req = extract_skills_from_text(required_text, self.known_skills)
+            required_skills = extracted_req or extract_skills_from_text(jd_clean, self.known_skills)
+
+        pref_candidates = extract_skills_from_text(preferred_text, self.known_skills) if preferred_text else []
+        req_keys = {canonical_skill_key(s) for s in required_skills}
+        preferred_skills = [s for s in pref_candidates if canonical_skill_key(s) not in req_keys]
+
+        req_qual = extract_qualification_from_text(required_text)
+        req_exp = extract_experience_from_text(required_text)
+
+        warnings: List[str] = []
+        if target_role == "Not specified":
+            warnings.append("Target role title is not clearly stated in the job description.")
+        if not required_skills:
+            warnings.append(
+                "No explicit required skills were detected in the job description; enter Required Skills Override or expand the JD."
+            )
+        if len(jd_clean) < 40:
+            warnings.append("Job description is brief; adding specific required tools and responsibilities improves screening clarity.")
+
+        return {
+            "target_role": target_role,
+            "required_skills": required_skills,
+            "preferred_skills": preferred_skills,
+            "required_qualification": req_qual,
+            "required_experience_level": req_exp,
+            "jd_warnings": warnings,
+        }
+
+    def extract_required_skills(self, job_description: str, explicit_skills: Optional[List[str]] = None) -> List[str]:
+        return self.parse_job_description(job_description, explicit_skills=explicit_skills)["required_skills"]
+
+    @staticmethod
+    def evaluate_role_alignment(
+        target_role: str,
+        predicted_role: str,
+        predicted_category: str,
+        matched_required: Sequence[str],
+        required_skills: Sequence[str],
+    ) -> Tuple[str, str]:
+        """Compare predicted resume role and skill coverage against the JD target role separately."""
+        if predicted_role in {"Insufficient evidence", "Unavailable"}:
+            return (
+                "Insufficient Evidence",
+                "Resume does not contain enough clear skill or domain evidence to assess role alignment.",
+            )
+
+        req_count = len(required_skills)
+        matched_count = len(matched_required)
+        req_ratio = (matched_count / req_count) if req_count else None
+
+        if target_role == "Not specified":
+            if req_ratio is None:
+                return (
+                    "Insufficient Evidence",
+                    "Target role and required skills were not specified in the job description.",
+                )
+            if req_ratio >= 0.65:
+                return (
+                    "Aligned",
+                    f"Matches {matched_count}/{req_count} required skills; JD did not state a target role title.",
+                )
+            if req_ratio >= 0.30:
+                return (
+                    "Partially Aligned",
+                    f"Matches {matched_count}/{req_count} required skills; predicted role is {predicted_role}.",
+                )
+            return (
+                "Not Aligned",
+                f"Low overlap ({matched_count}/{req_count} required skills); predicted role is {predicted_role}.",
+            )
+
+        target_cat = universal_mapper_fixed(target_role)
+        t_tokens = {t for t in re.findall(r"[a-z0-9+#]+", target_role.lower()) if t not in {"junior", "senior", "mid", "lead", "developer", "engineer"}}
+        p_tokens = {t for t in re.findall(r"[a-z0-9+#]+", predicted_role.lower()) if t not in {"junior", "senior", "mid", "lead", "developer", "engineer"}}
+        direct_role_overlap = bool(t_tokens & p_tokens) or (target_role.lower() in predicted_role.lower()) or (predicted_role.lower() in target_role.lower())
+        same_family = target_cat != "OTHER" and target_cat == predicted_category
+
+        if (direct_role_overlap or same_family) and (req_ratio is None or req_ratio >= 0.5):
+            return (
+                "Aligned",
+                f"Predicted role '{predicted_role}' aligns with target '{target_role}' ({matched_count}/{req_count} required skills matched)."
+                if req_count
+                else f"Predicted role '{predicted_role}' aligns with target '{target_role}'.",
+            )
+        if same_family or direct_role_overlap or (req_ratio is not None and req_ratio >= 0.4):
+            return (
+                "Partially Aligned",
+                f"Predicted role '{predicted_role}' partially overlaps target '{target_role}' ({matched_count}/{req_count} required skills matched).",
+            )
+        return (
+            "Not Aligned",
+            f"Predicted role '{predicted_role}' ({predicted_category}) differs from target '{target_role}' ({matched_count}/{req_count} required skills matched).",
+        )
 
     def parse_pdf_uploads(
         self, files: Sequence[Tuple[str, bytes]], max_size_mb: int = settings.MAX_PDF_SIZE_MB
@@ -825,15 +919,18 @@ class AIScreeningService:
         keyword_weight: float = settings.KEYWORD_WEIGHT,
         semantic_weight: float = settings.SEMANTIC_WEIGHT,
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]], List[str], float, float]:
-        """Deduplicate candidates, predict roles separately, score against JD, and rank."""
+        """Deduplicate candidates, predict roles separately, score against structured JD, and rank."""
         total_w = keyword_weight + semantic_weight
         if total_w <= 0:
             keyword_weight, semantic_weight = 0.55, 0.45
         else:
             keyword_weight, semantic_weight = keyword_weight / total_w, semantic_weight / total_w
 
-        req_skills = self.extract_required_skills(job_description, required_skills)
-        req_lower = {s.lower(): s for s in req_skills}
+        jd_meta = self.parse_job_description(job_description, explicit_skills=required_skills)
+        self.last_jd_meta = jd_meta
+        req_skills: List[str] = jd_meta["required_skills"]
+        pref_skills: List[str] = jd_meta["preferred_skills"]
+        target_role: str = jd_meta["target_role"]
 
         unique_candidates: List[Dict[str, Any]] = []
         extra_skipped: List[Dict[str, str]] = []
@@ -841,7 +938,7 @@ class AIScreeningService:
 
         for cand in candidates:
             sig = cand.get("profile_signature") or (
-                f"{'|'.join(s.lower() for s in cand.get('skills', []))}||"
+                f"{'|'.join(canonical_skill_key(s) for s in cand.get('skills', []))}||"
                 f"{cand.get('qualification', 'Not specified').lower()}||"
                 f"{cand.get('experience_level', 'Not specified').lower()}"
             )
@@ -864,42 +961,88 @@ class AIScreeningService:
         feature_texts = [c["feature_text"] for c in unique_candidates]
         match_texts = [c.get("resume_text") or c["feature_text"] for c in unique_candidates]
 
-        pred_roles, pred_cats = self.predict_roles(feature_texts)
+        raw_pred_roles, raw_pred_cats = self.predict_roles(feature_texts)
         sem_scores = self.compute_semantic_similarity(match_texts, job_description)
 
         results: List[Dict[str, Any]] = []
         for idx, cand in enumerate(unique_candidates):
+            resume_text = cand.get("resume_text") or ""
             cand_skills = cand.get("skills", [])
-            cand_lower = {s.lower() for s in cand_skills}
 
-            matched = [canon for low, canon in req_lower.items() if low in cand_lower]
-            missing = [canon for low, canon in req_lower.items() if low not in cand_lower]
-            additional = [s for s in cand_skills if s.lower() not in req_lower]
-
-            kw_score = (len(matched) / len(req_skills)) if req_skills else 0.0
-            sem_score = float(sem_scores[idx])
-            overall = round((keyword_weight * kw_score + semantic_weight * sem_score) * 100.0, 2)
-
-            explanation = (
-                f"{len(matched)}/{len(req_skills)} required skills matched "
-                f"(KW {kw_score * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f})"
-                if req_skills
-                else f"No explicit skills in JD; Semantic similarity {sem_score * 100:.0f}%"
+            matched_info = match_candidate_skills(
+                required_skills=req_skills,
+                preferred_skills=pref_skills,
+                candidate_skills=cand_skills,
+                resume_text=resume_text,
             )
+            matched = matched_info["matched_required"]
+            missing = matched_info["missing_required"]
+            matched_pref = matched_info["matched_preferred"]
+            missing_pref = matched_info["missing_preferred"]
+            additional = matched_info["additional_skills"]
+            resolved_cand_skills = matched_info["resolved_candidate_skills"]
+
+            # Insufficient-evidence guard for role prediction
+            if not resolved_cand_skills and len(re.sub(r"\s+", " ", resume_text).strip()) < 60:
+                pred_role = "Insufficient evidence"
+                pred_cat = "Insufficient evidence"
+            else:
+                pred_role = raw_pred_roles[idx]
+                pred_cat = raw_pred_cats[idx]
+
+            alignment, alignment_expl = self.evaluate_role_alignment(
+                target_role=target_role,
+                predicted_role=pred_role,
+                predicted_category=pred_cat,
+                matched_required=matched,
+                required_skills=req_skills,
+            )
+
+            req_ratio = (len(matched) / len(req_skills)) if req_skills else 0.0
+            pref_ratio = (len(matched_pref) / len(pref_skills)) if pref_skills else 0.0
+            if req_skills and pref_skills:
+                kw_effective = (0.85 * req_ratio + 0.15 * pref_ratio) if req_ratio > 0 else 0.0
+            else:
+                kw_effective = req_ratio
+
+            sem_score = float(sem_scores[idx])
+            overall = round((keyword_weight * kw_effective + semantic_weight * sem_score) * 100.0, 2)
+
+            if req_skills:
+                pref_note = (
+                    f"; {len(matched_pref)}/{len(pref_skills)} preferred skills matched"
+                    if pref_skills
+                    else ""
+                )
+                explanation = (
+                    f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
+                    f"(KW {req_ratio * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f})"
+                )
+            else:
+                explanation = (
+                    f"No explicit required skills in JD; Semantic similarity {sem_score * 100:.0f}% "
+                    f"({len(resolved_cand_skills)} skill(s) extracted from resume)"
+                )
 
             results.append(
                 {
                     "candidate_id": cand["candidate_id"],
                     "candidate_name": cand.get("candidate_name", "Not specified"),
                     "filename": cand.get("filename", f"{cand['candidate_id']}.pdf"),
-                    "predicted_role": pred_roles[idx],
-                    "predicted_category": pred_cats[idx],
+                    "target_role": target_role,
+                    "predicted_role": pred_role,
+                    "predicted_category": pred_cat,
+                    "role_alignment": alignment,
+                    "role_alignment_explanation": alignment_expl,
                     "overall_score": overall,
-                    "keyword_score": round(kw_score * 100.0, 2),
+                    "keyword_score": round(req_ratio * 100.0, 2),
                     "semantic_score": round(sem_score * 100.0, 2),
                     "matched_skills": matched,
                     "missing_skills": missing,
+                    "matched_preferred_skills": matched_pref,
+                    "missing_preferred_skills": missing_pref,
                     "additional_skills": additional,
+                    "skill_evidence": matched_info["skill_evidence"],
                     "qualification": cand.get("qualification", "Not specified"),
                     "experience_level": cand.get("experience_level", "Not specified"),
                     "experience_years": cand.get("experience_years", "Not specified"),
@@ -922,13 +1065,17 @@ class AIScreeningService:
             "Candidate ID",
             "Candidate Name",
             "Filename",
+            "Target Role",
             "Predicted Job Role",
             "Predicted Category",
+            "Role Alignment",
             "Overall Match Score (%)",
             "Keyword Score (%)",
             "Semantic Score (%)",
             "Matched Skills",
             "Missing Skills",
+            "Matched Preferred Skills",
+            "Missing Preferred Skills",
             "Additional Skills",
             "Qualification",
             "Experience Level",
@@ -945,13 +1092,17 @@ class AIScreeningService:
                     "Candidate ID": c["candidate_id"],
                     "Candidate Name": c.get("candidate_name", "Not specified"),
                     "Filename": c["filename"],
+                    "Target Role": c.get("target_role", "Not specified"),
                     "Predicted Job Role": c["predicted_role"],
                     "Predicted Category": c["predicted_category"],
+                    "Role Alignment": c.get("role_alignment", "Not specified"),
                     "Overall Match Score (%)": c["overall_score"],
                     "Keyword Score (%)": c["keyword_score"],
                     "Semantic Score (%)": c["semantic_score"],
                     "Matched Skills": ", ".join(c["matched_skills"]) if c["matched_skills"] else "None",
                     "Missing Skills": ", ".join(c["missing_skills"]) if c["missing_skills"] else "None",
+                    "Matched Preferred Skills": ", ".join(c.get("matched_preferred_skills") or []) or "None",
+                    "Missing Preferred Skills": ", ".join(c.get("missing_preferred_skills") or []) or "None",
                     "Additional Skills": ", ".join(c["additional_skills"]) if c["additional_skills"] else "None",
                     "Qualification": c["qualification"],
                     "Experience Level": c["experience_level"],

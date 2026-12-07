@@ -216,6 +216,7 @@ def rank_uploaded_batch(
         keyword_weight=kw_w,
         semantic_weight=sem_w,
     )
+    jd_meta = getattr(screening_service, "last_jd_meta", {}) or {}
     all_skipped = batch["skipped_files"] + extra_skipped
     session_id = uuid4().hex[:12]
     owner_id = current_user["user_id"] if current_user else None
@@ -223,7 +224,12 @@ def rank_uploaded_batch(
         "session_id": session_id,
         "owner_user_id": owner_id,
         "job_description": jd_text,
+        "target_role": jd_meta.get("target_role", "Not specified"),
         "required_skills": resolved_skills,
+        "preferred_skills": jd_meta.get("preferred_skills", []),
+        "required_qualification": jd_meta.get("required_qualification", "Not specified"),
+        "required_experience_level": jd_meta.get("required_experience_level", "Not specified"),
+        "jd_warnings": jd_meta.get("jd_warnings", []),
         "keyword_weight": norm_kw,
         "semantic_weight": norm_sem,
         "scoring_backend": screening_service.semantic_backend,
@@ -272,6 +278,7 @@ async def screen_resumes_one_shot(
         semantic_weight=semantic_weight,
     )
 
+    jd_meta = getattr(screening_service, "last_jd_meta", {}) or {}
     all_skipped = skipped + extra_skipped
     session_id = uuid4().hex[:12]
     owner_id = current_user["user_id"] if current_user else None
@@ -279,7 +286,12 @@ async def screen_resumes_one_shot(
         "session_id": session_id,
         "owner_user_id": owner_id,
         "job_description": jd_clean,
+        "target_role": jd_meta.get("target_role", "Not specified"),
         "required_skills": resolved_skills,
+        "preferred_skills": jd_meta.get("preferred_skills", []),
+        "required_qualification": jd_meta.get("required_qualification", "Not specified"),
+        "required_experience_level": jd_meta.get("required_experience_level", "Not specified"),
+        "jd_warnings": jd_meta.get("jd_warnings", []),
         "keyword_weight": norm_kw,
         "semantic_weight": norm_sem,
         "scoring_backend": screening_service.semantic_backend,

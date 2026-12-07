@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -64,14 +64,20 @@ class RankedCandidateOut(BaseModel):
     candidate_id: str
     candidate_name: str = "Not specified"
     filename: str
+    target_role: str = "Not specified"
     predicted_role: str
     predicted_category: str
+    role_alignment: str = "Not specified"
+    role_alignment_explanation: str = ""
     overall_score: float
     keyword_score: float
     semantic_score: float
     matched_skills: List[str]
     missing_skills: List[str]
+    matched_preferred_skills: List[str] = Field(default_factory=list)
+    missing_preferred_skills: List[str] = Field(default_factory=list)
     additional_skills: List[str]
+    skill_evidence: Dict[str, str] = Field(default_factory=dict)
     qualification: str
     experience_level: str
     experience_years: str = "Not specified"
@@ -82,7 +88,12 @@ class RankedCandidateOut(BaseModel):
 class ScreeningSessionResponse(BaseModel):
     session_id: str
     job_description: str
+    target_role: str = "Not specified"
     required_skills: List[str]
+    preferred_skills: List[str] = Field(default_factory=list)
+    required_qualification: str = "Not specified"
+    required_experience_level: str = "Not specified"
+    jd_warnings: List[str] = Field(default_factory=list)
     keyword_weight: float
     semantic_weight: float
     scoring_backend: str
