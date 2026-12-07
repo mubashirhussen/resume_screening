@@ -16,8 +16,28 @@ from tests.conftest import create_verified_user_headers
 def test_root_serves_landing_page(client: TestClient):
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 200
-    assert "Nexus Hire" in response.text
-    assert "/login" in response.text
+    html = response.text
+    for expected in (
+        "Nexus Hire",
+        "Find the right candidates, faster.",
+        "Everything you need to screen candidates with clarity.",
+        "A clear view of every candidate.",
+        "Make your next screening process more organized.",
+        'href="#product"',
+        'href="#how-it-works"',
+        'href="#features"',
+        'href="#about"',
+        'href="/login"',
+        'href="/register"',
+        'href="/styles"',
+        "Illustrative Sample",
+        "Go to Dashboard",
+        "/api/auth/me",
+    ):
+        assert expected in html
+
+    # Private screening endpoints remain protected without authentication
+    assert client.get("/api/screening/sessions").status_code == 401
 
 
 def test_validators():
