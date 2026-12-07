@@ -70,7 +70,7 @@
       <section class="lp-hero" id="product" aria-labelledby="heroHeading">
         <div class="lp-container lp-hero-grid">
           <div>
-            <span class="lp-eyebrow">AI Resume Screening &amp; Candidate Ranking</span>
+            <span class="lp-eyebrow">Resume Screening &amp; Candidate Organization</span>
             <h1 id="heroHeading">Find the right candidates, faster.</h1>
             <p class="lp-hero-sub">
               Nexus Hire helps recruiters screen resumes against job descriptions, compare relevant skills, and organize
@@ -90,15 +90,15 @@
               <div class="lp-sample-dots" aria-hidden="true">
                 <span></span><span></span><span></span>
               </div>
-              <span class="lp-sample-badge">Illustrative Sample Data &middot; Demo Preview</span>
+              <span class="lp-sample-badge">Illustrative Sample Reference</span>
             </div>
             <div class="lp-sample-body">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
                 <div>
-                  <strong style="font-size:0.95rem; color:var(--text);">Role: Junior Python Developer (Sample JD)</strong>
+                  <strong style="font-size:0.95rem; color:var(--text);">Role: Junior Python Developer (Sample)</strong>
                   <div class="muted">Required Skills: Python, REST APIs, SQL, Git</div>
                 </div>
-                <span class="role-pill">55% Keyword / 45% Semantic</span>
+                <span class="role-pill">Skill + Context Match</span>
               </div>
 
               <div class="table-wrap">
@@ -106,9 +106,9 @@
                   <thead>
                     <tr>
                       <th>Rank</th>
-                      <th>Sample Candidate</th>
+                      <th>Sample Profile</th>
                       <th>Match Score</th>
-                      <th>Skills Summary</th>
+                      <th>Skills Overview</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -116,7 +116,7 @@
                       <td>#1</td>
                       <td>
                         <strong>Sample Profile A</strong>
-                        <div class="muted">Predicted Role: Python Developer</div>
+                        <div class="muted">Suggested Role: Python Developer</div>
                       </td>
                       <td>
                         <div class="score-wrap">
@@ -137,7 +137,7 @@
                       <td>#2</td>
                       <td>
                         <strong>Sample Profile B</strong>
-                        <div class="muted">Predicted Role: Backend Developer</div>
+                        <div class="muted">Suggested Role: Backend Developer</div>
                       </td>
                       <td>
                         <div class="score-wrap">
@@ -158,7 +158,7 @@
                 </table>
               </div>
               <p class="muted" style="margin-top:10px; font-size:0.78rem;">
-                * Scores above are illustrative sample figures showing how Nexus Hire formats screening runs.
+                * Sample reference data showing how candidate scores and skill gaps appear in Nexus Hire.
               </p>
             </div>
           </div>
@@ -169,11 +169,11 @@
       <section class="lp-section" id="features" aria-labelledby="featuresHeading">
         <div class="lp-container">
           <div class="lp-section-head">
-            <span class="lp-section-kicker">Product Capabilities</span>
+            <span class="lp-section-kicker">Resume Screening Overview</span>
             <h2 id="featuresHeading">Everything you need to screen candidates with clarity.</h2>
             <p>
-              Built on Nexus Hire&rsquo;s FastAPI screening pipeline, each capability focuses on structured extraction and
-              transparent skill comparisons rather than opaque rankings.
+              Designed to help hiring teams review batches of resumes consistently, understand where each applicant
+              matches a role, and keep shortlist reviews organized.
             </p>
           </div>
 
@@ -190,12 +190,12 @@
                   <h3>Resume PDF Upload &amp; Batch Processing</h3>
                 </div>
                 <p>
-                  Upload multiple PDF resumes (plus DOCX, image OCR, text, HTML, RTF, or ZIP archives). Large batches are
-                  chunked automatically and duplicate files are flagged cleanly.
+                  Upload multiple PDF resumes (as well as Word documents, images, text files, or ZIP archives) in one
+                  batch, with automatic duplicate file detection.
                 </p>
               </div>
               <div class="lp-mini-ui">
-                <strong>Batch Status:</strong> PDF, DOCX, ZIP &middot; Deduplication active
+                <strong>Batch Upload:</strong> Multi-file support &amp; duplicate checks
               </div>
             </article>
 
@@ -213,12 +213,12 @@
                   <h3>Job Description Input</h3>
                 </div>
                 <p>
-                  Paste structured job descriptions or start from built-in role templates, and define a Required Skills
-                  Override so mandatory skills stay distinct from nice-to-haves.
+                  Enter your role description or pick a starting template, then specify must-have skills separately from
+                  preferred skills for clearer evaluation.
                 </p>
               </div>
               <div class="lp-mini-ui">
-                <strong>Templates:</strong> Junior Python &middot; Data Scientist &middot; Backend
+                <strong>Role Setup:</strong> Custom JDs &amp; required skill overrides
               </div>
             </article>
 
@@ -233,12 +233,12 @@
                   <h3>Resume-to-JD Matching</h3>
                 </div>
                 <p>
-                  Configure Keyword vs. Semantic weighting to balance direct required-skill matching with TF-IDF cosine
-                  text similarity across resume content.
+                  Adjust the balance between direct skill keyword matching and overall contextual text relevance to fit
+                  technical or broad role descriptions.
                 </p>
               </div>
               <div class="lp-mini-ui">
-                <strong>Score Formula:</strong> Keyword Weight + Semantic Weight
+                <strong>Flexible Weighting:</strong> Direct skills vs. overall context
               </div>
             </article>
 
@@ -256,12 +256,12 @@
                   <h3>Candidate Ranking by Match Score</h3>
                 </div>
                 <p>
-                  Review all parsed resumes ordered by overall job-fit percentage, with individual keyword and semantic
-                  sub-scores preserved for inspection.
+                  View all uploaded resumes sorted from highest to lowest fit percentage so recruiters can prioritize
+                  which profiles to read first.
                 </p>
               </div>
               <div class="lp-mini-ui">
-                <strong>Sorted View:</strong> Overall Fit % &middot; Rank #1 &rarr; #N
+                <strong>Ranked Table:</strong> Ordered by overall match percentage
               </div>
             </article>
 
@@ -277,8 +277,8 @@
                   <h3>Matched, Missing &amp; Additional Skills</h3>
                 </div>
                 <p>
-                  Every candidate row breaks down matched requirements, missing skills, and extra detected skills so
-                  interviewers know what to verify next.
+                  See at a glance which required skills appear on the resume, which ones are missing, and what additional
+                  skills the candidate brings.
                 </p>
               </div>
               <div class="lp-mini-ui">
@@ -302,12 +302,12 @@
                   <h3>Predicted Job-Role Information</h3>
                 </div>
                 <p>
-                  Displays a LinearSVC predicted role label alongside category context as a supplementary classification cue
-                  (trained on 97 deduplicated synthetic profiles).
+                  Shows a suggested job-role label derived from each resume&rsquo;s extracted skills and background as a
+                  helpful reference during review.
                 </p>
               </div>
               <div class="lp-mini-ui">
-                <span class="role-pill">Predicted Role Indicator</span>
+                <span class="role-pill">Suggested Role Tag</span>
               </div>
             </article>
 
@@ -324,13 +324,12 @@
                   <h3>Screening Results Filtering &amp; CSV Export</h3>
                 </div>
                 <p>
-                  Filter ranked candidates by name, skill, or predicted role, inspect visual breakdowns across the batch,
-                  and export shortlists directly as CSV (<code>NexusHire_Ranked_Results.csv</code>). Recruiters can also
-                  publish roles to the Applicant Portal and review submitted applications.
+                  Search and filter ranked results by candidate name, skill, or role, review visual match summaries,
+                  publish open jobs for applicants, and download ranked shortlists as a CSV spreadsheet.
                 </p>
               </div>
               <div class="lp-mini-ui" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-                <span>Filter: <strong>Python, SQL</strong> &middot; Export ready</span>
+                <span>Filter candidates &amp; download CSV shortlist</span>
                 <span class="btn btn-secondary btn-sm" style="pointer-events:none;">Export CSV</span>
               </div>
             </article>
@@ -342,11 +341,11 @@
       <section class="lp-section lp-section-soft" id="how-it-works" aria-labelledby="howHeading">
         <div class="lp-container">
           <div class="lp-section-head">
-            <span class="lp-section-kicker">Workflow</span>
-            <h2 id="howHeading">How Nexus Hire supports recruiter review</h2>
+            <span class="lp-section-kicker">How Resume Screening Works</span>
+            <h2 id="howHeading">Three simple steps to organize candidate review</h2>
             <p>
-              A simple three-step screening pipeline designed to organize applicant resumes while leaving evaluation and
-              hiring decisions strictly with your team.
+              Nexus Hire structures resume information for side-by-side comparison so recruiters spend less time on
+              manual sorting and more time evaluating people.
             </p>
           </div>
 
@@ -355,56 +354,69 @@
               <span class="lp-step-num">Step 1 &mdash; Add the job description</span>
               <h3>Define role requirements &amp; skills</h3>
               <p>
-                Enter the job description, choose a role template if needed, set required skills, and adjust the balance
-                between keyword skill matching and text similarity.
+                Enter the role description and list key required skills. You can adjust how strongly direct skill matches
+                versus broader text alignment affect the score.
               </p>
             </article>
 
             <article class="lp-step-card">
               <span class="lp-step-num">Step 2 &mdash; Upload resumes</span>
-              <h3>Batch upload candidate PDFs</h3>
+              <h3>Upload candidate PDF resumes</h3>
               <p>
-                Drag and drop candidate PDF resumes (or supported documents and ZIP batches). Nexus Hire extracts text,
-                skills, qualification cues, and experience lines while filtering duplicates.
+                Add individual PDFs or an entire batch of candidate resumes. Nexus Hire extracts skills, education, and
+                experience while skipping duplicates.
               </p>
             </article>
 
             <article class="lp-step-card">
               <span class="lp-step-num">Step 3 &mdash; Review ranked candidates</span>
-              <h3>Compare skill matches &amp; make the call</h3>
+              <h3>Compare matches &amp; decide</h3>
               <p>
-                Review ranked match scores, matched and missing skills, and candidate details. Nexus Hire organizes the
-                evidence; recruiters decide whom to interview or hire.
+                Inspect ranked match scores, matched and missing skills, and candidate details. Recruiters always review
+                the results and make every final hiring decision.
               </p>
             </article>
           </div>
         </div>
       </section>
 
-      <!-- Interface Preview Section -->
+      <!-- Interactive Workspace Sample Preview -->
       <section class="lp-section" id="preview" aria-labelledby="previewHeading">
         <div class="lp-container">
           <div class="lp-section-head">
-            <span class="lp-section-kicker">Workspace Preview</span>
+            <span class="lp-section-kicker">Interactive Sample Reference</span>
             <h2 id="previewHeading">A clear view of every candidate.</h2>
             <p>
-              Explore how the authenticated recruiter dashboard organizes summary metrics, resume uploads, ranked results,
-              and candidate-level skill breakdowns using illustrative sample records.
+              Try the sample screening controls below to see how Nexus Hire compares resumes against different roles,
+              updates rankings when you adjust weights, filters results, and previews candidate details.
             </p>
           </div>
 
-          <div class="lp-workspace-preview" aria-label="Interactive illustrative recruiter workspace preview">
+          <div class="lp-workspace-preview" aria-label="Interactive sample recruiter screening preview">
             <div class="lp-workspace-bar">
               <div style="display:flex; align-items:center; gap:10px;">
                 <strong>Nexus Hire Recruiter Workspace</strong>
-                <span style="opacity:0.78; font-size:0.84rem;">&middot; Preview Mode</span>
+                <span style="opacity:0.8; font-size:0.84rem;">&middot; Sample Reference</span>
               </div>
               <span class="lp-sample-badge" style="background:rgba(255,255,255,0.16); color:#ffffff;">
-                Illustrative Sample Content &mdash; No Private Data
+                Illustrative Sample Data Only
               </span>
             </div>
 
             <div class="lp-workspace-body">
+              <!-- Sample Role Preset Buttons -->
+              <div class="lp-preview-box">
+                <div class="lp-toolbar-row" style="margin-bottom:10px;">
+                  <strong style="font-size:0.9rem;">1. Choose a Sample Role Template</strong>
+                  <span class="muted">Switch roles to see sample JD &amp; candidate rankings update</span>
+                </div>
+                <div class="lp-preset-row" role="group" aria-label="Sample role templates">
+                  <button type="button" class="lp-preset-btn active" data-sample-role="python">Junior Python Developer</button>
+                  <button type="button" class="lp-preset-btn" data-sample-role="ds">Data Scientist</button>
+                  <button type="button" class="lp-preset-btn" data-sample-role="frontend">Frontend Developer</button>
+                </div>
+              </div>
+
               <!-- Summary KPI Cards -->
               <div class="kpi-grid">
                 <div class="kpi-card">
@@ -416,9 +428,9 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="kpi-label">Sample Screenings</div>
-                    <div class="kpi-value">1 Run</div>
-                    <div class="kpi-sub">3 illustrative candidates</div>
+                    <div class="kpi-label">Sample Candidates</div>
+                    <div class="kpi-value" id="kpiSampleCount">3 Profiles</div>
+                    <div class="kpi-sub">Illustrative batch</div>
                   </div>
                 </div>
                 <div class="kpi-card">
@@ -428,9 +440,9 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="kpi-label">Example Shortlist</div>
-                    <div class="kpi-value">2 Fit</div>
-                    <div class="kpi-sub">Demo threshold &ge; 60%</div>
+                    <div class="kpi-label">Strong Fit (&ge; 60%)</div>
+                    <div class="kpi-value" id="kpiSampleFit">2 Fit</div>
+                    <div class="kpi-sub">Based on current weights</div>
                   </div>
                 </div>
                 <div class="kpi-card">
@@ -441,8 +453,8 @@
                   </div>
                   <div>
                     <div class="kpi-label">Sample Avg. Score</div>
-                    <div class="kpi-value">65.0%</div>
-                    <div class="kpi-sub">Top sample: 84.5%</div>
+                    <div class="kpi-value" id="kpiSampleAvg">65.0%</div>
+                    <div class="kpi-sub" id="kpiSampleTop">Top sample: 84.5%</div>
                   </div>
                 </div>
                 <div class="kpi-card">
@@ -453,40 +465,54 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="kpi-label">Scoring Mode</div>
-                    <div class="kpi-value" style="font-size:1.1rem;">Hybrid JD</div>
-                    <div class="kpi-sub">Skill + TF-IDF Cosine</div>
+                    <div class="kpi-label">Top Suggested Role</div>
+                    <div class="kpi-value" id="kpiSampleRole" style="font-size:1.06rem;">Python Developer</div>
+                    <div class="kpi-sub">Sample indicator</div>
                   </div>
                 </div>
               </div>
 
-              <!-- JD + Upload Preview -->
+              <!-- Interactive Upload + JD + Weight Slider Preview -->
               <div class="lp-preview-inputs">
                 <div class="lp-preview-box">
-                  <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">Resume Upload Area (Illustrative)</strong>
+                  <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">2. Resume Upload Preview (Sample Batch)</strong>
                   <div class="dropzone" style="padding:18px 14px; cursor:default;">
-                    <p style="font-weight:600; color:var(--text); margin-bottom:4px;">3 Sample PDF Files Queued</p>
-                    <p class="muted">sample_profile_1.pdf &middot; sample_profile_2.pdf &middot; sample_profile_3.pdf</p>
+                    <p style="font-weight:600; color:var(--text); margin-bottom:4px;">3 Sample PDF Resumes Loaded</p>
+                    <p class="muted" id="sampleFilesList">sample_profile_1.pdf &middot; sample_profile_2.pdf &middot; sample_profile_3.pdf</p>
                   </div>
                 </div>
                 <div class="lp-preview-box">
-                  <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">Job Description &amp; Weights (Illustrative)</strong>
-                  <p class="muted" style="line-height:1.5; margin-bottom:10px;">
-                    &ldquo;Seeking a Junior Python Developer with hands-on Python, REST APIs, JSON, SQL, and Git
-                    experience. Exposure to FastAPI or Docker is preferred.&rdquo;
-                  </p>
-                  <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary);">
-                    <span>Required: <strong>Python, REST APIs, SQL, Git</strong></span>
-                    <span>Keyword <strong>55%</strong> / Semantic <strong>45%</strong></span>
+                  <strong style="font-size:0.9rem; display:block; margin-bottom:6px;">3. Job Description &amp; Score Weighting</strong>
+                  <p class="muted" id="sampleJdText" style="line-height:1.5; margin-bottom:10px;"></p>
+                  <div class="muted" style="margin-bottom:10px;">
+                    Required Skills: <strong id="sampleReqSkills" style="color:var(--text);"></strong>
                   </div>
+                  <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px;">
+                    <span>Skill Match Weight: <strong id="sampleKwLabel">55%</strong></span>
+                    <span>Context Weight: <strong id="sampleSemLabel">45%</strong></span>
+                  </div>
+                  <input id="sampleWeightSlider" type="range" min="10" max="90" value="55" aria-label="Adjust sample skill match vs context weight" style="width:100%; accent-color:var(--primary);" />
                 </div>
               </div>
 
-              <!-- Ranked Table Preview -->
+              <!-- Ranked Table Preview with Filter & Sample CSV Export -->
               <div class="lp-preview-box" style="padding:0; overflow:hidden;">
-                <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                  <strong style="font-size:0.95rem;">Ranked Candidates (Click a sample row to inspect details below)</strong>
-                  <span class="muted">Illustrative sample data</span>
+                <div class="lp-toolbar-row" style="padding:14px 16px; border-bottom:1px solid var(--border);">
+                  <div>
+                    <strong style="font-size:0.95rem;">Ranked Sample Candidates</strong>
+                    <span class="muted" style="margin-left:6px;">(Click any row to inspect details)</span>
+                  </div>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input
+                      id="sampleFilterInput"
+                      class="filter-input"
+                      type="text"
+                      aria-label="Filter sample candidates"
+                      placeholder="Filter sample by skill or role..."
+                      style="min-width:210px;"
+                    />
+                    <button type="button" class="btn btn-secondary btn-sm" id="toggleCsvPreviewBtn">Preview Sample CSV</button>
+                  </div>
                 </div>
                 <div class="table-wrap" style="border:none; border-radius:0;">
                   <table>
@@ -494,65 +520,17 @@
                       <tr>
                         <th>Rank</th>
                         <th>Sample Candidate</th>
-                        <th>Predicted Role</th>
+                        <th>Suggested Role</th>
                         <th>Match Score</th>
                         <th>Matched Skills</th>
                         <th>Missing Skills</th>
                       </tr>
                     </thead>
-                    <tbody id="sampleTableBody">
-                      <tr class="lp-sample-row is-selected" data-sample="0" tabindex="0" role="button" aria-label="Inspect Candidate Profile #1">
-                        <td>#1</td>
-                        <td><strong>Candidate Profile #1 (Sample)</strong></td>
-                        <td><span class="role-pill">Python Developer</span></td>
-                        <td><strong>84.5%</strong></td>
-                        <td>
-                          <div class="chip-list">
-                            <span class="chip chip-match">Python</span>
-                            <span class="chip chip-match">REST APIs</span>
-                            <span class="chip chip-match">SQL</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="chip-list"><span class="chip chip-miss">Git</span></div>
-                        </td>
-                      </tr>
-                      <tr class="lp-sample-row" data-sample="1" tabindex="0" role="button" aria-label="Inspect Candidate Profile #2">
-                        <td>#2</td>
-                        <td><strong>Candidate Profile #2 (Sample)</strong></td>
-                        <td><span class="role-pill">Backend Developer</span></td>
-                        <td><strong>61.2%</strong></td>
-                        <td>
-                          <div class="chip-list">
-                            <span class="chip chip-match">Python</span>
-                            <span class="chip chip-match">SQL</span>
-                          </div>
-                        </td>
-                        <td>
-                          <div class="chip-list">
-                            <span class="chip chip-miss">REST APIs</span>
-                            <span class="chip chip-miss">Git</span>
-                          </div>
-                        </td>
-                      </tr>
-                      <tr class="lp-sample-row" data-sample="2" tabindex="0" role="button" aria-label="Inspect Candidate Profile #3">
-                        <td>#3</td>
-                        <td><strong>Candidate Profile #3 (Sample)</strong></td>
-                        <td><span class="role-pill">Data Analyst</span></td>
-                        <td><strong>49.3%</strong></td>
-                        <td>
-                          <div class="chip-list"><span class="chip chip-match">SQL</span></div>
-                        </td>
-                        <td>
-                          <div class="chip-list">
-                            <span class="chip chip-miss">Python</span>
-                            <span class="chip chip-miss">REST APIs</span>
-                            <span class="chip chip-miss">Git</span>
-                          </div>
-                        </td>
-                      </tr>
-                    </tbody>
+                    <tbody id="sampleTableBody"></tbody>
                   </table>
+                </div>
+                <div id="sampleCsvWrap" class="hidden" style="padding:0 16px 16px;">
+                  <pre class="lp-csv-box" id="sampleCsvBox"></pre>
                 </div>
               </div>
 
@@ -560,15 +538,15 @@
               <div class="lp-detail-preview" aria-live="polite">
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
                   <div>
-                    <span class="lp-sample-badge" style="margin-bottom:6px;">Candidate Detail View (Sample)</span>
+                    <span class="lp-sample-badge" style="margin-bottom:6px;">Sample Candidate Detail View</span>
                     <h3 id="sampleDetailTitle" style="font-size:1.08rem;">Candidate Profile #1 (Sample)</h3>
-                    <div class="muted" id="sampleDetailMeta">Predicted Role: Python Developer &middot; Overall Match: 84.5%</div>
+                    <div class="muted" id="sampleDetailMeta"></div>
                   </div>
                   <div class="lp-detail-tabs" role="tablist" aria-label="Sample candidate detail sections">
                     <button type="button" class="lp-detail-tab active" data-sample-tab="skills" role="tab" aria-selected="true">Skills</button>
                     <button type="button" class="lp-detail-tab" data-sample-tab="qualification" role="tab" aria-selected="false">Qualification</button>
                     <button type="button" class="lp-detail-tab" data-sample-tab="experience" role="tab" aria-selected="false">Experience</button>
-                    <button type="button" class="lp-detail-tab" data-sample-tab="explanation" role="tab" aria-selected="false">Score Explanation</button>
+                    <button type="button" class="lp-detail-tab" data-sample-tab="explanation" role="tab" aria-selected="false">Score Summary</button>
                   </div>
                 </div>
                 <div id="sampleDetailContent" class="lp-mini-ui" style="margin-top:8px;"></div>
@@ -585,53 +563,43 @@
             <span class="lp-section-kicker">About &amp; Responsible Use</span>
             <h2 id="trustHeading">Built to assist human judgment, never replace it</h2>
             <p>
-              Nexus Hire is designed to give hiring teams structured visibility into resume contents while keeping review
-              boundaries clear and transparent.
+              Nexus Hire helps organize resume information clearly while keeping hiring authority and candidate review
+              firmly in human hands.
             </p>
           </div>
 
           <div class="lp-trust-grid">
             <article class="lp-trust-card">
-              <h3>Decision Support Only</h3>
+              <h3>Supports Resume Review</h3>
               <p>
-                Nexus Hire supports resume organization and skill comparison. It does not automate rejections or make
-                final hiring decisions.
+                Nexus Hire structures resumes, extracts skills, and organizes candidates side-by-side to save time during
+                initial review.
               </p>
             </article>
 
             <article class="lp-trust-card">
-              <h3>Indicators, Not Guarantees</h3>
+              <h3>Scores Are Indicators, Not Guarantees</h3>
               <p>
-                Match percentages and LinearSVC predicted roles are automated text-based indicators, not verified
-                measures of real-world candidate quality or job performance.
+                Match scores and suggested role labels are automated comparison indicators, not definitive measures of
+                applicant capability or future performance.
               </p>
             </article>
 
             <article class="lp-trust-card">
-              <h3>Recruiter Responsibility</h3>
+              <h3>Recruiters Make Final Decisions</h3>
               <p>
-                Recruiters remain fully responsible for reading candidate resumes, conducting evaluations, and making
-                every interviewing and hiring decision.
+                Recruiters and hiring managers remain responsible for reading resumes carefully, interviewing candidates,
+                and making all hiring decisions.
               </p>
             </article>
 
             <article class="lp-trust-card">
-              <h3>Data &amp; Extraction Dependencies</h3>
+              <h3>Depends on Resume &amp; JD Quality</h3>
               <p>
-                Output depends on PDF readability, clear job descriptions, and available training data. The built-in
-                role classifier was trained on 97 deduplicated synthetic profiles and is not production-validated on
-                real-world hiring outcomes.
+                Matching accuracy depends on clear job descriptions, readable resume documents, and how closely skills
+                are described in the uploaded files.
               </p>
             </article>
-          </div>
-
-          <div class="lp-legal-note" id="legal-requirements">
-            <strong>Implementation &amp; Required Pages Note:</strong>
-            Authentication, recruiter screening, job portal workflows, and Neon PostgreSQL persistence are live.
-            Dedicated standalone <strong>Privacy Policy</strong>, <strong>Terms of Service</strong>, and public
-            <strong>Contact / Support</strong> pages are required next additions and are not yet implemented as separate
-            routes (account creation currently confirms agreement inline on <code>/register</code>, and SMTP support
-            addresses are kept private in backend configuration).
           </div>
         </div>
       </section>
@@ -642,8 +610,8 @@
           <div class="lp-final-cta">
             <h2 id="finalCtaHeading">Make your next screening process more organized.</h2>
             <p>
-              Create a recruiter or applicant account to screen batches, inspect skill gaps, and manage applications in
-              Nexus Hire.
+              Create a recruiter or applicant account to screen resumes, compare required skills, and manage job
+              applications in one place.
             </p>
             <div class="lp-cta-group">
               <a class="btn lp-btn-light" href="/register" id="finalPrimaryCta">Create Account</a>
@@ -656,11 +624,12 @@
 
     <footer class="lp-footer">
       <div class="lp-container lp-footer-inner">
-        <span>Nexus Hire &mdash; AI Resume Screening &amp; Candidate Ranking</span>
+        <span>Nexus Hire &mdash; Resume Screening &amp; Candidate Organization</span>
         <nav class="lp-footer-links" aria-label="Footer navigation">
           <a href="#about">About Nexus Hire</a>
-          <a href="#legal-requirements">Privacy Policy (Required)</a>
-          <a href="#legal-requirements">Terms of Service (Required)</a>
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="/register">Create Account</a>
           <a href="/login" id="footerSignIn">Sign In</a>
         </nav>
       </div>
@@ -668,61 +637,257 @@
   </div>
 
   <script>
-    const SAMPLE_CANDIDATES = [
-      {
-        title: "Candidate Profile #1 (Sample)",
-        meta: "Predicted Role: Python Developer · Overall Match: 84.5% (Keyword: 87.5%, Semantic: 80.8%)",
-        skills: {
-          matched: ["Python", "REST APIs", "SQL"],
-          missing: ["Git"],
-          additional: ["FastAPI", "Docker", "JSON"]
-        },
-        qualification: "B.Tech in Computer Science (Sample record)",
-        experience: "1–2 years backend internship and project experience (Sample record)",
-        explanation: "Matched 3 of 4 required skills directly (Python, REST APIs, SQL) with strong TF-IDF text alignment against the Junior Python JD."
+    const SAMPLE_SCENARIOS = {
+      python: {
+        jd: '"Seeking a Junior Python Developer with hands-on Python, REST APIs, JSON, SQL, and Git experience. Exposure to containers or web frameworks is a plus."',
+        requiredSkills: "Python, REST APIs, SQL, Git",
+        files: "python_sample_1.pdf · python_sample_2.pdf · analyst_sample_3.pdf",
+        candidates: [
+          {
+            name: "Candidate Profile #1 (Sample)",
+            role: "Python Developer",
+            kwScore: 87.5,
+            ctxScore: 80.8,
+            skills: {
+              matched: ["Python", "REST APIs", "SQL"],
+              missing: ["Git"],
+              additional: ["JSON", "Web APIs", "Docker"]
+            },
+            qualification: "B.Tech in Computer Science (Sample record)",
+            experience: "1–2 years software internship and backend project work (Sample record)",
+            explanation: "Matches 3 of 4 required skills directly (Python, REST APIs, SQL) with strong alignment to backend development responsibilities."
+          },
+          {
+            name: "Candidate Profile #2 (Sample)",
+            role: "Backend Developer",
+            kwScore: 58.0,
+            ctxScore: 65.1,
+            skills: {
+              matched: ["Python", "SQL"],
+              missing: ["REST APIs", "Git"],
+              additional: ["Linux", "Relational Databases"]
+            },
+            qualification: "B.Sc. in Information Technology (Sample record)",
+            experience: "1 year general programming experience (Sample record)",
+            explanation: "Covers core Python and SQL requirements; reviewer should verify hands-on REST API and Git experience."
+          },
+          {
+            name: "Candidate Profile #3 (Sample)",
+            role: "Data Analyst",
+            kwScore: 35.0,
+            ctxScore: 66.8,
+            skills: {
+              matched: ["SQL"],
+              missing: ["Python", "REST APIs", "Git"],
+              additional: ["Spreadsheets", "Reporting"]
+            },
+            qualification: "Bachelor's with Data Analytics Coursework (Sample record)",
+            experience: "2 years database reporting experience (Sample record)",
+            explanation: "Strong SQL background, though missing core software engineering skills specified in the job description."
+          }
+        ]
       },
-      {
-        title: "Candidate Profile #2 (Sample)",
-        meta: "Predicted Role: Backend Developer · Overall Match: 61.2% (Keyword: 58.0%, Semantic: 65.1%)",
-        skills: {
-          matched: ["Python", "SQL"],
-          missing: ["REST APIs", "Git"],
-          additional: ["PostgreSQL", "Linux"]
-        },
-        qualification: "B.Sc. in Information Technology (Sample record)",
-        experience: "1 year general software engineering experience (Sample record)",
-        explanation: "Matched core Python and SQL requirements; missing explicit REST APIs and Git keyword mentions in resume text."
+      ds: {
+        jd: '"Looking for a Data Scientist skilled in Python, SQL, Machine Learning, Statistics, and Data Visualization to build and evaluate predictive models."',
+        requiredSkills: "Python, SQL, Machine Learning, Statistics",
+        files: "ds_sample_a.pdf · ml_sample_b.pdf · bi_sample_c.pdf",
+        candidates: [
+          {
+            name: "Candidate Profile #1 (Sample)",
+            role: "Data Scientist",
+            kwScore: 91.0,
+            ctxScore: 86.0,
+            skills: {
+              matched: ["Python", "SQL", "Machine Learning", "Statistics"],
+              missing: [],
+              additional: ["Pandas", "Data Visualization"]
+            },
+            qualification: "M.Sc. in Data Science (Sample record)",
+            experience: "2–3 years applied modeling and analytics projects (Sample record)",
+            explanation: "Covers all 4 listed core requirements with relevant statistical modeling context."
+          },
+          {
+            name: "Candidate Profile #2 (Sample)",
+            role: "ML Engineer",
+            kwScore: 76.0,
+            ctxScore: 88.5,
+            skills: {
+              matched: ["Python", "Machine Learning", "SQL"],
+              missing: ["Statistics"],
+              additional: ["Model Deployment", "Feature Engineering"]
+            },
+            qualification: "B.Tech in Computer Science (Sample record)",
+            experience: "2 years machine learning engineering projects (Sample record)",
+            explanation: "High contextual relevance and strong ML/Python skills; formal Statistics coursework not explicitly listed."
+          },
+          {
+            name: "Candidate Profile #3 (Sample)",
+            role: "BI Analyst",
+            kwScore: 48.0,
+            ctxScore: 54.0,
+            skills: {
+              matched: ["SQL", "Statistics"],
+              missing: ["Python", "Machine Learning"],
+              additional: ["Dashboards", "KPI Reporting"]
+            },
+            qualification: "B.Sc. in Mathematics (Sample record)",
+            experience: "2 years business intelligence reporting (Sample record)",
+            explanation: "Good analytical foundation in SQL and Statistics, missing Python and Machine Learning requirements."
+          }
+        ]
       },
-      {
-        title: "Candidate Profile #3 (Sample)",
-        meta: "Predicted Role: Data Analyst · Overall Match: 49.3% (Keyword: 35.0%, Semantic: 66.8%)",
-        skills: {
-          matched: ["SQL"],
-          missing: ["Python", "REST APIs", "Git"],
-          additional: ["Excel", "Tableau"]
-        },
-        qualification: "B.Com with Analytics Certification (Sample record)",
-        experience: "2 years reporting and database querying experience (Sample record)",
-        explanation: "Strong SQL overlap, but lacks core backend software skills listed under Required Qualifications."
+      frontend: {
+        jd: '"Hiring a Frontend Developer proficient in JavaScript, TypeScript, HTML, CSS, and React to build responsive, accessible web interfaces."',
+        requiredSkills: "JavaScript, TypeScript, HTML, CSS, React",
+        files: "fe_sample_1.pdf · ui_sample_2.pdf · qa_sample_3.pdf",
+        candidates: [
+          {
+            name: "Candidate Profile #1 (Sample)",
+            role: "Frontend Developer",
+            kwScore: 89.0,
+            ctxScore: 84.0,
+            skills: {
+              matched: ["JavaScript", "TypeScript", "HTML", "CSS", "React"],
+              missing: [],
+              additional: ["Accessibility", "Responsive Design"]
+            },
+            qualification: "B.E. in Software Engineering (Sample record)",
+            experience: "2 years building web dashboards and component libraries (Sample record)",
+            explanation: "Matches every core frontend skill with relevant UI accessibility focus."
+          },
+          {
+            name: "Candidate Profile #2 (Sample)",
+            role: "UI Developer",
+            kwScore: 68.0,
+            ctxScore: 72.0,
+            skills: {
+              matched: ["JavaScript", "HTML", "CSS"],
+              missing: ["TypeScript", "React"],
+              additional: ["UI Prototyping", "Design Systems"]
+            },
+            qualification: "B.Sc. in Computer Applications (Sample record)",
+            experience: "1.5 years responsive layout development (Sample record)",
+            explanation: "Solid web fundamentals in HTML, CSS, and JavaScript; missing TypeScript and React experience."
+          },
+          {
+            name: "Candidate Profile #3 (Sample)",
+            role: "QA Tester",
+            kwScore: 42.0,
+            ctxScore: 51.0,
+            skills: {
+              matched: ["HTML", "CSS"],
+              missing: ["JavaScript", "TypeScript", "React"],
+              additional: ["Test Automation", "Bug Tracking"]
+            },
+            qualification: "B.Tech in Information Technology (Sample record)",
+            experience: "2 years browser testing and QA workflows (Sample record)",
+            explanation: "Familiar with HTML/CSS structure for testing, but lacks frontend application development skills."
+          }
+        ]
       }
-    ];
+    };
 
-    let activeSampleIndex = 0;
+    let activeRoleKey = "python";
+    let selectedCandidateName = "Candidate Profile #1 (Sample)";
     let activeSampleTab = "skills";
+    let csvOpen = false;
 
     function renderChipsHtml(items, cls) {
       if (!items || !items.length) return "<span class='muted'>None</span>";
       return items.map((item) => `<span class="chip ${cls}">${item}</span>`).join("");
     }
 
-    function renderSampleDetail() {
-      const cand = SAMPLE_CANDIDATES[activeSampleIndex];
-      document.getElementById("sampleDetailTitle").textContent = cand.title;
-      document.getElementById("sampleDetailMeta").textContent = cand.meta;
+    function computeRankedSample() {
+      const scenario = SAMPLE_SCENARIOS[activeRoleKey];
+      const kwWeight = Number(document.getElementById("sampleWeightSlider").value) / 100;
+      const semWeight = 1 - kwWeight;
+      return scenario.candidates
+        .map((c) => {
+          const score = c.kwScore * kwWeight + c.ctxScore * semWeight;
+          return { ...c, score };
+        })
+        .sort((a, b) => b.score - a.score);
+    }
 
-      document.querySelectorAll(".lp-sample-row").forEach((row) => {
-        row.classList.toggle("is-selected", Number(row.dataset.sample) === activeSampleIndex);
+    function renderSampleWorkspace() {
+      const scenario = SAMPLE_SCENARIOS[activeRoleKey];
+      const kwPct = Number(document.getElementById("sampleWeightSlider").value);
+      const semPct = 100 - kwPct;
+      document.getElementById("sampleKwLabel").textContent = `${kwPct}%`;
+      document.getElementById("sampleSemLabel").textContent = `${semPct}%`;
+      document.getElementById("sampleJdText").textContent = scenario.jd;
+      document.getElementById("sampleReqSkills").textContent = scenario.requiredSkills;
+      document.getElementById("sampleFilesList").textContent = scenario.files;
+
+      document.querySelectorAll("[data-sample-role]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.sampleRole === activeRoleKey);
       });
+
+      const rankedAll = computeRankedSample();
+      const query = document.getElementById("sampleFilterInput").value.trim().toLowerCase();
+      const filtered = rankedAll.filter((c) => {
+        if (!query) return true;
+        const haystack = [
+          c.name,
+          c.role,
+          ...c.skills.matched,
+          ...c.skills.missing,
+          ...c.skills.additional
+        ].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
+      // Summary KPIs for the full sample batch
+      const fitCount = rankedAll.filter((c) => c.score >= 60).length;
+      const avgScore = rankedAll.reduce((acc, c) => acc + c.score, 0) / rankedAll.length;
+      document.getElementById("kpiSampleCount").textContent = `${rankedAll.length} Profiles`;
+      document.getElementById("kpiSampleFit").textContent = `${fitCount} Fit`;
+      document.getElementById("kpiSampleAvg").textContent = `${avgScore.toFixed(1)}%`;
+      document.getElementById("kpiSampleTop").textContent = `Top sample: ${rankedAll[0].score.toFixed(1)}%`;
+      document.getElementById("kpiSampleRole").textContent = rankedAll[0].role;
+
+      if (!filtered.some((c) => c.name === selectedCandidateName) && filtered.length) {
+        selectedCandidateName = filtered[0].name;
+      }
+
+      const tbody = document.getElementById("sampleTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No sample candidates match that filter. Clear the filter to show all 3 sample profiles.</td></tr>';
+      } else {
+        tbody.innerHTML = filtered.map((c, idx) => {
+          const selected = c.name === selectedCandidateName;
+          return `
+            <tr class="lp-sample-row${selected ? " is-selected" : ""}" data-cand-name="${c.name}" tabindex="0" role="button" aria-label="Inspect ${c.name}">
+              <td>#${idx + 1}</td>
+              <td><strong>${c.name}</strong></td>
+              <td><span class="role-pill">${c.role}</span></td>
+              <td><strong>${c.score.toFixed(1)}%</strong></td>
+              <td><div class="chip-list">${renderChipsHtml(c.skills.matched, "chip-match")}</div></td>
+              <td><div class="chip-list">${renderChipsHtml(c.skills.missing, "chip-miss")}</div></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll(".lp-sample-row").forEach((row) => {
+          const pick = () => {
+            selectedCandidateName = row.dataset.candName;
+            renderSampleWorkspace();
+          };
+          row.addEventListener("click", pick);
+          row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              pick();
+            }
+          });
+        });
+      }
+
+      const activeCand = filtered.find((c) => c.name === selectedCandidateName) || rankedAll[0];
+      document.getElementById("sampleDetailTitle").textContent = activeCand.name;
+      document.getElementById("sampleDetailMeta").textContent =
+        `Suggested Role: ${activeCand.role} · Overall Match: ${activeCand.score.toFixed(1)}% (Skill: ${activeCand.kwScore.toFixed(1)}%, Context: ${activeCand.ctxScore.toFixed(1)}%)`;
+
       document.querySelectorAll("[data-sample-tab]").forEach((btn) => {
         const active = btn.dataset.sampleTab === activeSampleTab;
         btn.classList.toggle("active", active);
@@ -733,38 +898,50 @@
       if (activeSampleTab === "skills") {
         box.innerHTML = `
           <div style="display:grid; gap:10px;">
-            <div><strong>Matched:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(cand.skills.matched, "chip-match")}</div></div>
-            <div><strong>Missing:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(cand.skills.missing, "chip-miss")}</div></div>
-            <div><strong>Additional:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(cand.skills.additional, "chip-extra")}</div></div>
+            <div><strong>Matched:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(activeCand.skills.matched, "chip-match")}</div></div>
+            <div><strong>Missing:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(activeCand.skills.missing, "chip-miss")}</div></div>
+            <div><strong>Additional:</strong> <div class="chip-list" style="margin-top:4px;">${renderChipsHtml(activeCand.skills.additional, "chip-extra")}</div></div>
           </div>
         `;
       } else if (activeSampleTab === "qualification") {
-        box.innerHTML = `<strong>Extracted Qualification:</strong> ${cand.qualification}`;
+        box.innerHTML = `<strong>Extracted Qualification:</strong> ${activeCand.qualification}`;
       } else if (activeSampleTab === "experience") {
-        box.innerHTML = `<strong>Extracted Experience:</strong> ${cand.experience}`;
+        box.innerHTML = `<strong>Extracted Experience:</strong> ${activeCand.experience}`;
       } else {
-        box.innerHTML = `<strong>Hybrid Score Breakdown:</strong> ${cand.explanation}`;
+        box.innerHTML = `<strong>Match Breakdown:</strong> ${activeCand.explanation}`;
+      }
+
+      if (csvOpen) {
+        const lines = ["Rank,Sample Candidate,Suggested Role,Match Score,Matched Skills,Missing Skills"];
+        rankedAll.forEach((c, i) => {
+          lines.push(`${i + 1},"${c.name}","${c.role}",${c.score.toFixed(1)}%,"${c.skills.matched.join("; ")}","${c.skills.missing.join("; ")}"`);
+        });
+        document.getElementById("sampleCsvBox").textContent = lines.join("\n");
       }
     }
 
-    document.querySelectorAll(".lp-sample-row").forEach((row) => {
-      const select = () => {
-        activeSampleIndex = Number(row.dataset.sample);
-        renderSampleDetail();
-      };
-      row.addEventListener("click", select);
-      row.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          select();
-        }
+    document.querySelectorAll("[data-sample-role]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeRoleKey = btn.dataset.sampleRole;
+        selectedCandidateName = SAMPLE_SCENARIOS[activeRoleKey].candidates[0].name;
+        renderSampleWorkspace();
       });
+    });
+
+    document.getElementById("sampleWeightSlider").addEventListener("input", renderSampleWorkspace);
+    document.getElementById("sampleFilterInput").addEventListener("input", renderSampleWorkspace);
+
+    document.getElementById("toggleCsvPreviewBtn").addEventListener("click", () => {
+      csvOpen = !csvOpen;
+      document.getElementById("sampleCsvWrap").classList.toggle("hidden", !csvOpen);
+      document.getElementById("toggleCsvPreviewBtn").textContent = csvOpen ? "Hide Sample CSV" : "Preview Sample CSV";
+      renderSampleWorkspace();
     });
 
     document.querySelectorAll("[data-sample-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeSampleTab = btn.dataset.sampleTab;
-        renderSampleDetail();
+        renderSampleWorkspace();
       });
     });
 
@@ -829,7 +1006,7 @@
       } catch (_) {}
     })();
 
-    renderSampleDetail();
+    renderSampleWorkspace();
   </script>
 </body>
 </html>
