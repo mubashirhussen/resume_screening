@@ -1,6 +1,8 @@
 import os
 from pathlib import Path
-from typing import List
+from typing import Any, List
+
+from pydantic import field_validator
 
 try:
     from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -45,6 +47,18 @@ class Settings(BaseSettings):
     REQUIRE_AUTH: bool = True
     COOKIE_SECURE: bool = IS_VERCEL
     DEBUG: bool = False
+
+    @field_validator("DEBUG", mode="before")
+    @classmethod
+    def _coerce_debug_flag(cls, value: Any) -> bool:
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {"1", "true", "yes", "on", "debug"}:
+                return True
+            return False
+        return bool(value)
 
     ALLOW_ORIGINS: List[str] = [
         "http://127.0.0.1:8001",
