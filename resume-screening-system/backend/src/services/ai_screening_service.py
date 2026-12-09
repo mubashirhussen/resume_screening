@@ -426,7 +426,10 @@ def _split_jd_sections(job_description: str) -> Dict[str, str]:
     }
     current = "intro"
     header_re = re.compile(
-        r"^\s*(?:#{1,4}\s*|\*{2})?([A-Za-z][A-Za-z0-9 /&\-]{2,45}?)(?:\*{2})?\s*:\s*(.*)$"
+        r"^\s*(?:#{1,4}\s*|\*{2})?([A-Za-z][A-Za-z0-9 /&\-']{2,45}?)(?:\*{2})?\s*:\s*(.*)$"
+    )
+    bold_header_re = re.compile(
+        r"^\s*\*{2}([A-Za-z][A-Za-z0-9 /&\-']{2,45}?)\*{2}\s*$"
     )
     md_header_re = re.compile(r"^\s*#{1,4}\s+(.+)$")
 
@@ -435,17 +438,23 @@ def _split_jd_sections(job_description: str) -> Dict[str, str]:
         heading = None
         inline_rest = ""
         m_md = md_header_re.match(stripped)
-        m_col = header_re.match(stripped) if not m_md else None
+        m_bold = bold_header_re.match(stripped) if not m_md else None
+        m_col = header_re.match(stripped) if (not m_md and not m_bold) else None
 
         if m_md:
             heading = m_md.group(1).strip().lower()
+        elif m_bold:
+            heading = m_bold.group(1).strip().lower()
         elif m_col and not stripped.startswith("-"):
             cand_head = m_col.group(1).strip().lower()
-            if any(
+            if len(cand_head.split()) <= 4 and any(
                 k in cand_head
                 for k in (
-                    "required", "must-have", "must have", "qualification", "responsibilit",
-                    "preferred", "nice-to-have", "nice to have", "bonus", "optional",
+                    "required", "requirement", "must-have", "must have", "qualification",
+                    "responsibilit", "what you'll do", "what you will do", "duties",
+                    "preferred", "nice-to-have", "nice to have", "bonus", "optional", "good to have",
+                    "technical skill", "key skill", "core skill", "skills", "competenc",
+                    "eligibility", "what you bring", "what you'll bring",
                     "job description", "about", "what we look for", "application",
                 )
             ):
@@ -453,11 +462,18 @@ def _split_jd_sections(job_description: str) -> Dict[str, str]:
                 inline_rest = m_col.group(2).strip()
 
         if heading is not None:
-            if any(k in heading for k in ("preferred", "nice-to-have", "nice to have", "bonus", "optional")):
+            if any(k in heading for k in ("preferred", "nice-to-have", "nice to have", "bonus", "optional", "good to have")):
                 current = "preferred"
-            elif any(k in heading for k in ("required", "must-have", "must have", "qualification")):
+            elif any(
+                k in heading
+                for k in (
+                    "required", "requirement", "must-have", "must have", "qualification",
+                    "technical skill", "key skill", "core skill", "skills", "competenc",
+                    "eligibility", "what you bring", "what you'll bring",
+                )
+            ):
                 current = "required"
-            elif "responsibilit" in heading:
+            elif any(k in heading for k in ("responsibilit", "what you'll do", "what you will do", "duties")):
                 current = "responsibilities"
             elif any(k in heading for k in ("application", "what we look for")):
                 current = "ignore"
@@ -792,10 +808,6 @@ class AIScreeningService:
         if not required_skills:
             warnings.append(
                 "Unable to calculate — no required skills found in the job description. Add Required Skills or list technical/domain requirements."
-            )
-        elif requirements_inferred:
-            warnings.append(
-                "No dedicated Required Skills section was found; required skills were inferred from job responsibilities/text."
             )
         if re.search(r"\b(?:fast learner|self[- ]starter|team player|good attitude|problem solver)\b", jd_clean, re.IGNORECASE):
             warnings.append(

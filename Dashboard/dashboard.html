@@ -981,8 +981,9 @@
 
       const warnBanner = document.getElementById("jdWarningsBanner");
       const jdWarnings = session.jd_warnings || [];
+      const hasExtractedRequirements = (session.required_skills || []).length > 0;
       if (warnBanner) {
-        if (jdWarnings.length) {
+        if (!hasExtractedRequirements && jdWarnings.length) {
           warnBanner.classList.remove("hidden");
           warnBanner.textContent = `JD Review Notice: ${jdWarnings.join(" ")}`;
         } else {

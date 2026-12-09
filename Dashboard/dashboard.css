@@ -203,53 +203,58 @@ textarea {
 .chip-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.chip-list .chip:not(:last-child)::after {
+  content: ",";
+  color: var(--text-muted);
+  margin-left: 1px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  gap: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
 .chip-match {
-  background: var(--success-bg);
   color: #15803d;
 }
 
 .chip-miss {
-  background: var(--warn-bg);
   color: #b45309;
 }
 
 .chip-partial {
-  background: #e0f2fe;
   color: #0369a1;
 }
 
 .chip-danger {
-  background: var(--danger-bg);
   color: #b91c1c;
 }
 
 .chip-extra {
-  background: var(--primary-soft);
   color: var(--primary);
 }
 
 .role-pill {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--primary-soft);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   color: var(--primary);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
 }
 
 /* ---------------- Auth Pages (Panels 1, 2, 3) ---------------- */
@@ -630,11 +635,10 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 14px 5px 6px;
-  box-shadow: 0 2px 10px rgba(26, 20, 70, 0.04);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px 4px 4px;
 }
 
 .avatar-circle {
@@ -853,18 +857,12 @@ tbody tr:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--surface-soft);
-  border: 1px solid var(--border-strong);
-  font-weight: 700;
-  font-size: 0.82rem;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--text);
 }
 
 .rank-1 {
-  background: var(--success-bg);
-  border-color: rgba(22, 163, 74, 0.35);
   color: #15803d;
 }
 
@@ -1480,15 +1478,14 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #ffffff;
+  background: transparent;
   color: var(--primary);
-  border: 1px solid rgba(82, 67, 216, 0.2);
-  border-radius: 999px;
-  padding: 6px 14px;
-  font-size: 0.79rem;
-  font-weight: 600;
-  margin-bottom: 18px;
-  box-shadow: 0 2px 10px rgba(82, 67, 216, 0.08);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 14px;
 }
 
 .lp-hero h1 {
@@ -1584,18 +1581,18 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  color: #ffffff;
-  font-size: 0.73rem;
-  font-weight: 700;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.76rem;
+  font-weight: 600;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 .lp-sample-badge-soft {
-  background: #eef0ff;
+  background: transparent;
   color: var(--primary);
 }
 
@@ -1924,7 +1921,7 @@ html {
   border: 1px solid var(--border-strong);
   background: #ffffff;
   color: var(--text-secondary);
-  border-radius: 999px;
+  border-radius: 8px;
   padding: 5px 12px;
   font-size: 0.77rem;
   font-weight: 600;
@@ -2236,24 +2233,22 @@ html {
 .conf-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.72rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
 .conf-high {
-  background: #dcfce7;
   color: #166534;
 }
 
 .conf-mid {
-  background: #eef0ff;
   color: #4338ca;
 }
 
 .conf-low {
-  background: #fef3c7;
   color: #92400e;
 }
 
