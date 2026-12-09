@@ -232,10 +232,6 @@
               <option value="Not Aligned">Not Aligned</option>
               <option value="Insufficient Evidence">Insufficient Evidence</option>
             </select>
-            <select id="sortResultsBy" class="filter-input" aria-label="Sort results" style="width:auto; min-width:150px;">
-              <option value="score">Sort: Match Score</option>
-              <option value="rank">Sort: Rank</option>
-            </select>
             <button type="button" class="btn btn-secondary" id="exportBtn" disabled>Export CSV</button>
             <button type="button" class="btn btn-primary" id="newSearchBtn">New Search</button>
           </div>
@@ -1154,7 +1150,6 @@
       const skipped = session.skipped_files || [];
       const filter = document.getElementById("filterInput").value.trim().toLowerCase();
       const alignFilter = document.getElementById("filterAlignment") ? document.getElementById("filterAlignment").value : "all";
-      const sortBy = document.getElementById("sortResultsBy") ? document.getElementById("sortResultsBy").value : "score";
 
       document.getElementById("kpiRankedSub").textContent = `${candidates.length} ranked (${skipped.length} skipped)`;
       document.getElementById("kpiAvgScore").textContent = candidates.length
@@ -1194,7 +1189,7 @@
             .toLowerCase()
             .includes(filter);
         })
-        .sort((a, b) => sortBy === "rank" ? (a.rank - b.rank) : (b.overall_score - a.overall_score || a.rank - b.rank));
+        .sort((a, b) => b.overall_score - a.overall_score || a.rank - b.rank);
 
       if (!filtered.length) {
         tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
@@ -1769,7 +1764,6 @@
     document.getElementById("screenBtn").addEventListener("click", runScreening);
     document.getElementById("filterInput").addEventListener("input", () => renderResults(lastSessionData));
     document.getElementById("filterAlignment").addEventListener("change", () => renderResults(lastSessionData));
-    document.getElementById("sortResultsBy").addEventListener("change", () => renderResults(lastSessionData));
 
     document.getElementById("exportBtn").addEventListener("click", async () => {
       if (!currentSessionId) return;
