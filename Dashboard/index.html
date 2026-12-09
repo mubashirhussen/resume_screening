@@ -68,137 +68,191 @@
     <main id="main-content">
       <!-- Hero Section -->
       <section class="lp-hero" id="top" aria-labelledby="heroHeading">
-        <div class="lp-container lp-hero-grid">
-          <div>
-            <span class="lp-eyebrow">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
-              </svg>
-              AI-Powered Resume Screening
-            </span>
-            <h1 id="heroHeading">
-              Find the right candidates, <span class="lp-hero-accent">faster.</span>
-            </h1>
-            <p class="lp-hero-sub">
-              Screen resumes against your job description, compare relevant skills, and organize candidates with clear,
-              evidence-based insights.
-            </p>
-            <div class="lp-cta-group">
-              <a class="btn btn-primary" href="/register" id="heroPrimaryCta">Start Screening &rarr;</a>
-              <a class="btn btn-secondary" href="#how-it-works">See How It Works</a>
+        <div class="lp-container lp-hero-wrap">
+          <div class="lp-hero-grid">
+            <div>
+              <span class="lp-eyebrow">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+                </svg>
+                AI-Powered Resume Screening &amp; Portfolio
+              </span>
+              <h1 id="heroHeading">
+                Find the right candidates, <span class="lp-hero-accent">faster.</span>
+              </h1>
+              <p class="lp-hero-sub">
+                Screen resumes against your job description, compare normalized skills, inspect text evidence, and
+                organize candidates with transparent, human-reviewed insights.
+              </p>
+              <div class="lp-cta-group">
+                <a class="btn btn-primary" href="/register" id="heroPrimaryCta">Start Screening &rarr;</a>
+                <a class="btn btn-secondary" href="#how-it-works">See How It Works</a>
+              </div>
+              <p class="lp-hero-note" id="authStatusNote">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5243d8" stroke-width="2.2" aria-hidden="true">
+                  <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+                <span>Public overview &middot; Sign in required for live recruiter and applicant workspaces.</span>
+              </p>
+
+              <!-- Project Advantages Grid -->
+              <div class="lp-adv-grid" aria-label="Key advantages of Nexus Hire">
+                <div class="lp-adv-card">
+                  <strong>Accurate Skill Normalization</strong>
+                  <span>Case-insensitive &amp; alias-aware matching (<code>NumPy</code>/<code>numpy</code>), keeping <code>C</code> vs <code>C++</code> and <code>Java</code> vs <code>JavaScript</code> distinct.</span>
+                </div>
+                <div class="lp-adv-card">
+                  <strong>Any-Format Batch Screening</strong>
+                  <span>Parses PDF, DOCX, OCR images, TXT, HTML, and ZIP uploads in batches with automatic duplicate skipping.</span>
+                </div>
+                <div class="lp-adv-card">
+                  <strong>Explainable Hybrid Scoring</strong>
+                  <span>Balances weighted skill overlap with TF-IDF semantic similarity and separate role alignment indicators.</span>
+                </div>
+                <div class="lp-adv-card">
+                  <strong>Protected Dual Portals</strong>
+                  <span>Role-isolated Recruiter Workspace and Applicant Portal secured by Argon2id, CSRF protection, and Google OAuth.</span>
+                </div>
+              </div>
             </div>
-            <p class="lp-hero-note" id="authStatusNote">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5243d8" stroke-width="2.2" aria-hidden="true">
-                <path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z" />
-                <path d="M9 12l2 2 4-4" />
-              </svg>
-              <span>Public overview &middot; Sign in required for live recruiter and applicant workspaces.</span>
-            </p>
+
+            <div class="lp-sample-frame" aria-label="Illustrative Nexus Hire screening workspace preview">
+              <div class="lp-sample-topbar">
+                <div class="lp-sample-brand">
+                  <svg width="20" height="20" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect width="36" height="36" rx="9" fill="#5243d8" />
+                    <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2.2" />
+                    <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
+                  </svg>
+                  <span>Nexus Hire Workspace</span>
+                </div>
+                <span class="lp-sample-badge">Illustrative Sample Data</span>
+              </div>
+
+              <div class="lp-sample-body">
+                <div class="lp-hero-mock-grid">
+                  <div style="display:flex; flex-direction:column; gap:10px;">
+                    <div class="lp-hero-panel">
+                      <div class="lp-hero-panel-title">
+                        <span>Job Description</span>
+                        <span class="lp-sample-badge lp-sample-badge-soft">Target Role</span>
+                      </div>
+                      <strong style="display:block; font-size:0.84rem; color:var(--text); margin-bottom:6px;">
+                        Python Backend Developer
+                      </strong>
+                      <div class="chip-list">
+                        <span class="chip chip-extra">Python</span>
+                        <span class="chip chip-extra">FastAPI</span>
+                        <span class="chip chip-extra">SQL</span>
+                        <span class="chip chip-extra">Git</span>
+                      </div>
+                    </div>
+
+                    <div class="lp-hero-panel">
+                      <div class="lp-hero-panel-title">
+                        <span>Upload Resumes</span>
+                        <span class="lp-sample-badge lp-sample-badge-soft">Deduplicated</span>
+                      </div>
+                      <div class="lp-hero-upload-mini">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5243d8" stroke-width="2" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                          <path d="M17 8l-5-5-5 5" />
+                          <path d="M12 3v12" />
+                        </svg>
+                        <div style="font-size:0.78rem; font-weight:600; color:var(--text); margin-top:4px;">
+                          Batch Resume Queue (Sample)
+                        </div>
+                        <div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">
+                          PDF, DOCX, Images (OCR), Text, HTML, ZIP
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="lp-hero-panel" style="padding:12px;">
+                    <div class="lp-hero-panel-title" style="margin-bottom:10px;">
+                      <span>Screening Results (Sample)</span>
+                      <span class="btn btn-secondary btn-sm" style="pointer-events:none; font-size:0.7rem; padding:4px 8px;">Export CSV</span>
+                    </div>
+                    <div class="table-wrap">
+                      <table style="font-size:0.76rem;">
+                        <thead>
+                          <tr>
+                            <th>Rank</th>
+                            <th>Candidate</th>
+                            <th>Match</th>
+                            <th>Role Prediction</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><strong>#1</strong></td>
+                            <td>
+                              <strong style="white-space:nowrap;">Aisha Khan (Sample)</strong>
+                              <div class="muted" style="font-size:0.7rem; white-space:nowrap;">4/4 required skills</div>
+                            </td>
+                            <td><strong style="color:var(--success); white-space:nowrap;">86.4%</strong></td>
+                            <td><span class="role-pill" style="font-size:0.7rem;">Backend Dev</span></td>
+                          </tr>
+                          <tr>
+                            <td><strong>#2</strong></td>
+                            <td>
+                              <strong style="white-space:nowrap;">Rahul Sharma (Sample)</strong>
+                              <div class="muted" style="font-size:0.7rem; white-space:nowrap;">3/4 required skills</div>
+                            </td>
+                            <td><strong style="color:var(--primary); white-space:nowrap;">74.1%</strong></td>
+                            <td><span class="role-pill" style="font-size:0.7rem;">Python Dev</span></td>
+                          </tr>
+                          <tr>
+                            <td><strong>#3</strong></td>
+                            <td>
+                              <strong style="white-space:nowrap;">Priya Nair (Sample)</strong>
+                              <div class="muted" style="font-size:0.7rem; white-space:nowrap;">2/4 required skills</div>
+                            </td>
+                            <td><strong style="color:var(--warn); white-space:nowrap;">58.5%</strong></td>
+                            <td><span class="role-pill" style="font-size:0.7rem;">Data Analyst</span></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="lp-hero-evidence-bar">
+                  <span><strong>Match Evidence (#1 Sample):</strong> <code>python</code> &rarr; Python, <code>fastapi</code> &rarr; FastAPI, <code>sql</code> &rarr; SQL</span>
+                  <span class="muted">Formula: 55% Skill Overlap + 45% TF-IDF Context</span>
+                </div>
+                <p class="muted" style="margin-top:8px; font-size:0.74rem; text-align:right;">
+                  * Illustrative sample workspace data. Sign in to run real candidate screening.
+                </p>
+              </div>
+            </div>
           </div>
 
-          <div class="lp-sample-frame" aria-label="Illustrative Nexus Hire screening workspace preview">
-            <div class="lp-sample-topbar">
-              <div class="lp-sample-brand">
-                <svg width="20" height="20" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                  <rect width="36" height="36" rx="9" fill="#5243d8" />
-                  <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2.2" />
-                  <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
-                </svg>
-                <span>Nexus Hire Workspace</span>
-              </div>
-              <span class="lp-sample-badge">Illustrative Sample Data</span>
+          <!-- Portfolio Architecture & Contents Strip -->
+          <div class="lp-portfolio-strip" aria-label="Portfolio architecture and project modules">
+            <div class="lp-portfolio-head">
+              <span class="lp-sample-badge lp-sample-badge-soft">Portfolio Project Architecture</span>
+              <span class="muted" style="font-size:0.8rem;">What this application contains end-to-end</span>
             </div>
-
-            <div class="lp-sample-body">
-              <div class="lp-hero-mock-grid">
-                <div style="display:flex; flex-direction:column; gap:10px;">
-                  <div class="lp-hero-panel">
-                    <div class="lp-hero-panel-title">
-                      <span>Job Description</span>
-                      <span class="lp-sample-badge lp-sample-badge-soft">Target Role</span>
-                    </div>
-                    <strong style="display:block; font-size:0.84rem; color:var(--text); margin-bottom:6px;">
-                      Python Backend Developer
-                    </strong>
-                    <div class="chip-list">
-                      <span class="chip chip-extra">Python</span>
-                      <span class="chip chip-extra">FastAPI</span>
-                      <span class="chip chip-extra">SQL</span>
-                      <span class="chip chip-extra">Git</span>
-                    </div>
-                  </div>
-
-                  <div class="lp-hero-panel">
-                    <div class="lp-hero-panel-title">
-                      <span>Upload Resumes</span>
-                    </div>
-                    <div class="lp-hero-upload-mini">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5243d8" stroke-width="2" aria-hidden="true">
-                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-                        <path d="M17 8l-5-5-5 5" />
-                        <path d="M12 3v12" />
-                      </svg>
-                      <div style="font-size:0.78rem; font-weight:600; color:var(--text); margin-top:4px;">
-                        Batch Resume Queue (Sample)
-                      </div>
-                      <div style="font-size:0.71rem; color:var(--text-muted); margin-top:2px;">
-                        PDF, DOCX, Images (OCR), Text, HTML, ZIP
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="lp-hero-panel" style="padding:12px;">
-                  <div class="lp-hero-panel-title" style="margin-bottom:10px;">
-                    <span>Screening Results (Sample)</span>
-                    <span class="btn btn-secondary btn-sm" style="pointer-events:none; font-size:0.7rem; padding:4px 8px;">Export CSV</span>
-                  </div>
-                  <div class="table-wrap">
-                    <table style="font-size:0.76rem;">
-                      <thead>
-                        <tr>
-                          <th>Rank</th>
-                          <th>Candidate</th>
-                          <th>Match</th>
-                          <th>Role Prediction</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td><strong>#1</strong></td>
-                          <td>
-                            <strong style="white-space:nowrap;">Aisha Khan (Sample)</strong>
-                            <div class="muted" style="font-size:0.7rem; white-space:nowrap;">4/4 required skills</div>
-                          </td>
-                          <td><strong style="color:var(--success); white-space:nowrap;">86.4%</strong></td>
-                          <td><span class="role-pill" style="font-size:0.7rem;">Backend Dev</span></td>
-                        </tr>
-                        <tr>
-                          <td><strong>#2</strong></td>
-                          <td>
-                            <strong style="white-space:nowrap;">Rahul Sharma (Sample)</strong>
-                            <div class="muted" style="font-size:0.7rem; white-space:nowrap;">3/4 required skills</div>
-                          </td>
-                          <td><strong style="color:var(--primary); white-space:nowrap;">74.1%</strong></td>
-                          <td><span class="role-pill" style="font-size:0.7rem;">Python Dev</span></td>
-                        </tr>
-                        <tr>
-                          <td><strong>#3</strong></td>
-                          <td>
-                            <strong style="white-space:nowrap;">Priya Nair (Sample)</strong>
-                            <div class="muted" style="font-size:0.7rem; white-space:nowrap;">2/4 required skills</div>
-                          </td>
-                          <td><strong style="color:var(--warn); white-space:nowrap;">58.5%</strong></td>
-                          <td><span class="role-pill" style="font-size:0.7rem;">Data Analyst</span></td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+            <div class="lp-portfolio-grid">
+              <div class="lp-portfolio-item">
+                <strong>FastAPI + scikit-learn Screening Engine</strong>
+                <p>Token-aware skill matching, TF-IDF cosine ranking, LinearSVC role classifier (22 roles, 97 deduplicated training profiles), and SQLite/PostgreSQL persistence.</p>
               </div>
-              <p class="muted" style="margin-top:10px; font-size:0.74rem; text-align:right;">
-                * Illustrative sample workspace data. Sign in to run real candidate screening.
-              </p>
+              <div class="lp-portfolio-item">
+                <strong>JD Parser &amp; Role Alignment Logic</strong>
+                <p>Separates required vs. preferred skills, keeps JD target roles independent of resume predictions, flags vague JDs, and outputs explainable score breakdowns.</p>
+              </div>
+              <div class="lp-portfolio-item">
+                <strong>Auth, OAuth &amp; Dual Workspace UI</strong>
+                <p>Argon2id passwords, HMAC-signed HTTP-only cookies, CSRF checks, Google OAuth sign-in, plus separate Recruiter Dashboard and Applicant Portal routes.</p>
+              </div>
+              <div class="lp-portfolio-item">
+                <strong>Verification &amp; Leakage-Free Evaluation</strong>
+                <p>32 automated pytest checks covering normalization, extraction, auth isolation, and CSV export, paired with LOO &amp; Stratified CV evaluation metrics.</p>
+              </div>
             </div>
           </div>
         </div>
