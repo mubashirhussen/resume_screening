@@ -135,6 +135,18 @@ async def apply_to_job(
         raise HTTPException(status_code=422, detail="Could not score uploaded resume against the job description.")
 
     scored = ranked[0]
+    candidate_with_feedback = dict(candidate)
+    candidate_with_feedback["evaluation_feedback"] = {
+        "target_role": str(scored.get("target_role", posting["title"])),
+        "role_alignment": str(scored.get("role_alignment", "Not specified")),
+        "keyword_score": float(scored.get("keyword_score", 0.0)),
+        "semantic_score": float(scored.get("semantic_score", 0.0)),
+        "score_explanation": str(scored.get("score_explanation", "")),
+        "resume_gaps": list(scored.get("resume_gaps", [])),
+        "matched_preferred_skills": list(scored.get("matched_preferred_skills", [])),
+        "missing_preferred_skills": list(scored.get("missing_preferred_skills", [])),
+        "skill_evidence": dict(scored.get("skill_evidence", {})),
+    }
     app_record = screening_store.upsert_job_application(
         application_id=uuid4().hex[:12],
         posting_id=posting_id,
@@ -142,7 +154,7 @@ async def apply_to_job(
         applicant_name=applicant.get("full_name") or applicant.get("username") or candidate.get("candidate_name", "Applicant"),
         applicant_email=applicant["email"],
         resume_filename=filename,
-        parsed_candidate=candidate,
+        parsed_candidate=candidate_with_feedback,
         ai_match_score=float(scored["overall_score"]),
         predicted_role=str(scored["predicted_role"]),
         matched_skills=list(scored["matched_skills"]),

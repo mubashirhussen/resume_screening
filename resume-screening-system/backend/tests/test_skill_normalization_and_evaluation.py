@@ -239,7 +239,7 @@ def test_verbose_resume_single_missing_skill_not_under_scored():
 
 
 def test_all_skills_matched_returns_100_and_breaks_ties_by_semantic_context():
-    """Verify matching 100% of required/preferred skills yields 100.0% overall while still ordering ties by semantic relevance."""
+    """Verify 100.0% occurs ONLY when there are zero JD gaps; any gap lowers score and lists actionable feedback."""
     service = AIScreeningService(use_sentence_transformers=False)
     jd = "Hiring a Frontend Developer skilled in HTML, CSS, JavaScript, and React to build web interfaces."
     rich_text = (
@@ -258,7 +258,23 @@ def test_all_skills_matched_returns_100_and_breaks_ties_by_semantic_context():
     assert len(ranked) == 2
     assert ranked[0]["candidate_id"] == "rich_all"
     assert ranked[0]["overall_score"] == 100.0
+    assert ranked[0]["resume_gaps"] == []
     assert ranked[1]["overall_score"] == 100.0
     assert ranked[0]["semantic_score"] > ranked[1]["semantic_score"]
     assert ranked[0]["missing_skills"] == []
-    assert "100% skill match" in ranked[0]["score_explanation"]
+    assert "Exact match" in ranked[0]["score_explanation"]
+
+    # If the JD adds a Senior experience + preferred skill requirement that the candidate lacks, score must stay < 100% and explain gaps
+    jd_with_gaps = (
+        "**Job Title:** Senior Frontend Developer\n"
+        "## Required Qualifications\n"
+        "- Senior experience (5+ years) with HTML, CSS, JavaScript, React.\n"
+        "## Preferred Qualifications\n"
+        "- TypeScript experience is a plus."
+    )
+    ranked_gaps, _, _, _, _ = service.rank_candidates(accepted, jd_with_gaps)
+    top_with_gap = ranked_gaps[0]
+    assert top_with_gap["overall_score"] < 100.0
+    assert any("Missing preferred/bonus skill" in g and "TypeScript" in g for g in top_with_gap["resume_gaps"])
+    assert any("Experience gap" in g for g in top_with_gap["resume_gaps"])
+    assert "Focus gaps:" in top_with_gap["score_explanation"]

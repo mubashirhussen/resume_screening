@@ -776,6 +776,80 @@ class AIScreeningService:
             f"Predicted role '{predicted_role}' ({predicted_category}) differs from target '{target_role}' ({matched_count}/{req_count} required skills matched).",
         )
 
+    @staticmethod
+    def _degree_rank(text: str) -> int:
+        low = (text or "").lower()
+        if any(k in low for k in ("ph.d", "phd", "doctorate")):
+            return 4
+        if any(k in low for k in ("master", "m.sc", "msc", "m.tech", "mtech", "mba", "mca", "m.e")):
+            return 3
+        if any(k in low for k in ("bachelor", "b.sc", "bsc", "b.tech", "btech", "bca", "b.e")):
+            return 2
+        if "diploma" in low:
+            return 1
+        return 0
+
+    @staticmethod
+    def _exp_rank(level: str) -> int:
+        return {"entry": 1, "mid": 2, "senior": 3}.get((level or "").strip().lower(), 0)
+
+    @classmethod
+    def evaluate_candidate_gaps(
+        cls,
+        *,
+        req_skills: Sequence[str],
+        missing_req: Sequence[str],
+        missing_pref: Sequence[str],
+        req_qual: str,
+        cand_qual: str,
+        req_exp: str,
+        cand_exp: str,
+        target_role: str,
+        pred_role: str,
+        alignment: str,
+    ) -> List[str]:
+        """Return clear, actionable gaps explaining why a candidate falls short of an exact 100% JD match."""
+        gaps: List[str] = []
+        if not req_skills:
+            gaps.append(
+                "No explicit required skills were specified in the job description; match score reflects contextual similarity only."
+            )
+        if missing_req:
+            gaps.append(
+                f"Missing required skill(s): {', '.join(missing_req)}. Add verified project or work experience demonstrating these skills."
+            )
+        if missing_pref:
+            gaps.append(
+                f"Missing preferred/bonus skill(s): {', '.join(missing_pref)}. Adding relevant hands-on experience can strengthen your fit."
+            )
+        if req_qual and req_qual != "Not specified":
+            req_r = cls._degree_rank(req_qual)
+            cand_r = cls._degree_rank(cand_qual)
+            if cand_qual == "Not specified":
+                gaps.append(
+                    f"Qualification gap: JD specifies '{req_qual}', but no degree was clearly extracted from your resume. List your education clearly."
+                )
+            elif req_r > 0 and cand_r > 0 and cand_r < req_r:
+                gaps.append(
+                    f"Qualification gap: JD prefers '{req_qual}', while resume lists '{cand_qual}'."
+                )
+        if req_exp and req_exp != "Not specified":
+            req_e = cls._exp_rank(req_exp)
+            cand_e = cls._exp_rank(cand_exp)
+            if cand_exp == "Not specified":
+                gaps.append(
+                    f"Experience gap: JD asks for '{req_exp}' experience level, which is not clearly stated in the resume. Add role durations/years."
+                )
+            elif req_e > 0 and cand_e > 0 and cand_e < req_e:
+                gaps.append(
+                    f"Experience gap: JD seeks '{req_exp}' level experience, while resume reflects '{cand_exp}'. Highlight advanced ownership and impact."
+                )
+        if target_role and target_role != "Not specified" and alignment != "Aligned":
+            gaps.append(
+                f"Role alignment gap ({alignment}): profile reads closer to '{pred_role}' than '{target_role}'. Tailor summary and project bullets to the target role."
+            )
+        return gaps
+
     def parse_pdf_uploads(
         self, files: Sequence[Tuple[str, bytes]], max_size_mb: int = settings.MAX_PDF_SIZE_MB
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, str]]]:
@@ -1107,12 +1181,29 @@ class AIScreeningService:
             else:
                 kw_effective = req_ratio
 
+            cand_qual = cand.get("qualification", "Not specified")
+            cand_exp = cand.get("experience_level", "Not specified")
+            resume_gaps = self.evaluate_candidate_gaps(
+                req_skills=req_skills,
+                missing_req=missing,
+                missing_pref=missing_pref,
+                req_qual=jd_meta.get("required_qualification", "Not specified"),
+                cand_qual=cand_qual,
+                req_exp=jd_meta.get("required_experience_level", "Not specified"),
+                cand_exp=cand_exp,
+                target_role=target_role,
+                pred_role=pred_role,
+                alignment=alignment,
+            )
+
             sem_score = float(sem_scores[idx])
-            all_req_and_pref_matched = bool(req_skills) and not missing and not missing_pref and keyword_weight > 0
-            if all_req_and_pref_matched:
+            exact_requirement_match = bool(req_skills) and not resume_gaps and keyword_weight > 0
+            if exact_requirement_match:
                 overall = 100.0
             else:
-                overall = round((keyword_weight * kw_effective + semantic_weight * sem_score) * 100.0, 2)
+                raw_overall = round((keyword_weight * kw_effective + semantic_weight * sem_score) * 100.0, 2)
+                # Ensure any candidate with an explicit gap never displays a false 100.0%
+                overall = min(raw_overall, 98.5) if resume_gaps else raw_overall
 
             if req_skills:
                 pref_note = (
@@ -1120,15 +1211,16 @@ class AIScreeningService:
                     if pref_skills
                     else ""
                 )
-                if all_req_and_pref_matched:
+                if exact_requirement_match:
                     explanation = (
-                        f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
-                        f"(100% skill match; Semantic context {sem_score * 100:.0f}% used for rank ordering)"
+                        f"Exact match: {len(matched)}/{len(req_skills)} required skills matched{pref_note} "
+                        f"with zero JD gaps (Semantic context {sem_score * 100:.0f}% used for rank ordering)"
                     )
                 else:
+                    gap_note = f" | Focus gaps: {'; '.join(resume_gaps[:2])}" if resume_gaps else ""
                     explanation = (
                         f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
-                        f"(KW {req_ratio * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f})"
+                        f"(KW {req_ratio * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f}){gap_note}"
                     )
             else:
                 explanation = (
@@ -1155,11 +1247,12 @@ class AIScreeningService:
                     "missing_preferred_skills": missing_pref,
                     "additional_skills": additional,
                     "skill_evidence": matched_info["skill_evidence"],
-                    "qualification": cand.get("qualification", "Not specified"),
-                    "experience_level": cand.get("experience_level", "Not specified"),
+                    "qualification": cand_qual,
+                    "experience_level": cand_exp,
                     "experience_years": cand.get("experience_years", "Not specified"),
                     "extraction_method": cand.get("extraction_method", "pdf_text"),
                     "score_explanation": explanation,
+                    "resume_gaps": resume_gaps,
                 }
             )
 

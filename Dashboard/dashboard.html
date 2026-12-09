@@ -314,6 +314,7 @@
           <div>
             <h3 style="font-size: 1rem; margin-bottom: 8px;">AI Match Summary</h3>
             <p class="muted" id="detailSummaryText" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55;"></p>
+            <div id="detailGapsWrap" style="margin-top: 12px;"></div>
             <div style="margin-top: 12px;">
               <strong style="font-size: 0.86rem;">Target Role &amp; Role Alignment</strong>
               <p class="muted" id="detailAlignmentText" style="margin-top: 3px; font-size: 0.88rem; line-height: 1.45;"></p>
@@ -1268,6 +1269,13 @@
       document.getElementById("detailRankBadge").textContent = `Rank #${c.rank}`;
       document.getElementById("detailMatchPct").textContent = `${c.overall_score.toFixed(1)}% Match`;
       document.getElementById("detailSummaryText").textContent = c.score_explanation;
+      const gapsWrap = document.getElementById("detailGapsWrap");
+      if (gapsWrap) {
+        const gaps = c.resume_gaps || [];
+        gapsWrap.innerHTML = gaps.length
+          ? `<strong style="font-size: 0.86rem; color: var(--warn);">Gaps &amp; Focus Areas</strong><ul style="margin:4px 0 0 18px; font-size:0.84rem; color:var(--text-secondary); line-height:1.45;">${gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>`
+          : `<strong style="font-size: 0.86rem; color: var(--success);">Requirement Coverage</strong><p class="muted" style="margin-top:3px; font-size:0.84rem;">Exact match: all required skills and specified JD criteria are satisfied.</p>`;
+      }
       const alignBox = document.getElementById("detailAlignmentText");
       if (alignBox) {
         const targetLabel = c.target_role && c.target_role !== "Not specified" ? c.target_role : "Not specified in JD";

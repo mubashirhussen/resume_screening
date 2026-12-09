@@ -83,6 +83,7 @@ class RankedCandidateOut(BaseModel):
     experience_years: str = "Not specified"
     extraction_method: str = "pdf_text"
     score_explanation: str
+    resume_gaps: List[str] = Field(default_factory=list)
 
 
 class ScreeningSessionResponse(BaseModel):

@@ -1020,6 +1020,16 @@ class ScreeningStore:
         d["parsed_candidate"] = json.loads(d.pop("parsed_candidate_json"))
         d["matched_skills"] = json.loads(d.pop("matched_skills_json"))
         d["missing_skills"] = json.loads(d.pop("missing_skills_json"))
+        fb = d["parsed_candidate"].get("evaluation_feedback") or {}
+        d["target_role"] = fb.get("target_role", d.get("job_title", "Not specified"))
+        d["role_alignment"] = fb.get("role_alignment", "Not specified")
+        d["keyword_score"] = fb.get("keyword_score", 0.0)
+        d["semantic_score"] = fb.get("semantic_score", 0.0)
+        d["score_explanation"] = fb.get("score_explanation", "")
+        d["resume_gaps"] = fb.get("resume_gaps", [])
+        d["matched_preferred_skills"] = fb.get("matched_preferred_skills", [])
+        d["missing_preferred_skills"] = fb.get("missing_preferred_skills", [])
+        d["skill_evidence"] = fb.get("skill_evidence", {})
         return d
 
     def get_job_application(self, application_id: str) -> Optional[Dict[str, Any]]:

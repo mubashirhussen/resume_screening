@@ -143,6 +143,7 @@
           <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">Refresh Roles</button>
         </div>
         <div class="banner hidden" id="portalBanner" role="alert" aria-live="assertive"></div>
+        <div id="latestFeedbackCard" class="hidden" style="background: var(--surface-soft); border: 1px solid #dfe3f6; border-radius: 14px; padding: 18px; margin-bottom: 16px;"></div>
         <div id="openJobsList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px;">
           <p class="muted">Loading open roles...</p>
         </div>
@@ -166,15 +167,17 @@
                 <th>Matched Skills</th>
                 <th>Missing Skills</th>
                 <th>Status</th>
+                <th>Feedback</th>
               </tr>
             </thead>
             <tbody id="appsBody">
               <tr>
-                <td colspan="7" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td>
+                <td colspan="8" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <div id="appFeedbackDetail" class="hidden" style="margin-top: 18px; background: var(--surface-soft); border: 1px solid #dfe3f6; border-radius: 14px; padding: 18px;"></div>
       </section>
 
       <section id="view-profile" class="hidden" aria-labelledby="profilePageHeading">
@@ -682,6 +685,7 @@
                 "success",
                 `Submitted to ${app.job_title}! AI Match: ${app.ai_match_score.toFixed(1)}% · Predicted Role: ${app.predicted_role}`
               );
+              renderApplicationFeedbackCard(document.getElementById("latestFeedbackCard"), app);
               form.reset();
               await loadMyApplications();
             } catch (err) {
@@ -697,6 +701,47 @@
       }
     }
 
+    let cachedMyApps = [];
+
+    function renderApplicationFeedbackCard(targetEl, app) {
+      if (!targetEl || !app) return;
+      const gaps = Array.isArray(app.resume_gaps) ? app.resume_gaps : [];
+      const explanation = app.score_explanation || "Score combines matched required skills and contextual JD alignment.";
+      const gapsHtml = gaps.length
+        ? `<ul style="margin:6px 0 0 18px; color:var(--text-secondary); font-size:0.86rem; line-height:1.55;">${gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>`
+        : `<p style="margin-top:6px; font-size:0.86rem; color:var(--success); font-weight:600;">Exact match: all required skills and specified criteria were found in your resume.</p>`;
+      const prefMissing = Array.isArray(app.missing_preferred_skills) ? app.missing_preferred_skills : [];
+      targetEl.classList.remove("hidden");
+      targetEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <strong style="font-size:1rem;">Resume Evaluation Feedback: ${escapeHtml(app.job_title || "Role")}</strong>
+            <div class="muted" style="font-size:0.82rem;">Target Role: ${escapeHtml(app.target_role || app.job_title || "Not specified")} · Predicted Profile: ${escapeHtml(app.predicted_role || "Not specified")} · Alignment: ${escapeHtml(app.role_alignment || "Not specified")}</div>
+          </div>
+          <span class="chip ${Number(app.ai_match_score) >= 80 ? "chip-match" : "chip-extra"}" style="font-weight:700;">${Number(app.ai_match_score).toFixed(1)}% Match</span>
+        </div>
+        <div style="font-size:0.86rem; color:var(--text); margin-bottom:10px;">
+          <strong>Why this score was predicted:</strong>
+          <div class="muted" style="margin-top:3px; line-height:1.5;">${escapeHtml(explanation)}</div>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:10px;">
+          <div>
+            <strong style="font-size:0.82rem;">Matched Skills</strong>
+            <div style="margin-top:4px;">${renderChips(app.matched_skills, "chip-match")}</div>
+          </div>
+          <div>
+            <strong style="font-size:0.82rem;">Missing Required Skills</strong>
+            <div style="margin-top:4px;">${renderChips(app.missing_skills, "chip-miss")}</div>
+          </div>
+          ${prefMissing.length ? `<div><strong style="font-size:0.82rem;">Missing Preferred Skills</strong><div style="margin-top:4px;">${renderChips(prefMissing, "chip-miss")}</div></div>` : ""}
+        </div>
+        <div>
+          <strong style="font-size:0.85rem; color:${gaps.length ? "var(--warn)" : "var(--success)"};">Gaps to Focus On / Add to Your Resume</strong>
+          ${gapsHtml}
+        </div>
+      `;
+    }
+
     async function loadMyApplications() {
       const tbody = document.getElementById("appsBody");
       try {
@@ -704,6 +749,7 @@
         if (!res.ok) return;
         const data = await res.json();
         const apps = data.applications || [];
+        cachedMyApps = apps;
 
         document.getElementById("kpiMyApps").textContent = String(apps.length);
         document.getElementById("kpiShortlisted").textContent = String(apps.filter((a) => a.status === "shortlisted").length);
@@ -711,20 +757,34 @@
         document.getElementById("kpiBestMatch").textContent = best !== null ? `${best.toFixed(1)}%` : "—";
 
         if (!apps.length) {
-          tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td></tr>';
+          document.getElementById("appFeedbackDetail").classList.add("hidden");
           return;
         }
 
-        tbody.innerHTML = apps.map((a) => `
+        tbody.innerHTML = apps.map((a, idx) => `
           <tr>
             <td><strong>${escapeHtml(a.job_title)}</strong><div class="muted">${escapeHtml(a.job_department)}</div></td>
             <td>${escapeHtml(a.resume_filename)}</td>
-            <td><strong>${Number(a.ai_match_score).toFixed(1)}%</strong></td>
+            <td>
+              <strong>${Number(a.ai_match_score).toFixed(1)}%</strong>
+              ${a.role_alignment && a.role_alignment !== "Not specified" ? `<div class="muted" style="font-size:0.74rem;">${escapeHtml(a.role_alignment)}</div>` : ""}
+            </td>
             <td><span class="role-pill">${escapeHtml(a.predicted_role)}</span></td>
             <td>${renderChips(a.matched_skills, "chip-match")}</td>
             <td>${renderChips(a.missing_skills, "chip-miss")}</td>
             <td>${statusChip(a.status)}</td>
+            <td><button type="button" class="btn btn-secondary btn-sm inspect-app-btn" data-app-idx="${idx}">Why Score &amp; Gaps</button></td>
           </tr>`).join("");
+
+        tbody.querySelectorAll(".inspect-app-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const app = cachedMyApps[Number(btn.dataset.appIdx)];
+            const panel = document.getElementById("appFeedbackDetail");
+            renderApplicationFeedbackCard(panel, app);
+            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
       } catch (_) {}
     }
 
