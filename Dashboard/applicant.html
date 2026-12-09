@@ -713,7 +713,6 @@
       const scoreText = app.job_match_status === "unable_to_calculate"
         ? (app.job_match_label || "Unable to calculate — no required skills found.")
         : `${app.job_match_label || (Math.round(Number(app.ai_match_score)) + "%")} Job Match`;
-      const partialList = Array.isArray(app.partial_skills) ? app.partial_skills : [];
       const gapsHtml = gaps.length
         ? `<ul style="margin:6px 0 0 18px; color:var(--text-secondary); font-size:0.86rem; line-height:1.55;">${gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>`
         : `<p style="margin-top:6px; font-size:0.86rem; color:var(--success); font-weight:600;">Exact match: all required skills were found in your resume.</p>`;
@@ -736,7 +735,6 @@
             <strong style="font-size:0.82rem;">Matched Skills</strong>
             <div style="margin-top:4px;">${renderChips(app.matched_skills, "chip-match")}</div>
           </div>
-          ${partialList.length ? `<div><strong style="font-size:0.82rem;">Partial Skills</strong><div style="margin-top:4px;">${renderChips(partialList, "chip-partial")}</div></div>` : ""}
           <div>
             <strong style="font-size:0.82rem;">Missing Required Skills</strong>
             <div style="margin-top:4px;">${renderChips(app.missing_skills, "chip-miss")}</div>
