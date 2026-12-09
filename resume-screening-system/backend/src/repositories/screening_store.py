@@ -393,6 +393,9 @@ class ScreeningStore:
         meta = {
             "target_role": session_data.get("target_role", "Not specified"),
             "preferred_skills": session_data.get("preferred_skills", []),
+            "requirement_weights": session_data.get("requirement_weights", {}),
+            "skills_source": session_data.get("skills_source", "required_skills_section"),
+            "requirements_inferred": session_data.get("requirements_inferred", False),
             "required_qualification": session_data.get("required_qualification", "Not specified"),
             "required_experience_level": session_data.get("required_experience_level", "Not specified"),
             "jd_warnings": session_data.get("jd_warnings", []),
@@ -460,6 +463,9 @@ class ScreeningStore:
             "target_role": meta.get("target_role", "Not specified"),
             "required_skills": json.loads(row["required_skills_json"]),
             "preferred_skills": meta.get("preferred_skills", []),
+            "requirement_weights": meta.get("requirement_weights", {}),
+            "skills_source": meta.get("skills_source", "required_skills_section"),
+            "requirements_inferred": meta.get("requirements_inferred", False),
             "required_qualification": meta.get("required_qualification", "Not specified"),
             "required_experience_level": meta.get("required_experience_level", "Not specified"),
             "jd_warnings": meta.get("jd_warnings", []),
@@ -1025,6 +1031,9 @@ class ScreeningStore:
         d["role_alignment"] = fb.get("role_alignment", "Not specified")
         d["keyword_score"] = fb.get("keyword_score", 0.0)
         d["semantic_score"] = fb.get("semantic_score", 0.0)
+        d["job_match_status"] = fb.get("job_match_status", "scored")
+        d["job_match_label"] = fb.get("job_match_label", f"{round(float(d.get('ai_match_score', 0.0)))}%")
+        d["partial_skills"] = fb.get("partial_skills", [])
         d["score_explanation"] = fb.get("score_explanation", "")
         d["resume_gaps"] = fb.get("resume_gaps", [])
         d["matched_preferred_skills"] = fb.get("matched_preferred_skills", [])

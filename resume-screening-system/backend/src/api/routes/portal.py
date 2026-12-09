@@ -139,14 +139,18 @@ async def apply_to_job(
     candidate_with_feedback["evaluation_feedback"] = {
         "target_role": str(scored.get("target_role", posting["title"])),
         "role_alignment": str(scored.get("role_alignment", "Not specified")),
+        "job_match_status": str(scored.get("job_match_status", "scored")),
+        "job_match_label": str(scored.get("job_match_label", "0%")),
         "keyword_score": float(scored.get("keyword_score", 0.0)),
         "semantic_score": float(scored.get("semantic_score", 0.0)),
         "score_explanation": str(scored.get("score_explanation", "")),
         "resume_gaps": list(scored.get("resume_gaps", [])),
+        "partial_skills": list(scored.get("partial_skills", [])),
         "matched_preferred_skills": list(scored.get("matched_preferred_skills", [])),
         "missing_preferred_skills": list(scored.get("missing_preferred_skills", [])),
         "skill_evidence": dict(scored.get("skill_evidence", {})),
     }
+    numeric_score = float(scored["overall_score"]) if scored.get("overall_score") is not None else 0.0
     app_record = screening_store.upsert_job_application(
         application_id=uuid4().hex[:12],
         posting_id=posting_id,
@@ -155,7 +159,7 @@ async def apply_to_job(
         applicant_email=applicant["email"],
         resume_filename=filename,
         parsed_candidate=candidate_with_feedback,
-        ai_match_score=float(scored["overall_score"]),
+        ai_match_score=numeric_score,
         predicted_role=str(scored["predicted_role"]),
         matched_skills=list(scored["matched_skills"]),
         missing_skills=list(scored["missing_skills"]),

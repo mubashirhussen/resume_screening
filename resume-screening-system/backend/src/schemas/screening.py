@@ -69,14 +69,21 @@ class RankedCandidateOut(BaseModel):
     predicted_category: str
     role_alignment: str = "Not specified"
     role_alignment_explanation: str = ""
-    overall_score: float
+    overall_score: Optional[float] = None
+    precise_match_score: Optional[float] = None
+    job_match_status: str = "scored"
+    job_match_label: str = "0%"
     keyword_score: float
     semantic_score: float
     matched_skills: List[str]
+    partial_skills: List[str] = Field(default_factory=list)
     missing_skills: List[str]
     matched_preferred_skills: List[str] = Field(default_factory=list)
     missing_preferred_skills: List[str] = Field(default_factory=list)
     additional_skills: List[str]
+    requirement_weights: Dict[str, int] = Field(default_factory=dict)
+    requirement_statuses: Dict[str, str] = Field(default_factory=dict)
+    matched_critical_count: int = 0
     skill_evidence: Dict[str, str] = Field(default_factory=dict)
     qualification: str
     experience_level: str
@@ -92,6 +99,9 @@ class ScreeningSessionResponse(BaseModel):
     target_role: str = "Not specified"
     required_skills: List[str]
     preferred_skills: List[str] = Field(default_factory=list)
+    requirement_weights: Dict[str, int] = Field(default_factory=dict)
+    skills_source: str = "required_skills_section"
+    requirements_inferred: bool = False
     required_qualification: str = "Not specified"
     required_experience_level: str = "Not specified"
     jd_warnings: List[str] = Field(default_factory=list)

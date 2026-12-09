@@ -226,6 +226,11 @@ textarea {
   color: #b45309;
 }
 
+.chip-partial {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
 .chip-danger {
   background: var(--danger-bg);
   color: #b91c1c;

@@ -227,6 +227,9 @@ def rank_uploaded_batch(
         "target_role": jd_meta.get("target_role", "Not specified"),
         "required_skills": resolved_skills,
         "preferred_skills": jd_meta.get("preferred_skills", []),
+        "requirement_weights": jd_meta.get("requirement_weights", {}),
+        "skills_source": jd_meta.get("skills_source", "required_skills_section"),
+        "requirements_inferred": bool(jd_meta.get("requirements_inferred", False)),
         "required_qualification": jd_meta.get("required_qualification", "Not specified"),
         "required_experience_level": jd_meta.get("required_experience_level", "Not specified"),
         "jd_warnings": jd_meta.get("jd_warnings", []),
@@ -289,6 +292,9 @@ async def screen_resumes_one_shot(
         "target_role": jd_meta.get("target_role", "Not specified"),
         "required_skills": resolved_skills,
         "preferred_skills": jd_meta.get("preferred_skills", []),
+        "requirement_weights": jd_meta.get("requirement_weights", {}),
+        "skills_source": jd_meta.get("skills_source", "required_skills_section"),
+        "requirements_inferred": bool(jd_meta.get("requirements_inferred", False)),
         "required_qualification": jd_meta.get("required_qualification", "Not specified"),
         "required_experience_level": jd_meta.get("required_experience_level", "Not specified"),
         "jd_warnings": jd_meta.get("jd_warnings", []),
@@ -347,7 +353,7 @@ def get_screening_results(
     if min_score > 0:
         session = dict(session)
         session["ranked_candidates"] = [
-            c for c in session["ranked_candidates"] if c["overall_score"] >= min_score
+            c for c in session["ranked_candidates"] if (c.get("overall_score") or 0.0) >= min_score
         ]
     return ScreeningSessionResponse(**session)
 
@@ -362,7 +368,7 @@ def export_screening_results_csv(
     if session is None:
         raise HTTPException(status_code=404, detail=f"Screening session '{session_id}' not found.")
     _check_ownership(session.get("owner_user_id"), current_user)
-    candidates = [c for c in session["ranked_candidates"] if c["overall_score"] >= min_score]
+    candidates = [c for c in session["ranked_candidates"] if (c.get("overall_score") or 0.0) >= min_score]
     csv_text = screening_service.export_results_csv(candidates)
     return Response(
         content=csv_text,

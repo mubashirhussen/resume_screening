@@ -34,6 +34,13 @@ CANONICAL_DISPLAY_NAMES: Dict[str, str] = {
     "typescript": "TypeScript",
     "react": "React",
     "react native": "React Native",
+    "vue": "Vue",
+    "redux": "Redux",
+    "tailwind css": "Tailwind CSS",
+    "responsive design": "Responsive Design",
+    "debugging": "Debugging",
+    "ui designs / wireframes": "UI Designs / Wireframes",
+    "accessibility": "Accessibility",
     "node.js": "Node.js",
     "next.js": "Next.js",
     "html": "HTML",
@@ -96,6 +103,10 @@ SKILL_ALIAS_MAP: Dict[str, str] = {
     "rest-apis": "rest api",
     "restful api": "rest api",
     "restful apis": "rest api",
+    "restful service": "rest api",
+    "restful services": "rest api",
+    "rest service": "rest api",
+    "rest services": "rest api",
     "fast api": "fastapi",
     "git hub": "github",
     "vscode": "vs code",
@@ -117,11 +128,37 @@ SKILL_ALIAS_MAP: Dict[str, str] = {
     "asp net": ".net",
     "js": "javascript",
     "ecmascript": "javascript",
+    "vanilla js": "javascript",
+    "vanilla javascript": "javascript",
     "ts": "typescript",
     "reactjs": "react",
     "react.js": "react",
     "react js": "react",
     "react-native": "react native",
+    "vuejs": "vue",
+    "vue.js": "vue",
+    "vue js": "vue",
+    "tailwind": "tailwind css",
+    "tailwindcss": "tailwind css",
+    "responsive web design": "responsive design",
+    "responsive layouts": "responsive design",
+    "responsive ui": "responsive design",
+    "responsive interfaces": "responsive design",
+    "troubleshooting": "debugging",
+    "browser debugging": "debugging",
+    "bug fixing": "debugging",
+    "ui designs": "ui designs / wireframes",
+    "ui design": "ui designs / wireframes",
+    "wireframes": "ui designs / wireframes",
+    "wireframe": "ui designs / wireframes",
+    "wireframing": "ui designs / wireframes",
+    "ui designs or wireframes": "ui designs / wireframes",
+    "ui designs/wireframes": "ui designs / wireframes",
+    "ui design / wireframe": "ui designs / wireframes",
+    "design mockups": "ui designs / wireframes",
+    "web accessibility": "accessibility",
+    "wcag": "accessibility",
+    "a11y": "accessibility",
     "nodejs": "node.js",
     "node js": "node.js",
     "nextjs": "next.js",
@@ -220,7 +257,7 @@ def split_skill_phrases(skills_input: Any) -> List[str]:
     expanded: List[str] = []
     for item in raw_items:
         lower = re.sub(r"\s+", " ", item.lower()).strip()
-        if lower in _NON_SPLIT_COMPOUNDS:
+        if lower in _NON_SPLIT_COMPOUNDS or lower in SKILL_ALIAS_MAP or lower in CANONICAL_DISPLAY_NAMES:
             expanded.append(item)
             continue
         # Expand composite phrases like "Machine Learning & NLP" or "NumPy and Pandas"
@@ -350,26 +387,37 @@ def match_candidate_skills(
             cand_map[key] = preferred_skill_label(s)
 
     matched_required: List[str] = []
+    partial_required: List[str] = []
     missing_required: List[str] = []
     matched_preferred: List[str] = []
     missing_preferred: List[str] = []
+    requirement_statuses: Dict[str, str] = {}
     skill_evidence: Dict[str, str] = {}
 
     for key, label in req_map.items():
         if key in cand_map:
             matched_required.append(label)
+            requirement_statuses[label] = "Matched"
             evidence_span = find_skill_evidence(resume_text, label) if resume_text else None
             skill_evidence[label] = (
-                f"Found '{evidence_span}' in resume" if evidence_span else f"Matched candidate skill '{cand_map[key]}'"
+                f"Matched: found '{evidence_span}' in resume" if evidence_span else f"Matched candidate skill '{cand_map[key]}'"
             )
         else:
             evidence_span = find_skill_evidence(resume_text, label) if resume_text else None
             if evidence_span:
                 matched_required.append(label)
+                requirement_statuses[label] = "Matched"
                 cand_map[key] = label
-                skill_evidence[label] = f"Found '{evidence_span}' directly in resume text"
+                skill_evidence[label] = f"Matched: found '{evidence_span}' in resume text"
             else:
-                missing_required.append(label)
+                partial_span = find_partial_skill_evidence(resume_text, label, list(cand_map.values())) if resume_text or cand_map else None
+                if partial_span:
+                    partial_required.append(label)
+                    requirement_statuses[label] = "Partial"
+                    skill_evidence[label] = f"Partial evidence: found '{partial_span}' in resume"
+                else:
+                    missing_required.append(label)
+                    requirement_statuses[label] = "Missing"
 
     for key, label in pref_map.items():
         if key in cand_map:
@@ -397,10 +445,126 @@ def match_candidate_skills(
         "required_skills": list(req_map.values()),
         "preferred_skills": list(pref_map.values()),
         "matched_required": matched_required,
+        "partial_required": partial_required,
         "missing_required": missing_required,
         "matched_preferred": matched_preferred,
         "missing_preferred": missing_preferred,
         "additional_skills": additional_skills,
+        "requirement_statuses": requirement_statuses,
         "skill_evidence": skill_evidence,
         "resolved_candidate_skills": list(cand_map.values()),
+    }
+
+
+# Functional supporting evidence cues (50% credit only when explicit skill is absent; never cross-credits distinct languages/frameworks)
+PARTIAL_SKILL_CUES: Dict[str, List[str]] = {
+    "responsive design": [
+        "mobile-friendly", "mobile friendly", "media queries", "flexbox", "css grid",
+        "cross-browser", "browser compatibility", "mobile and desktop", "tablet",
+    ],
+    "rest api": ["fetch api", "axios", "http endpoints", "http client", "api integration", "backend integration"],
+    "debugging": ["devtools", "chrome devtools", "bug fixes", "fixed bugs", "bug fix", "troubleshoot"],
+    "ui designs / wireframes": ["figma", "adobe xd", "sketch", "prototype", "prototyping", "mockups", "mockup"],
+    "git": ["version control", "pull request", "pull requests"],
+    "accessibility": ["aria", "screen reader", "keyboard navigation", "semantic html"],
+    "ci/cd": ["github actions", "gitlab ci", "jenkins"],
+}
+
+
+def find_partial_skill_evidence(
+    resume_text: str,
+    required_skill: str,
+    candidate_skills: Sequence[str] = (),
+) -> Optional[str]:
+    """Return supporting partial evidence in resume text/skills if the skill is only indirectly demonstrated."""
+    key = canonical_skill_key(required_skill)
+    cues = PARTIAL_SKILL_CUES.get(key)
+    if not cues:
+        return None
+    haystack = " ".join(
+        [str(resume_text or "")] + [str(s) for s in candidate_skills if s]
+    )
+    if not haystack.strip():
+        return None
+    for cue in cues:
+        match = _compile_variant_pattern(cue).search(haystack)
+        if match:
+            return match.group(0)
+    return None
+
+
+def calculate_weighted_job_match_score(
+    required_weights: Dict[str, int],
+    matched_skills: Sequence[str],
+    partial_skills: Sequence[str],
+    missing_skills: Sequence[str],
+) -> Dict[str, Any]:
+    """
+    Calculate Job Match Score purely from required JD skills and their importance weights:
+      - Matched requirement: 100% of weight
+      - Partial requirement: 50% of weight
+      - Missing requirement: 0% of weight
+      - All matched -> exactly 100%; any missing/partial -> strictly < 100%
+      - Extra skills never inflate or penalize the score
+      - No required skills -> status='unable_to_calculate'
+    """
+    weight_by_key: Dict[str, int] = {}
+    for skill, w in required_weights.items():
+        key = canonical_skill_key(skill)
+        if key:
+            weight_by_key[key] = max(weight_by_key.get(key, 0), int(w) if int(w) in {1, 2, 3} else 2)
+
+    if not weight_by_key:
+        return {
+            "status": "unable_to_calculate",
+            "display_score": None,
+            "precise_score": None,
+            "display_label": "Unable to calculate — no required skills found.",
+            "earned_points": 0.0,
+            "possible_points": 0.0,
+            "matched_critical_count": 0,
+            "matched_count": 0,
+            "partial_count": 0,
+            "missing_count": 0,
+            "total_required": 0,
+        }
+
+    matched_keys = {canonical_skill_key(s) for s in matched_skills if canonical_skill_key(s) in weight_by_key}
+    partial_keys = {canonical_skill_key(s) for s in partial_skills if canonical_skill_key(s) in weight_by_key} - matched_keys
+    missing_keys = set(weight_by_key.keys()) - matched_keys - partial_keys
+
+    possible_points = float(sum(weight_by_key.values()))
+    earned_points = 0.0
+    matched_critical_count = 0
+    for key, w in weight_by_key.items():
+        if key in matched_keys:
+            earned_points += w
+            if w >= 3:
+                matched_critical_count += 1
+        elif key in partial_keys:
+            earned_points += 0.5 * w
+
+    raw_pct = (earned_points / possible_points) * 100.0 if possible_points > 0 else 0.0
+    precise_score = round(raw_pct, 2)
+
+    all_matched = len(matched_keys) == len(weight_by_key) and not partial_keys and not missing_keys
+    if all_matched:
+        display_score = 100
+        precise_score = 100.0
+    else:
+        display_score = min(99, int(round(raw_pct)))
+        precise_score = min(99.99, precise_score)
+
+    return {
+        "status": "scored",
+        "display_score": display_score,
+        "precise_score": precise_score,
+        "display_label": f"{display_score}%",
+        "earned_points": round(earned_points, 2),
+        "possible_points": round(possible_points, 2),
+        "matched_critical_count": matched_critical_count,
+        "matched_count": len(matched_keys),
+        "partial_count": len(partial_keys),
+        "missing_count": len(missing_keys),
+        "total_required": len(weight_by_key),
     }
