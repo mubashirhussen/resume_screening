@@ -1302,10 +1302,10 @@ html {
 }
 
 .lp-container {
-  max-width: 1180px;
+  max-width: 100%;
   width: 100%;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 clamp(18px, 3.8vw, 72px);
 }
 
 .lp-header {
@@ -1411,18 +1411,21 @@ html {
 /* Hero Section */
 .lp-hero {
   position: relative;
+  min-height: calc(100svh - 72px);
+  display: flex;
+  align-items: center;
   background:
     radial-gradient(circle at 85% 22%, rgba(99, 102, 241, 0.16), transparent 46%),
     radial-gradient(circle at 12% 16%, rgba(82, 67, 216, 0.10), transparent 42%),
     linear-gradient(180deg, #f3f5ff 0%, #f9faff 62%, #ffffff 100%);
-  padding: 58px 0 72px;
+  padding: clamp(28px, 5vh, 64px) 0;
   border-bottom: 1px solid var(--border);
 }
 
 .lp-hero-grid {
   display: grid;
-  grid-template-columns: 0.94fr 1.18fr;
-  gap: 44px;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.18fr);
+  gap: clamp(28px, 4vw, 72px);
   align-items: center;
 }
 
@@ -1442,8 +1445,8 @@ html {
 }
 
 .lp-hero h1 {
-  font-size: clamp(2.2rem, 4.1vw, 3.3rem);
-  line-height: 1.09;
+  font-size: clamp(2.25rem, 4.2vw, 3.85rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   color: #16182d;
   margin-bottom: 18px;
@@ -1468,10 +1471,10 @@ html {
 }
 
 .lp-hero-sub {
-  font-size: 1.05rem;
+  font-size: clamp(1rem, 1.15vw, 1.18rem);
   line-height: 1.66;
   color: var(--text-secondary);
-  max-width: 48ch;
+  max-width: 50ch;
   margin-bottom: 28px;
 }
 
@@ -1541,6 +1544,7 @@ html {
   font-size: 0.73rem;
   font-weight: 700;
   letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .lp-sample-badge-soft {
@@ -1549,32 +1553,45 @@ html {
 }
 
 .lp-sample-body {
-  padding: 16px;
+  padding: clamp(14px, 1.5vw, 22px);
   background: #f8f9fe;
 }
 
 .lp-hero-mock-grid {
   display: grid;
-  grid-template-columns: 0.86fr 1.14fr;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
   gap: 14px;
+}
+
+.lp-sample-frame .table-wrap th,
+.lp-sample-frame .table-wrap td {
+  padding: 10px 11px;
+}
+
+.lp-sample-frame .role-pill,
+.lp-workspace-preview .role-pill,
+.lp-workspace-preview .conf-pill {
+  white-space: nowrap;
 }
 
 .lp-hero-panel {
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 12px;
+  padding: 14px;
+  min-width: 0;
 }
 
 .lp-hero-panel-title {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .lp-hero-upload-mini {
@@ -1582,13 +1599,13 @@ html {
   border: 1.5px dashed #c7cdf0;
   border-radius: 10px;
   background: #f8f9fe;
-  padding: 10px;
+  padding: 12px 10px;
   text-align: center;
 }
 
 /* Shared Section Rhythm */
 .lp-section {
-  padding: 72px 0;
+  padding: clamp(54px, 7vh, 92px) 0;
 }
 
 .lp-section-soft {
@@ -1598,8 +1615,8 @@ html {
 }
 
 .lp-section-head {
-  max-width: 700px;
-  margin-bottom: 38px;
+  max-width: 780px;
+  margin-bottom: clamp(28px, 4vh, 44px);
 }
 
 .lp-section-head-center {
@@ -1646,7 +1663,7 @@ html {
 .lp-steps-grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 20px;
+  gap: clamp(16px, 1.8vw, 28px);
 }
 
 .lp-step-card {
@@ -1705,9 +1722,9 @@ html {
 /* Product Showcase Band */
 .lp-showcase-grid {
   display: grid;
-  grid-template-columns: 1.48fr 0.85fr;
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1.68fr) minmax(0, 0.76fr);
+  gap: clamp(24px, 3.2vw, 52px);
+  align-items: center;
 }
 
 .lp-workspace-preview {
@@ -1948,7 +1965,7 @@ html {
 .lp-cap-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: clamp(16px, 1.8vw, 28px);
 }
 
 .lp-cap-card {
@@ -1994,8 +2011,8 @@ html {
 /* Responsible AI & FAQ Combined Split Band */
 .lp-trust-faq-grid {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 32px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 3vw, 48px);
   align-items: start;
 }
 
