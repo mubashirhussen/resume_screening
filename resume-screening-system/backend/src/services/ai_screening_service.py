@@ -639,12 +639,37 @@ def extract_experience_from_text(text: str) -> str:
     return "Not specified"
 
 
+def _skills_only_feature_text(text_or_skills: Any) -> str:
+    """Convert resume skills into deduplicated canonical snake-case skill tokens without degree/level noise."""
+    if isinstance(text_or_skills, (list, tuple, set)):
+        raw_items = [str(x).strip() for x in text_or_skills if str(x).strip()]
+    else:
+        raw = str(text_or_skills or "").strip()
+        m = re.match(
+            r"^\s*Skills\s*:\s*(.+?)(?:\.\s*Qualification\s*:|\.\s*Experience\s*Level\s*:|$)",
+            raw,
+            re.IGNORECASE | re.DOTALL,
+        )
+        skills_part = m.group(1) if m else raw
+        raw_items = [s.strip() for s in re.split(r"[,;\n]+", skills_part) if s.strip()]
+    normalized = normalize_skills(raw_items)
+    seen = set()
+    tokens: List[str] = []
+    for skill in normalized:
+        tok = re.sub(r"\s+", "_", canonical_skill_key(skill))
+        if tok and tok not in seen:
+            seen.add(tok)
+            tokens.append(tok)
+    return " ".join(tokens)
+
+
 def _build_role_pipeline() -> Pipeline:
-    features = FeatureUnion(
-        [
-            ("word_tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
-            ("char_tfidf", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True, min_df=2)),
-        ]
+    """Classify career roles strictly from normalized skill groups and skill-pair co-occurrence."""
+    features = TfidfVectorizer(
+        token_pattern=r"(?u)[a-z0-9_+.#/-]+",
+        ngram_range=(1, 2),
+        sublinear_tf=True,
+        min_df=1,
     )
     clf = LinearSVC(C=1.5, class_weight="balanced", random_state=42)
     return Pipeline([("features", features), ("clf", clf)])
@@ -681,7 +706,7 @@ class AIScreeningService:
         if self.model_cache_path.exists():
             try:
                 bundle = joblib.load(self.model_cache_path)
-                if bundle.get("dataset_hash") == dataset_hash:
+                if bundle.get("dataset_hash") == dataset_hash and bundle.get("model_version") == "skills_v2":
                     self.role_model = bundle["role_model"]
                     self.category_model = bundle["category_model"]
                     self.known_skills = sorted(set(bundle["known_skills"]) | DEFAULT_EXTRA_SKILLS, key=len, reverse=True)
@@ -701,24 +726,26 @@ class AIScreeningService:
         df["experience_level"] = df["experience_level"].apply(clean_experience_level)
         df["qualification"] = df["qualification"].fillna("Not specified").astype(str).str.strip()
         df["category"] = df["job_role"].apply(universal_mapper_fixed)
+        df["skill_feature_text"] = df["skills_list"].apply(_skills_only_feature_text)
         df["resume_text"] = df.apply(
             lambda r: f"Skills: {r['skills']}. Qualification: {r['qualification']}. Experience Level: {r['experience_level']}.",
             axis=1,
         )
 
-        df_unique = df.drop_duplicates(subset=["skills", "qualification", "experience_level", "job_role"]).copy()
+        df_unique = df.drop_duplicates(subset=["skills", "job_role"]).copy()
         self.unique_training_profiles = len(df_unique)
 
         dataset_skills = {s for skills in df_unique["skills_list"] for s in skills}
         self.known_skills = sorted(dataset_skills | DEFAULT_EXTRA_SKILLS, key=len, reverse=True)
 
-        self.role_model = _build_role_pipeline().fit(df_unique["resume_text"], df_unique["job_role"])
-        self.category_model = _build_role_pipeline().fit(df_unique["resume_text"], df_unique["category"])
+        self.role_model = _build_role_pipeline().fit(df_unique["skill_feature_text"], df_unique["job_role"])
+        self.category_model = _build_role_pipeline().fit(df_unique["skill_feature_text"], df_unique["category"])
 
         try:
             self.model_cache_path.parent.mkdir(parents=True, exist_ok=True)
             joblib.dump(
                 {
+                    "model_version": "skills_v2",
                     "dataset_hash": dataset_hash,
                     "role_model": self.role_model,
                     "category_model": self.category_model,
@@ -1208,7 +1235,19 @@ class AIScreeningService:
             return [], []
         if self.role_model is None or self.category_model is None:
             return ["Unavailable"] * len(feature_texts), ["Unavailable"] * len(feature_texts)
-        return list(self.role_model.predict(feature_texts)), list(self.category_model.predict(feature_texts))
+
+        pred_roles: List[str] = []
+        pred_cats: List[str] = []
+        for text in feature_texts:
+            skill_tokens = _skills_only_feature_text(text)
+            if not skill_tokens:
+                pred_roles.append("Insufficient evidence")
+                pred_cats.append("Insufficient evidence")
+            else:
+                role = str(self.role_model.predict([skill_tokens])[0])
+                pred_roles.append(role)
+                pred_cats.append(universal_mapper_fixed(role))
+        return pred_roles, pred_cats
 
     def rank_candidates(
         self,

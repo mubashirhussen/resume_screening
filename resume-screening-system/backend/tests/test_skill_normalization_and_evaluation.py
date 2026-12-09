@@ -202,15 +202,15 @@ def test_vague_jd_warnings_and_no_invented_requirements():
 
 def test_leakage_free_evaluation_reports():
     cls_report = evaluate_classification()
-    assert cls_report["unique_samples"] == 97
+    assert cls_report["unique_samples"] >= 150
     assert cls_report["role_class_count"] == 22
-    assert 0.0 <= cls_report["job_role_loo"]["accuracy"] <= 1.0
-    assert 0.0 <= cls_report["category_stratified_3fold"]["accuracy"] <= 1.0
+    assert cls_report["job_role_loo"]["accuracy"] >= 0.85
+    assert cls_report["category_stratified_3fold"]["accuracy"] >= 0.90
     assert len(cls_report["limitations"]) >= 2
 
     rank_report = evaluate_jd_matching()
     assert rank_report["query_count"] == 5
-    assert rank_report["candidate_pool_size"] == 97
+    assert rank_report["candidate_pool_size"] == cls_report["unique_samples"]
     assert rank_report["mrr"] > 0.5
     assert rank_report["ndcg_at_5"] > 0.5
 
@@ -452,3 +452,42 @@ def test_requirement_based_job_match_score_and_all_eight_cases():
     assert tie_ranked[0]["candidate_id"] == "crit_1"
     assert tie_ranked[0]["overall_score"] == 60.0
     assert tie_ranked[1]["overall_score"] == 40.0
+
+
+def test_skill_group_role_prediction_without_resume_title():
+    """Verify candidates with no job title in their resume are classified strictly from skill groups."""
+    service = AIScreeningService(use_sentence_transformers=False)
+    samples = [
+        (
+            "pavan.txt",
+            "Name: Pavan Teja Reddy\nQualification: B.Tech in CSE\nExperience: Entry\nSkills: SQL, Excel, Power BI, Data Analysis.",
+            "Data Analyst",
+            "DATA SCIENCE & AI",
+        ),
+        (
+            "fe.txt",
+            "Qualification: B.Tech\nSkills: HTML, CSS, JavaScript, React, Tailwind CSS, Git.",
+            "Frontend Developer",
+            "SOFTWARE & WEB DEVELOPMENT",
+        ),
+        (
+            "be.txt",
+            "Qualification: B.E.\nSkills: Python, FastAPI, PostgreSQL, REST APIs, Docker.",
+            "Backend Developer",
+            "SOFTWARE & WEB DEVELOPMENT",
+        ),
+        (
+            "k8s.txt",
+            "Qualification: B.Tech\nSkills: Kubernetes, Helm, Docker, Terraform, AWS.",
+            "Kubernetes Operations Engineer",
+            "DEVOPS & CLOUD",
+        ),
+    ]
+    parsed, skipped = service.parse_resume_uploads([(fname, text.encode("utf-8")) for fname, text, _, _ in samples])
+    assert not skipped
+    ranked, _, _, _, _ = service.rank_candidates(parsed, "Role: General Engineer\nRequired Skills: SQL")
+    by_id = {r["candidate_id"]: r for r in ranked}
+    for fname, _, expected_role, expected_cat in samples:
+        cid = fname.rsplit(".", 1)[0]
+        assert by_id[cid]["predicted_role"] == expected_role
+        assert by_id[cid]["predicted_category"] == expected_cat

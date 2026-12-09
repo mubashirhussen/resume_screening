@@ -25,7 +25,7 @@ def test_health_and_dashboard_endpoints(client: TestClient):
     body = health.json()
     assert body["status"] == "ok"
     assert body["role_model_ready"] is True
-    assert body["unique_training_profiles"] == 97
+    assert body["unique_training_profiles"] >= 150
     assert body["semantic_backend"] in {
         "tfidf-cosine-fallback",
         "sentence-transformers:all-MiniLM-L6-v2",

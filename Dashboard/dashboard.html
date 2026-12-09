@@ -1094,9 +1094,21 @@
       const gapsWrap = document.getElementById("detailGapsWrap");
       if (gapsWrap) {
         const gaps = c.resume_gaps || [];
-        gapsWrap.innerHTML = gaps.length
-          ? `<strong style="font-size: 0.86rem; color: var(--warn);">Gaps &amp; Focus Areas</strong><ul style="margin:4px 0 0 18px; font-size:0.84rem; color:var(--text-secondary); line-height:1.45;">${gaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>`
-          : `<strong style="font-size: 0.86rem; color: var(--success);">Requirement Coverage</strong><p class="muted" style="margin-top:3px; font-size:0.84rem;">Exact match: all required skills and specified JD criteria are satisfied.</p>`;
+        const missingList = c.missing_skills || [];
+        const partialList = c.partial_skills || [];
+        const fallbackGaps = [];
+        if (!gaps.length && missingList.length) {
+          fallbackGaps.push(`Missing required skills: ${missingList.join(", ")}.`);
+        }
+        if (!gaps.length && partialList.length) {
+          fallbackGaps.push(`Partially demonstrated skills: ${partialList.join(", ")}.`);
+        }
+        const effectiveGaps = gaps.length ? gaps : fallbackGaps;
+        gapsWrap.innerHTML = effectiveGaps.length
+          ? `<strong style="font-size: 0.86rem; color: var(--warn);">Gaps &amp; Focus Areas</strong><ul style="margin:4px 0 0 18px; font-size:0.84rem; color:var(--text-secondary); line-height:1.45;">${effectiveGaps.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>`
+          : (hasDetailScore
+              ? `<strong style="font-size: 0.86rem; color: var(--success);">Requirement Coverage</strong><p class="muted" style="margin-top:3px; font-size:0.84rem;">Exact match: all required skills and specified JD criteria are satisfied.</p>`
+              : `<strong style="font-size: 0.86rem; color: var(--warn);">Requirement Coverage</strong><p class="muted" style="margin-top:3px; font-size:0.84rem;">Unable to calculate — no required skills found in JD.</p>`);
       }
       const alignBox = document.getElementById("detailAlignmentText");
       if (alignBox) {

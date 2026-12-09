@@ -59,8 +59,8 @@ def health_check():
         semantic_backend=screening_service.semantic_backend,
         unique_training_profiles=screening_service.unique_training_profiles,
         dataset_note=(
-            "Role classifier trained on 97 deduplicated synthetic profiles from candidates_dataset_clean.csv; "
-            "not production-validated on real-world resumes."
+            f"Skill-group role classifier trained on {screening_service.unique_training_profiles} deduplicated profiles from "
+            "candidates_dataset_unique.csv; not production-validated on real-world resumes."
         ),
     )
 

@@ -14,6 +14,7 @@ from ..config import settings
 from .ai_screening_service import (
     AIScreeningService,
     _build_role_pipeline,
+    _skills_only_feature_text,
     clean_experience_level,
     universal_mapper_fixed,
 )
@@ -28,11 +29,12 @@ def _load_deduplicated_dataset(dataset_path: Optional[str] = None) -> pd.DataFra
     df["experience_level"] = df["experience_level"].apply(clean_experience_level)
     df["qualification"] = df["qualification"].fillna("Not specified").astype(str).str.strip()
     df["category"] = df["job_role"].apply(universal_mapper_fixed)
+    df["skill_feature_text"] = df["skills_list"].apply(_skills_only_feature_text)
     df["feature_text"] = df.apply(
         lambda r: f"Skills: {r['skills']}. Qualification: {r['qualification']}. Experience Level: {r['experience_level']}.",
         axis=1,
     )
-    return df.drop_duplicates(subset=["skills", "qualification", "experience_level", "job_role"]).reset_index(drop=True)
+    return df.drop_duplicates(subset=["skills", "job_role"]).reset_index(drop=True)
 
 
 def evaluate_classification(dataset_path: Optional[str] = None) -> Dict[str, Any]:
@@ -41,7 +43,7 @@ def evaluate_classification(dataset_path: Optional[str] = None) -> Dict[str, Any
     Each CV fold fits TF-IDF + LinearSVC strictly on training indices.
     """
     df = _load_deduplicated_dataset(dataset_path)
-    texts = df["feature_text"].tolist()
+    texts = df["skill_feature_text"].tolist()
 
     # 1. Leave-One-Out CV on all unique profiles for fine-grained job_role
     loo = LeaveOneOut()
@@ -81,7 +83,7 @@ def evaluate_classification(dataset_path: Optional[str] = None) -> Dict[str, Any
     valid_cats = set(cat_counts[cat_counts >= 3].index)
     df_cat = df[df["category"].isin(valid_cats)].reset_index(drop=True)
     skf = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
-    cat_texts = df_cat["feature_text"].tolist()
+    cat_texts = df_cat["skill_feature_text"].tolist()
     y_cat = df_cat["category"].tolist()
     cat_preds = [""] * len(y_cat)
     for train_idx, test_idx in skf.split(cat_texts, y_cat):
@@ -127,9 +129,9 @@ def evaluate_classification(dataset_path: Optional[str] = None) -> Dict[str, Any
             "weighted_f1": round(float(cat_f1_w), 4),
         },
         "limitations": [
-            "Dataset contains only 97 deduplicated synthetic profiles across 22 fine-grained roles (1-6 samples per role).",
-            "Classes with 1 sample (Finance, Video Game Designer) cannot be learned or evaluated reliably in multi-class CV.",
-            "98% production accuracy cannot be claimed on this synthetic sample size; collect >=30-50 real labeled resumes per role.",
+            f"Dataset contains {len(df)} deduplicated synthetic skill-group profiles across {len(labels_role)} fine-grained roles.",
+            f"Minimum samples per role: {int(df['job_role'].value_counts().min())}; maximum samples per role: {int(df['job_role'].value_counts().max())}.",
+            "98% production accuracy cannot be claimed on synthetic skill profiles alone; collect >=30-50 real labeled resumes per role.",
         ],
     }
 
