@@ -1,3 +1,4 @@
+from functools import lru_cache
 import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -246,6 +247,7 @@ def normalize_skills(skills_input: Any) -> List[str]:
     return cleaned
 
 
+@lru_cache(maxsize=4096)
 def _compile_variant_pattern(variant: str) -> re.Pattern[str]:
     """Build a token-aware regex preventing partial collisions (e.g. C vs C++, Java vs JavaScript)."""
     v = variant.strip().lower()

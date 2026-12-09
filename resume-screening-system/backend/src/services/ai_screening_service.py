@@ -890,6 +890,49 @@ class AIScreeningService:
         logger.info("Processed resume batch: accepted=%d, skipped=%d", len(accepted), len(skipped))
         return accepted, skipped
 
+    def _extract_jd_concepts(self, text: str) -> List[str]:
+        """Extract canonical non-boilerplate concepts and normalized skills for JD-anchored similarity."""
+        from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
+        jd_filler = ENGLISH_STOP_WORDS | {
+            "seeking", "looking", "hiring", "candidate", "candidates", "applicant", "applicants",
+            "role", "position", "job", "title", "description", "responsibilities", "responsibility",
+            "requirements", "requirement", "required", "preferred", "qualifications", "qualification",
+            "experience", "experienced", "hands", "strong", "good", "excellent", "ability",
+            "skills", "skill", "years", "year", "plus", "using", "use", "used", "build", "building",
+            "develop", "developing", "development", "work", "working", "team", "teams", "familiar",
+            "knowledge", "exposure", "proficiency", "proficient", "junior", "senior", "mid", "level",
+            "understanding", "demonstrated", "proven", "including", "related", "field",
+            "scalable", "robust", "clean", "efficient", "modern", "high", "quality", "fast",
+            "services", "service", "solutions", "solution", "applications", "application",
+            "projects", "project", "collaborate", "deliver", "maintain", "create", "ensure",
+            "support", "various", "environment", "best", "practices", "practice", "end",
+        }
+        skills = [canonical_skill_key(s) for s in extract_skills_from_text(text, self.known_skills)]
+        raw_tokens = re.findall(r"[a-z0-9][a-z0-9+#./\-]*", text.lower())
+        concepts: List[str] = []
+        seen = set()
+
+        for sk in skills:
+            if sk and sk not in seen:
+                seen.add(sk)
+                concepts.append(sk)
+
+        for tok in raw_tokens:
+            clean_tok = tok.strip(".-/")
+            if not clean_tok or len(clean_tok) < 2 and clean_tok not in {"c", "r"}:
+                continue
+            if clean_tok in jd_filler:
+                continue
+            # Avoid duplicating tokens already captured inside a multi-word skill like "rest apis"
+            if any(clean_tok in sk.split() or clean_tok in sk.replace("-", " ").split() for sk in skills):
+                continue
+            canon = canonical_skill_key(clean_tok)
+            if canon and canon not in seen:
+                seen.add(canon)
+                concepts.append(canon)
+        return concepts
+
     def compute_semantic_similarity(self, texts: List[str], jd_text: str) -> np.ndarray:
         _, semantic_jd = extract_jd_core_sections(jd_text)
         if not texts or not semantic_jd.strip():
@@ -899,10 +942,69 @@ class AIScreeningService:
             jd_emb = self._embedder.encode([semantic_jd], normalize_embeddings=True)
             sims = cosine_similarity(jd_emb, res_emb).flatten()
             return np.clip(sims, 0.0, 1.0)
-        vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
-        matrix = vectorizer.fit_transform(texts + [semantic_jd])
-        sims = cosine_similarity(matrix[-1], matrix[:-1]).flatten()
-        return np.clip(sims, 0.0, 1.0)
+
+        # Calibrated TF-IDF + JD-concept fallback: avoids 2-doc IDF inversion and long-resume norm dilution
+        from .skill_matcher import find_skill_evidence
+
+        jd_concepts = self._extract_jd_concepts(semantic_jd)
+        jd_skill_keys = {canonical_skill_key(s) for s in extract_skills_from_text(semantic_jd, self.known_skills)}
+        jd_concept_set = set(jd_concepts)
+        concept_weights = {c: (2.0 if c in jd_skill_keys else 1.0) for c in jd_concepts}
+        total_jd_weight = sum(concept_weights.values()) or 1.0
+
+        scores: List[float] = []
+        focused_docs: List[str] = []
+        for cand_text in texts:
+            cand_raw = cand_text or ""
+            cand_lower = cand_raw.lower()
+            cand_raw_tokens = {t.strip(".-/") for t in re.findall(r"[a-z0-9][a-z0-9+#./\-]*", cand_lower)}
+            cand_canon_tokens = {canonical_skill_key(t) for t in cand_raw_tokens if t}
+            cand_concepts = cand_raw_tokens | cand_canon_tokens
+
+            matched_set = set()
+            for concept in jd_concepts:
+                if concept in cand_concepts:
+                    matched_set.add(concept)
+                elif concept in jd_skill_keys and find_skill_evidence(cand_raw, concept) is not None:
+                    matched_set.add(concept)
+
+            matched_weight = sum(concept_weights[c] for c in matched_set)
+            jd_cov = matched_weight / total_jd_weight
+            # Preserve 2x weight for discriminating skill tokens over generic words
+            focused_tokens = sorted(matched_set | (cand_raw_tokens & jd_concept_set))
+            weighted_tokens: List[str] = []
+            for tok in focused_tokens:
+                slug = tok.replace(" ", "_")
+                weighted_tokens.append(slug)
+                if tok in jd_skill_keys:
+                    weighted_tokens.append(slug)
+            focused_docs.append(" ".join(weighted_tokens) if weighted_tokens else cand_raw)
+            scores.append(jd_cov)
+
+        jd_vec_tokens: List[str] = []
+        for c in jd_concepts:
+            slug = c.replace(" ", "_")
+            jd_vec_tokens.append(slug)
+            if c in jd_skill_keys:
+                jd_vec_tokens.append(slug)
+        jd_vec_str = " ".join(jd_vec_tokens) if jd_vec_tokens else semantic_jd
+
+        # Avoid small-batch IDF inversion; skill weighting already prioritizes core requirements
+        vectorizer = TfidfVectorizer(
+            stop_words="english",
+            use_idf=False,
+            sublinear_tf=True,
+            token_pattern=r"(?u)[a-zA-Z0-9][a-zA-Z0-9+#._]*",
+            ngram_range=(1, 1),
+        )
+        matrix = vectorizer.fit_transform(focused_docs + [jd_vec_str])
+        tfidf_sims = np.clip(cosine_similarity(matrix[-1], matrix[:-1]).flatten(), 0.0, 1.0)
+
+        blended = [
+            float(np.clip(0.60 * cov + 0.40 * float(ts), 0.0, 1.0))
+            for cov, ts in zip(scores, tfidf_sims)
+        ]
+        return np.array(blended, dtype=float)
 
     def predict_roles(self, feature_texts: List[str]) -> Tuple[List[str], List[str]]:
         if not feature_texts:

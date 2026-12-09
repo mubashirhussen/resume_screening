@@ -213,3 +213,26 @@ def test_leakage_free_evaluation_reports():
     assert rank_report["candidate_pool_size"] == 97
     assert rank_report["mrr"] > 0.5
     assert rank_report["ndcg_at_5"] > 0.5
+
+
+def test_verbose_resume_single_missing_skill_not_under_scored():
+    """Verify matching 4/5 required skills in a multi-paragraph single resume yields ~70%+ rather than collapsing to ~44%."""
+    service = AIScreeningService(use_sentence_transformers=False)
+    jd = "Seeking a Junior Python Developer with hands-on Python, REST APIs, JSON, SQL, and Git experience."
+    verbose_resume = (
+        "Candidate Profile - B.E. in Computer Science. Skills: PYTHON, REST APIs, SQL, Git, Flask, Docker. "
+        + (
+            "Designed academic coursework, REST service endpoints, database schemas, and software documentation across semesters. "
+            * 25
+        )
+    )
+    accepted, _ = service.parse_resume_uploads([("single_candidate.txt", verbose_resume.encode("utf-8"))])
+    assert len(accepted) == 1
+
+    ranked, _, _, _, _ = service.rank_candidates(accepted, jd)
+    cand = ranked[0]
+    assert cand["matched_skills"] == ["Python", "REST APIs", "SQL", "Git"]
+    assert cand["missing_skills"] == ["JSON"]
+    assert cand["keyword_score"] == 80.0
+    assert cand["semantic_score"] >= 60.0
+    assert cand["overall_score"] >= 70.0
