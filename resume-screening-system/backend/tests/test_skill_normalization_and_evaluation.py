@@ -236,3 +236,29 @@ def test_verbose_resume_single_missing_skill_not_under_scored():
     assert cand["keyword_score"] == 80.0
     assert cand["semantic_score"] >= 60.0
     assert cand["overall_score"] >= 70.0
+
+
+def test_all_skills_matched_returns_100_and_breaks_ties_by_semantic_context():
+    """Verify matching 100% of required/preferred skills yields 100.0% overall while still ordering ties by semantic relevance."""
+    service = AIScreeningService(use_sentence_transformers=False)
+    jd = "Hiring a Frontend Developer skilled in HTML, CSS, JavaScript, and React to build web interfaces."
+    rich_text = (
+        "Name: Ananya Sharma\nEducation: B.E. in Computer Science\n"
+        "Experience: 2 years as Frontend Developer experienced in HTML, CSS, JavaScript, React, building responsive web interfaces."
+    )
+    minimal_text = "Skills: HTML, CSS, JavaScript, React."
+
+    accepted, _ = service.parse_resume_uploads(
+        [
+            ("minimal_all.txt", minimal_text.encode("utf-8")),
+            ("rich_all.txt", rich_text.encode("utf-8")),
+        ]
+    )
+    ranked, _, _, _, _ = service.rank_candidates(accepted, jd)
+    assert len(ranked) == 2
+    assert ranked[0]["candidate_id"] == "rich_all"
+    assert ranked[0]["overall_score"] == 100.0
+    assert ranked[1]["overall_score"] == 100.0
+    assert ranked[0]["semantic_score"] > ranked[1]["semantic_score"]
+    assert ranked[0]["missing_skills"] == []
+    assert "100% skill match" in ranked[0]["score_explanation"]

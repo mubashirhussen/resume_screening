@@ -1108,7 +1108,11 @@ class AIScreeningService:
                 kw_effective = req_ratio
 
             sem_score = float(sem_scores[idx])
-            overall = round((keyword_weight * kw_effective + semantic_weight * sem_score) * 100.0, 2)
+            all_req_and_pref_matched = bool(req_skills) and not missing and not missing_pref and keyword_weight > 0
+            if all_req_and_pref_matched:
+                overall = 100.0
+            else:
+                overall = round((keyword_weight * kw_effective + semantic_weight * sem_score) * 100.0, 2)
 
             if req_skills:
                 pref_note = (
@@ -1116,10 +1120,16 @@ class AIScreeningService:
                     if pref_skills
                     else ""
                 )
-                explanation = (
-                    f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
-                    f"(KW {req_ratio * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f})"
-                )
+                if all_req_and_pref_matched:
+                    explanation = (
+                        f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
+                        f"(100% skill match; Semantic context {sem_score * 100:.0f}% used for rank ordering)"
+                    )
+                else:
+                    explanation = (
+                        f"{len(matched)}/{len(req_skills)} required skills matched{pref_note} "
+                        f"(KW {req_ratio * 100:.0f}% x {keyword_weight:.2f} + Sem {sem_score * 100:.0f}% x {semantic_weight:.2f})"
+                    )
             else:
                 explanation = (
                     f"No explicit required skills in JD; Semantic similarity {sem_score * 100:.0f}% "
@@ -1153,7 +1163,7 @@ class AIScreeningService:
                 }
             )
 
-        results.sort(key=lambda r: (-r["overall_score"], r["candidate_id"]))
+        results.sort(key=lambda r: (-r["overall_score"], -r["semantic_score"], -len(r["additional_skills"]), r["candidate_id"]))
         for rank_idx, row in enumerate(results, start=1):
             row["rank"] = rank_idx
 
