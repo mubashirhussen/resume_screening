@@ -20,8 +20,9 @@ def test_root_serves_landing_page(client: TestClient):
     for expected in (
         "Nexus Hire",
         "Find the right candidates,",
+        "Accurate Skill Normalization:",
+        "Any-Format Batch Screening:",
         "Get started in four simple steps",
-        "A clear view of every candidate.",
         "Everything you need to hire smarter",
         "Responsible AI for fairer hiring",
         "What does Nexus Hire do?",
@@ -43,6 +44,13 @@ def test_root_serves_landing_page(client: TestClient):
         "/api/auth/me",
     ):
         assert expected in html
+
+    for removed in (
+        "Portfolio Project Architecture",
+        "A clear view of every candidate.",
+        'class="lp-footer-links"',
+    ):
+        assert removed not in html
 
     # Private screening endpoints remain protected without authentication
     assert client.get("/api/screening/sessions").status_code == 401
