@@ -154,18 +154,8 @@
           <div class="results-header" style="margin-bottom: 12px;">
             <div>
               <h2 style="margin-bottom: 2px;">Screen Candidates</h2>
-              <p class="muted">Select a role template or paste a job description, then drop resumes in any format.</p>
+              <p class="muted">Paste a job description and drop resumes in any format.</p>
             </div>
-          </div>
-
-          <div class="preset-row" aria-label="Role description presets">
-            <button type="button" class="preset-btn" data-preset="py_jr">Junior Python Developer</button>
-            <button type="button" class="preset-btn" data-preset="ds">Data Scientist</button>
-            <button type="button" class="preset-btn" data-preset="fe">Frontend Developer</button>
-            <button type="button" class="preset-btn" data-preset="be">Backend Developer</button>
-            <button type="button" class="preset-btn" data-preset="fsj">Full Stack Java</button>
-            <button type="button" class="preset-btn" data-preset="aiml">AIML Engineer</button>
-            <button type="button" class="preset-btn" data-preset="custom">Clear JD</button>
           </div>
 
           <div class="screen-split">
@@ -193,7 +183,7 @@
               </div>
 
               <div class="field-group">
-                <label for="reqSkills">Required Skills Override</label>
+                <label for="reqSkills">Required Skills</label>
                 <input id="reqSkills" type="text" value="" />
               </div>
 
@@ -639,186 +629,6 @@
   </div>
 
   <script>
-    function buildStructuredJD({
-      title,
-      department,
-      experience,
-      employmentType = "Full-time",
-      workMode = "On-site / Hybrid",
-      location = "Hyderabad, India",
-      reportsTo,
-      about,
-      responsibilities,
-      required,
-      preferred,
-      lookFor
-    }) {
-      return [
-        `# Job Description: ${title}`,
-        ``,
-        `**Job Title:** ${title}`,
-        `**Department:** ${department}`,
-        `**Experience:** ${experience}`,
-        `**Employment Type:** ${employmentType}`,
-        `**Work Mode:** ${workMode}`,
-        `**Location:** ${location}`,
-        `**Reports To:** ${reportsTo}`,
-        ``,
-        `## About the Role`,
-        about,
-        ``,
-        `## Key Responsibilities`,
-        ...responsibilities.map((item) => `- ${item}`),
-        ``,
-        `## Required Qualifications & Skills`,
-        ...required.map((item) => `- ${item}`),
-        ``,
-        `## Preferred / Nice-to-Have`,
-        ...preferred.map((item) => `- ${item}`),
-        ``,
-        `## What We Look For`,
-        lookFor
-      ].join("\n");
-    }
-
-    const PRESETS = {
-      py_jr: {
-        jd: buildStructuredJD({
-          title: "Junior Python Developer",
-          department: "Engineering",
-          experience: "0–2 years",
-          reportsTo: "Software Engineering Lead",
-          about: "We are looking for a motivated Junior Python Developer to build, test, and maintain backend services, APIs, and automation workflows.",
-          responsibilities: [
-            "Write clean, modular, well-tested Python code for REST APIs and data pipelines.",
-            "Integrate relational databases using SQL and handle JSON payloads cleanly.",
-            "Debug defects, write unit tests, and collaborate through Git workflows."
-          ],
-          required: [
-            "Strong foundations in Python (3.9+).",
-            "Working knowledge of REST APIs, JSON, and SQL databases.",
-            "Familiarity with Git and core CS fundamentals."
-          ],
-          preferred: [
-            "Exposure to FastAPI, Flask, Django, Docker, or Linux."
-          ],
-          lookFor: "Ownership mindset, problem-solving ability, and clean readable code."
-        }),
-        skills: "Python, REST APIs, JSON, SQL, Git"
-      },
-      ds: {
-        jd: buildStructuredJD({
-          title: "Data Scientist",
-          department: "Data & Analytics",
-          experience: "2–5 years",
-          reportsTo: "Head of Data Science",
-          about: "Design predictive models, run statistical analysis, and deliver production-ready machine learning workflows.",
-          responsibilities: [
-            "Develop supervised and unsupervised machine learning models using Python and Scikit-Learn.",
-            "Perform exploratory data analysis with Pandas and NumPy and query SQL data warehouses."
-          ],
-          required: [
-            "Strong proficiency in Python, SQL, Pandas, NumPy, and Scikit-Learn.",
-            "Experience with Machine Learning, statistical modeling, and data visualization."
-          ],
-          preferred: [
-            "Experience with NLP, TensorFlow, PyTorch, or Deep Learning."
-          ],
-          lookFor: "Strong analytical rigor and clear communication of model insights."
-        }),
-        skills: "Python, SQL, Machine Learning, Pandas, Scikit-Learn, Statistics"
-      },
-      fe: {
-        jd: buildStructuredJD({
-          title: "Frontend Developer",
-          department: "Product Engineering",
-          experience: "1–4 years",
-          reportsTo: "Frontend Architecture Lead",
-          about: "Craft responsive, accessible web interfaces with React, TypeScript, and modern CSS.",
-          responsibilities: [
-            "Build reusable React components backed by REST APIs.",
-            "Optimize accessibility, Core Web Vitals, and cross-browser responsiveness."
-          ],
-          required: [
-            "Strong proficiency in React, TypeScript, JavaScript, HTML, and CSS.",
-            "Experience integrating REST APIs and Git workflows."
-          ],
-          preferred: [
-            "Experience with Next.js, Tailwind, or Redux."
-          ],
-          lookFor: "Sharp eye for UI craft, state architecture, and frontend performance."
-        }),
-        skills: "React, TypeScript, JavaScript, HTML, CSS, REST APIs, Git"
-      },
-      be: {
-        jd: buildStructuredJD({
-          title: "Backend Developer",
-          department: "Platform Engineering",
-          experience: "2–5 years",
-          reportsTo: "Principal Backend Architect",
-          about: "Architect reliable APIs, data pipelines, and containerized microservices.",
-          responsibilities: [
-            "Design scalable backend APIs with Python, FastAPI/Django or Node.js.",
-            "Optimize SQL queries and deploy containerized workloads with Docker."
-          ],
-          required: [
-            "Proficiency in Python or Node.js, FastAPI/Django, PostgreSQL/SQL, Docker, and Git.",
-            "Experience building secure REST APIs."
-          ],
-          preferred: [
-            "Experience with Kubernetes, Redis, AWS, or Microservices."
-          ],
-          lookFor: "Strong system design instincts and production reliability discipline."
-        }),
-        skills: "Python, FastAPI, SQL, PostgreSQL, Docker, REST APIs, Git"
-      },
-      fsj: {
-        jd: buildStructuredJD({
-          title: "Full Stack Java Developer",
-          department: "Enterprise Applications",
-          experience: "2–5 years",
-          reportsTo: "Engineering Manager",
-          about: "Build scalable Java Spring Boot services paired with modern React/Angular web applications.",
-          responsibilities: [
-            "Develop REST microservices using Java and Spring Boot.",
-            "Build responsive frontend views in React or Angular backed by SQL databases."
-          ],
-          required: [
-            "Strong proficiency in Java, Spring Boot, SQL, React or Angular, and REST APIs.",
-            "Working experience with Git and Microservices."
-          ],
-          preferred: [
-            "Exposure to Docker, Jenkins, or Cloud deployment."
-          ],
-          lookFor: "End-to-end ownership from SQL schema through frontend UX."
-        }),
-        skills: "Java, Spring Boot, React, SQL, REST APIs, Git"
-      },
-      aiml: {
-        jd: buildStructuredJD({
-          title: "AIML Engineer",
-          department: "Applied AI",
-          experience: "1–4 years",
-          reportsTo: "AI Lead",
-          about: "Build, evaluate, and serve NLP, LLM, and Deep Learning pipelines into production.",
-          responsibilities: [
-            "Train and fine-tune NLP and Deep Learning models with PyTorch and Transformers.",
-            "Expose ML inference services through FastAPI and Docker."
-          ],
-          required: [
-            "Strong proficiency in Python, Machine Learning, Deep Learning, PyTorch or TensorFlow, NLP, and FastAPI.",
-            "Experience with Docker and Git."
-          ],
-          preferred: [
-            "Experience with Vector Search, RAG, or Cloud ML."
-          ],
-          lookFor: "Rigorous offline evaluation balanced with pragmatic engineering."
-        }),
-        skills: "Python, Machine Learning, Deep Learning, PyTorch, NLP, FastAPI, Docker"
-      },
-      custom: { jd: "", skills: "" }
-    };
-
     const API_BASE = (window.location.protocol.startsWith("http")
       ? window.location.origin
       : "http://127.0.0.1:8001").replace(/\/+$/, "");
@@ -1721,16 +1531,6 @@
     document.getElementById("sidebarQuickScreenBtn").addEventListener("click", () => {
       switchView("dashboard");
       document.getElementById("jdText").focus();
-    });
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const p = PRESETS[btn.dataset.preset];
-        document.getElementById("jdText").value = p.jd;
-        document.getElementById("reqSkills").value = p.skills;
-      });
     });
 
     document.getElementById("kwWeight").addEventListener("input", (e) => {

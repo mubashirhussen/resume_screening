@@ -696,7 +696,7 @@ class AIScreeningService:
             warnings.append("Target role title is not clearly stated in the job description.")
         if not required_skills:
             warnings.append(
-                "No explicit required skills were detected in the job description; enter Required Skills Override or expand the JD."
+                "No explicit required skills were detected in the job description; enter Required Skills or expand the JD."
             )
         if len(jd_clean) < 40:
             warnings.append("Job description is brief; adding specific required tools and responsibilities improves screening clarity.")
