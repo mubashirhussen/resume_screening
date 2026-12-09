@@ -2378,13 +2378,9 @@ html {
 
 .lp-review-score-num {
   margin-left: 6px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #047857;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 1px 7px;
-  border-radius: 999px;
 }
 
 .lp-review-time {
