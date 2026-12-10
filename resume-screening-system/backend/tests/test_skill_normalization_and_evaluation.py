@@ -149,7 +149,7 @@ def test_matching_empty_partial_all_matched_and_scoring(client: TestClient, recr
     assert top["matched_preferred_skills"] == ["Kubernetes"]
     assert top["missing_preferred_skills"] == ["AWS"]
     assert top["keyword_score"] == 100.0
-    assert "5 of 5 required skills" in top["score_explanation"]
+    assert "5 of 5 required technical skills" in top["score_explanation"]
     assert top["skill_evidence"]["NumPy"]
 
     partial = ranked[1]
@@ -373,7 +373,7 @@ def test_requirement_based_job_match_score_and_all_eight_cases():
     assert by_id["cand_one_missing"]["overall_score"] < 100.0
     assert by_id["cand_b"]["overall_score"] < by_id["cand_one_missing"]["overall_score"]
     assert by_id["cand_b"]["missing_skills"] == ["Responsive Design", "REST APIs", "UI Designs / Wireframes"]
-    assert "Matched 6 of 9 required skills" in by_id["cand_b"]["score_explanation"]
+    assert "Matched 6 of 9 required technical skills" in by_id["cand_b"]["score_explanation"]
 
     # Case 6: Java does not match JavaScript, Vue does not match React
     assert "JavaScript" in by_id["cand_related"]["missing_skills"]
@@ -402,8 +402,8 @@ def test_requirement_based_job_match_score_and_all_eight_cases():
     assert len([s for s in inferred_meta["required_skills"] if s == "Python"]) == 1
     assert len([s for s in inferred_meta["required_skills"] if s == "SQL"]) == 1
 
-    # Partial evidence check: Figma counts as Partial for UI Designs / Wireframes, earning 50% credit (< 100%)
-    cand_partial_ui = {
+    # Strict technical evidence check: Figma without explicit wireframes does not inflate technical score
+    cand_missing_ui = {
         "candidate_id": "partial_ui",
         "candidate_name": "Tara",
         "filename": "tara.txt",
@@ -413,31 +413,29 @@ def test_requirement_based_job_match_score_and_all_eight_cases():
         "resume_text": "Built Figma prototypes for web applications using HTML, CSS, JavaScript, React, Responsive Design, REST APIs, Git, Debugging.",
         "feature_text": "Skills: HTML, CSS, JavaScript, React, Responsive Design, REST APIs, Git, Debugging.",
     }
-    partial_res, _, _, _, _ = service.rank_candidates([cand_partial_ui], example_frontend_jd)
-    assert partial_res[0]["partial_skills"] == ["UI Designs / Wireframes"]
-    assert partial_res[0]["missing_skills"] == []
-    assert partial_res[0]["overall_score"] < 100.0
-    assert partial_res[0]["overall_score"] > by_id["cand_one_missing"]["overall_score"]
+    res_ui, _, _, _, _ = service.rank_candidates([cand_missing_ui], example_frontend_jd)
+    assert res_ui[0]["missing_skills"] == ["UI Designs / Wireframes"]
+    assert res_ui[0]["overall_score"] == 88.89
+    assert res_ui[0]["overall_score"] > by_id["cand_b"]["overall_score"]
 
-    # Tie-breaker check: equal score -> higher critical-skill count wins
+    # Tie-breaker check: equal technical score (50%) -> higher critical-skill count wins
     tie_jd = (
         "**Required Skills:**\n"
         "- Strong Python proficiency.\n"
+        "- Git version control.\n"
         "- Basic Docker exposure.\n"
         "- Basic Linux exposure."
     )
-    # Candidate X matches 1 critical (w=3) out of total 5 -> 3/5 = 60%
     cand_crit = {
         "candidate_id": "crit_1",
         "candidate_name": "Crit One",
         "filename": "c1.txt",
-        "skills": ["Python"],
+        "skills": ["Python", "Git"],
         "qualification": "B.Tech",
         "experience_level": "Entry",
-        "resume_text": "Python engineer.",
-        "feature_text": "Skills: Python.",
+        "resume_text": "Python and Git engineer.",
+        "feature_text": "Skills: Python, Git.",
     }
-    # Candidate Y matches 2 supporting (w=1+1=2) out of 5 -> 40% (or equal score scenario via direct weights)
     cand_supp = {
         "candidate_id": "supp_2",
         "candidate_name": "Supp Two",
@@ -450,8 +448,10 @@ def test_requirement_based_job_match_score_and_all_eight_cases():
     }
     tie_ranked, _, _, _, _ = service.rank_candidates([cand_supp, cand_crit], tie_jd)
     assert tie_ranked[0]["candidate_id"] == "crit_1"
-    assert tie_ranked[0]["overall_score"] == 60.0
-    assert tie_ranked[1]["overall_score"] == 40.0
+    assert tie_ranked[0]["overall_score"] == 50.0
+    assert tie_ranked[1]["overall_score"] == 50.0
+    assert tie_ranked[0]["matched_critical_count"] == 1
+    assert tie_ranked[1]["matched_critical_count"] == 0
 
 
 def test_skill_group_role_prediction_without_resume_title():
@@ -491,3 +491,130 @@ def test_skill_group_role_prediction_without_resume_title():
         cid = fname.rsplit(".", 1)[0]
         assert by_id[cid]["predicted_role"] == expected_role
         assert by_id[cid]["predicted_category"] == expected_cat
+
+
+def test_intelligent_technical_skill_and_quality_separation():
+    """
+    Validate all 9 specification cases:
+      1. All technical skills matched = 100%
+      2. Some technical skills missing = reduced equal-weight percentage (5/7 = 71.43%)
+      3. Extra candidate skills do not increase or reduce score
+      4. Professional qualities do not affect technical score & are tracked separately
+      5. General job expectations do not affect technical score & are tracked separately
+      6. Equivalent skill names (React.js=ReactJS=React, HTML5=HTML, CSS3=CSS, JS=JavaScript, RESTful API=REST APIs, contextual Node=Node.js) match
+      7. Different technologies (Java!=JavaScript, React!=Angular, MongoDB!=MySQL, Python!=Java) stay distinct
+      8. Duplicate requirements counted only once
+      9. No technical skills found -> 'Unable to calculate'
+    """
+    service = AIScreeningService(use_sentence_transformers=False)
+    jd = (
+        "**Role:** Frontend Developer\n"
+        "**Experience:** 0-2 years\n"
+        "**Employment:** Full-time\n\n"
+        "**Required Skills:**\n"
+        "- React.js\n"
+        "- ReactJS\n"  # duplicate of React.js to verify Case 8 deduplication
+        "- HTML5\n"
+        "- CSS3\n"
+        "- JavaScript\n"
+        "- REST APIs\n"
+        "- Responsive Web Design\n"
+        "- Git\n\n"
+        "**Professional Qualities:**\n"
+        "- Good communication skills.\n"
+        "- Punctuality and time management.\n"
+        "- Leadership qualities.\n"
+        "- Ability to work in a team.\n"
+        "- Strong problem-solving attitude.\n"
+        "- Commitment to delivering quality products and meet project deadlines.\n"
+    )
+
+    parsed_jd = service.parse_job_description(jd)
+    # 7 unique required technical skills (ReactJS duplicate collapsed; qualities & expectations excluded)
+    assert len(parsed_jd["required_skills"]) == 7
+    assert set(parsed_jd["required_skills"]) == {
+        "React", "HTML", "CSS", "JavaScript", "REST APIs", "Responsive Design", "Git"
+    }
+    for qual in ("Communication", "Punctuality", "Time Management", "Leadership", "Teamwork", "Problem Solving"):
+        assert qual in parsed_jd["professional_qualities"]
+        assert qual not in parsed_jd["required_skills"]
+    assert "Deliver quality products" in parsed_jd["general_expectations"]
+    assert "Meet project deadlines" in parsed_jd["general_expectations"]
+
+    # Example A (7/7 = 100%, with equivalent variants and NO explicit professional qualities in resume!)
+    cand_a = (
+        "Name: Aisha Patel\n"
+        "Skills: ReactJS, HTML, CSS, JS, RESTful API, Responsive Web Design, Git\n"
+        "Experience: Built web interfaces using JavaScript."
+    )
+    # Example B (5/7 = 71.43%, missing REST APIs & Responsive Web Design; has Communication & Teamwork & Leadership cues)
+    cand_b = (
+        "Name: Rohan Verma\n"
+        "Skills: React.js, HTML, CSS, JavaScript, Git\n"
+        "Experience: Strong communication skills, worked in a team on frontend apps, and led sprint demos."
+    )
+    # Example C (5/7 + extra skills Python, Java, MongoDB -> still 71.43%, extra skills excluded from missing)
+    cand_c = (
+        "Name: Sneha Gupta\n"
+        "Skills: React.js, HTML, CSS, JavaScript, Git, Python, Java, MongoDB\n"
+        "Experience: Also worked with Python, Java, MongoDB databases."
+    )
+    # Distinct technologies only (Angular, MySQL, Java, Python -> 0/7 = 0%)
+    cand_diff = (
+        "Name: Dev Roy\n"
+        "Skills: Angular, MySQL, Java, Python\n"
+        "Experience: Built Angular apps backed by MySQL and Java."
+    )
+
+    accepted, _ = service.parse_resume_uploads([
+        ("cand_a.txt", cand_a.encode("utf-8")),
+        ("cand_b.txt", cand_b.encode("utf-8")),
+        ("cand_c.txt", cand_c.encode("utf-8")),
+        ("cand_diff.txt", cand_diff.encode("utf-8")),
+    ])
+    ranked, _, _, _, _ = service.rank_candidates(accepted, jd)
+    by_id = {r["candidate_id"]: r for r in ranked}
+
+    # Case 1, 4, 5, 6, 8: 7/7 = 100% even without mentioning Communication/Punctuality/Leadership
+    assert by_id["cand_a"]["overall_score"] == 100.0
+    assert by_id["cand_a"]["job_match_label"] == "100%"
+    assert by_id["cand_a"]["missing_skills"] == []
+    a_quals = {q["quality"]: q["status"] for q in by_id["cand_a"]["professional_qualities"]}
+    assert a_quals["Communication"] == "Not Mentioned"
+    assert a_quals["Punctuality"] == "Not Mentioned"
+
+    # Case 2: 5/7 = 71.43%
+    assert by_id["cand_b"]["overall_score"] == 71.43
+    assert by_id["cand_b"]["job_match_label"] == "71.43%"
+    assert set(by_id["cand_b"]["missing_skills"]) == {"REST APIs", "Responsive Design"}
+    b_quals = {q["quality"]: q["status"] for q in by_id["cand_b"]["professional_qualities"]}
+    assert b_quals["Communication"] == "Found in Resume"
+    assert b_quals["Teamwork"] == "Found in Resume"
+
+    # Case 3: Extra skills (Python, Java, MongoDB) do NOT raise score past 71.43%
+    assert by_id["cand_c"]["overall_score"] == 71.43
+    assert {"Python", "Java", "MongoDB"}.issubset(set(by_id["cand_c"]["additional_skills"]))
+    assert set(by_id["cand_c"]["missing_skills"]) == {"REST APIs", "Responsive Design"}
+
+    # Case 7: Different technologies do NOT match (Angular!=React, MySQL!=MongoDB, Java!=JavaScript, Python!=Java)
+    assert by_id["cand_diff"]["overall_score"] == 0.0
+    assert by_id["cand_diff"]["matched_skills"] == []
+    assert len(by_id["cand_diff"]["missing_skills"]) == 7
+
+    # Context-aware Node -> Node.js vs biological "lymph node"
+    assert find_skill_evidence("Built JavaScript backend server with Node and Express", "Node.js") == "Node"
+    assert find_skill_evidence("Medical report noted lymph node examination", "Node.js") is None
+
+    # Case 9: JD containing only behavioral qualities / expectations & zero technical skills -> Unable to calculate
+    soft_only_jd = (
+        "Role: Coordinator\n"
+        "Professional Qualities: Good communication, punctuality, time management, teamwork.\n"
+        "Expectations: Meet project deadlines and deliver quality products."
+    )
+    soft_parsed = service.parse_job_description(soft_only_jd)
+    assert soft_parsed["required_skills"] == []
+    assert "Communication" in soft_parsed["professional_qualities"]
+    soft_ranked, _, _, _, _ = service.rank_candidates(accepted[:1], soft_only_jd)
+    assert soft_ranked[0]["overall_score"] is None
+    assert soft_ranked[0]["job_match_status"] == "unable_to_calculate"
+    assert "Unable to calculate" in soft_ranked[0]["job_match_label"]

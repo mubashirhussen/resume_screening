@@ -147,12 +147,16 @@ def test_batch_screening_ranking_dedup_and_edge_cases(client: TestClient, recrui
     assert [c["candidate_id"] for c in ranked[:2]] == ["alice", "bob"]
     assert ranked[0]["rank"] == 1
     assert ranked[0]["overall_score"] > ranked[1]["overall_score"] > ranked[2]["overall_score"]
-    assert ranked[0]["matched_skills"] == ["Python", "SQL", "Machine Learning", "TensorFlow", "Communication"]
+    assert ranked[0]["matched_skills"] == ["Python", "SQL", "Machine Learning", "TensorFlow"]
     assert ranked[0]["missing_skills"] == []
+    assert any(
+        q["quality"] == "Communication" and q["status"] == "Found in Resume"
+        for q in ranked[0]["professional_qualities"]
+    )
 
     carol = next(c for c in ranked if c["candidate_id"] == "carol")
     assert carol["matched_skills"] == []
-    assert len(carol["missing_skills"]) == 5
+    assert len(carol["missing_skills"]) == 4
 
     minimal = next(c for c in ranked if c["candidate_id"] == "minimal")
     assert minimal["qualification"] == "Not specified"

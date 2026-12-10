@@ -393,6 +393,8 @@ class ScreeningStore:
         meta = {
             "target_role": session_data.get("target_role", "Not specified"),
             "preferred_skills": session_data.get("preferred_skills", []),
+            "professional_qualities": session_data.get("professional_qualities", []),
+            "general_expectations": session_data.get("general_expectations", []),
             "requirement_weights": session_data.get("requirement_weights", {}),
             "skills_source": session_data.get("skills_source", "required_skills_section"),
             "requirements_inferred": session_data.get("requirements_inferred", False),
@@ -463,6 +465,8 @@ class ScreeningStore:
             "target_role": meta.get("target_role", "Not specified"),
             "required_skills": json.loads(row["required_skills_json"]),
             "preferred_skills": meta.get("preferred_skills", []),
+            "professional_qualities": meta.get("professional_qualities", []),
+            "general_expectations": meta.get("general_expectations", []),
             "requirement_weights": meta.get("requirement_weights", {}),
             "skills_source": meta.get("skills_source", "required_skills_section"),
             "requirements_inferred": meta.get("requirements_inferred", False),
@@ -1034,6 +1038,8 @@ class ScreeningStore:
         d["job_match_status"] = fb.get("job_match_status", "scored")
         d["job_match_label"] = fb.get("job_match_label", f"{round(float(d.get('ai_match_score', 0.0)))}%")
         d["partial_skills"] = fb.get("partial_skills", [])
+        d["additional_skills"] = fb.get("additional_skills", [])
+        d["professional_qualities"] = fb.get("professional_qualities", [])
         d["score_explanation"] = fb.get("score_explanation", "")
         d["resume_gaps"] = fb.get("resume_gaps", [])
         d["matched_preferred_skills"] = fb.get("matched_preferred_skills", [])

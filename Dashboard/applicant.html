@@ -716,6 +716,8 @@
       const gapsHtml = gaps.length
         ? `<ul style="margin:6px 0 0 18px; color:var(--text-secondary); font-size:0.86rem; line-height:1.55;">${gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>`
         : `<p style="margin-top:6px; font-size:0.86rem; color:var(--success); font-weight:600;">Exact match: all required skills were found in your resume.</p>`;
+      const extraSkills = Array.isArray(app.additional_skills) ? app.additional_skills : [];
+      const profQuals = Array.isArray(app.professional_qualities) ? app.professional_qualities : [];
       const prefMissing = Array.isArray(app.missing_preferred_skills) ? app.missing_preferred_skills : [];
       targetEl.classList.remove("hidden");
       targetEl.innerHTML = `
@@ -739,8 +741,16 @@
             <strong style="font-size:0.82rem;">Missing Required Skills</strong>
             <div style="margin-top:4px;">${renderChips(app.missing_skills, "chip-miss")}</div>
           </div>
+          ${extraSkills.length ? `<div><strong style="font-size:0.82rem;">Extra Skills (Not Penalized)</strong><div style="margin-top:4px;">${renderChips(extraSkills, "chip-extra")}</div></div>` : ""}
           ${prefMissing.length ? `<div><strong style="font-size:0.82rem;">Preferred / Optional Skills</strong><div style="margin-top:4px;">${renderChips(prefMissing, "chip-extra")}</div></div>` : ""}
         </div>
+        ${profQuals.length ? `
+          <div style="margin-bottom:10px;">
+            <strong style="font-size:0.82rem;">Professional Qualities (Evaluated Separately)</strong>
+            <div class="muted" style="margin-top:4px; font-size:0.82rem; line-height:1.5;">
+              ${profQuals.map((q) => `<strong>${escapeHtml(q.quality)}:</strong> ${escapeHtml(q.status)}`).join(" · ")}
+            </div>
+          </div>` : ""}
         <div>
           <strong style="font-size:0.85rem; color:${gaps.length ? "var(--warn)" : "var(--success)"};">Gaps to Focus On / Add to Your Resume</strong>
           ${gapsHtml}

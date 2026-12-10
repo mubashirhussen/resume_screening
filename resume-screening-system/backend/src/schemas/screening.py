@@ -59,6 +59,12 @@ class RankBatchRequest(BaseModel):
     semantic_weight: float = Field(0.45, ge=0.0, le=1.0)
 
 
+class ProfessionalQualityOut(BaseModel):
+    quality: str
+    status: str = "Not Mentioned"
+    evidence: str = ""
+
+
 class RankedCandidateOut(BaseModel):
     rank: int
     candidate_id: str
@@ -81,6 +87,7 @@ class RankedCandidateOut(BaseModel):
     matched_preferred_skills: List[str] = Field(default_factory=list)
     missing_preferred_skills: List[str] = Field(default_factory=list)
     additional_skills: List[str]
+    professional_qualities: List[ProfessionalQualityOut] = Field(default_factory=list)
     requirement_weights: Dict[str, int] = Field(default_factory=dict)
     requirement_statuses: Dict[str, str] = Field(default_factory=dict)
     matched_critical_count: int = 0
@@ -99,6 +106,8 @@ class ScreeningSessionResponse(BaseModel):
     target_role: str = "Not specified"
     required_skills: List[str]
     preferred_skills: List[str] = Field(default_factory=list)
+    professional_qualities: List[str] = Field(default_factory=list)
+    general_expectations: List[str] = Field(default_factory=list)
     requirement_weights: Dict[str, int] = Field(default_factory=dict)
     skills_source: str = "required_skills_section"
     requirements_inferred: bool = False

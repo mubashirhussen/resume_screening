@@ -146,6 +146,8 @@ async def apply_to_job(
         "score_explanation": str(scored.get("score_explanation", "")),
         "resume_gaps": list(scored.get("resume_gaps", [])),
         "partial_skills": list(scored.get("partial_skills", [])),
+        "additional_skills": list(scored.get("additional_skills", [])),
+        "professional_qualities": list(scored.get("professional_qualities", [])),
         "matched_preferred_skills": list(scored.get("matched_preferred_skills", [])),
         "missing_preferred_skills": list(scored.get("missing_preferred_skills", [])),
         "skill_evidence": dict(scored.get("skill_evidence", {})),
@@ -207,12 +209,17 @@ def rank_posting_applicants(
         job_description=posting["job_description"],
         required_skills=posting["required_skills"],
     )
+    jd_meta = getattr(screening_service, "last_jd_meta", {}) or {}
     session_id = uuid4().hex[:12]
     session_data = {
         "session_id": session_id,
         "owner_user_id": recruiter["user_id"],
         "job_description": posting["job_description"],
+        "target_role": jd_meta.get("target_role", posting["title"]),
         "required_skills": resolved_skills,
+        "preferred_skills": jd_meta.get("preferred_skills", []),
+        "professional_qualities": jd_meta.get("professional_qualities", []),
+        "general_expectations": jd_meta.get("general_expectations", []),
         "keyword_weight": norm_kw,
         "semantic_weight": norm_sem,
         "scoring_backend": screening_service.semantic_backend,

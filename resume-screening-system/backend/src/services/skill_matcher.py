@@ -87,13 +87,154 @@ CANONICAL_DISPLAY_NAMES: Dict[str, str] = {
     "web3": "Web3",
     "solidity": "Solidity",
     "ethereum": "Ethereum",
+    "bootstrap": "Bootstrap",
+    "angular": "Angular",
+    "express.js": "Express.js",
+    "jira": "Jira",
+    "sql server": "SQL Server",
     "android sdk": "Android SDK",
     "ios": "iOS",
     "flutter": "Flutter",
-    "communication": "Communication",
-    "teamwork": "Teamwork",
-    "problem solving": "Problem Solving",
 }
+
+_NODE_CONTEXT_RE = re.compile(
+    r"\b(?:javascript|typescript|react|express|next\.?js|npm|yarn|backend|api|apis|web|server|mongodb|postgresql|mysql|sql|docker|full[\s\-]*stack|vue|angular|html|css|rest)\b",
+    re.IGNORECASE,
+)
+
+# Category B: Professional Qualities (extracted & displayed separately; NEVER scored as missing technical skills)
+PROFESSIONAL_QUALITY_TAXONOMY: List[Dict[str, Any]] = [
+    {
+        "name": "Communication",
+        "jd_patterns": [
+            r"\b(?:good|strong|effective|excellent|clear)?\s*communication(?:\s+skills?)?\b",
+            r"\bverbal\s+and\s+written\b",
+            r"\bcommunicat(?:e|ing)\s+(?:with|clearly)\b",
+        ],
+        "direct_patterns": [
+            r"\b(?:good|strong|effective|excellent|clear)?\s*communication(?:\s+skills?)?\b",
+            r"\bverbal\s+and\s+written\b",
+        ],
+        "partial_patterns": [
+            r"\b(?:presented|presentation|collaborated\s+with\s+stakeholders|documentation|client\s+calls|stakeholder)\b",
+        ],
+    },
+    {
+        "name": "Teamwork",
+        "jd_patterns": [
+            r"\bteam\s*work\b",
+            r"\bability\s+to\s+work\s+in\s+a\s+team\b",
+            r"\bteam\s+player\b",
+            r"\bcollaborat(?:e|ing)\s+(?:closely\s+)?with\s+(?:designers|developers|engineers|teams)\b",
+        ],
+        "direct_patterns": [
+            r"\bteam\s*work\b",
+            r"\bteam\s+player\b",
+            r"\bworked?\s+in\s+a\s+team\b",
+        ],
+        "partial_patterns": [
+            r"\b(?:collaborat(?:ed|ing)|cross-functional|paired|with\s+(?:designers|backend\s+developers|team))\b",
+        ],
+    },
+    {
+        "name": "Time Management",
+        "jd_patterns": [r"\btime[\s\-]+management\b", r"\bprioritiz(?:e|ation)\b"],
+        "direct_patterns": [r"\btime[\s\-]+management\b"],
+        "partial_patterns": [r"\b(?:meet(?:ing)?\s+deadlines|on\s+schedule|timely\s+delivery|sprint\s+deadlines)\b"],
+    },
+    {
+        "name": "Punctuality",
+        "jd_patterns": [r"\bpunctuality\b", r"\bpunctual\b"],
+        "direct_patterns": [r"\bpunctuality\b", r"\bpunctual\b"],
+        "partial_patterns": [r"\b(?:on[\s\-]+time|timely\s+attendance)\b"],
+    },
+    {
+        "name": "Leadership",
+        "jd_patterns": [r"\bleadership(?:\s+qualit(?:y|ies))?\b", r"\bmentoring\b"],
+        "direct_patterns": [r"\bleadership\b", r"\bteam\s+lead\b"],
+        "partial_patterns": [r"\b(?:led\s+(?:a|the)?\s*team|mentored|guided\s+junior|spearheaded)\b"],
+    },
+    {
+        "name": "Problem Solving",
+        "jd_patterns": [
+            r"\b(?:strong\s+)?problem[\s\-]+solving(?:\s+attitude|\s+skills?)?\b",
+            r"\banalytical\s+thinking\b",
+        ],
+        "direct_patterns": [
+            r"\bproblem[\s\-]+solving\b",
+            r"\banalytical\s+thinking\b",
+        ],
+        "partial_patterns": [r"\b(?:troubleshoot(?:ed|ing)|resolved\s+(?:complex\s+)?issues|root\s+cause)\b"],
+    },
+    {
+        "name": "Adaptability",
+        "jd_patterns": [r"\badaptability\b", r"\badaptable\b", r"\bwillingness\s+to\s+learn\b"],
+        "direct_patterns": [r"\badaptability\b", r"\badaptable\b"],
+        "partial_patterns": [r"\b(?:fast\s+learner|quick\s+learner|adapted\s+to)\b"],
+    },
+    {
+        "name": "Decision-Making",
+        "jd_patterns": [r"\bdecision[\s\-]+making\b"],
+        "direct_patterns": [r"\bdecision[\s\-]+making\b"],
+        "partial_patterns": [r"\b(?:evaluated\s+trade-?offs|architectural\s+decisions)\b"],
+    },
+    {
+        "name": "Self-Motivation",
+        "jd_patterns": [r"\bself[\s\-]+motiv(?:ated|ation)\b", r"\bself[\s\-]+starter\b"],
+        "direct_patterns": [r"\bself[\s\-]+motiv(?:ated|ation)\b", r"\bself[\s\-]+starter\b"],
+        "partial_patterns": [r"\b(?:independently|took\s+initiative|proactive(?:ly)?)\b"],
+    },
+    {
+        "name": "Work Ethic",
+        "jd_patterns": [r"\bwork\s+ethic\b", r"\bcommitment\s+to\s+(?:quality|excellence)\b"],
+        "direct_patterns": [r"\bwork\s+ethic\b", r"\bdedication\b"],
+        "partial_patterns": [r"\b(?:ownership|accountability)\b"],
+    },
+    {
+        "name": "Attention to Detail",
+        "jd_patterns": [r"\battention\s+to\s+detail\b", r"\bdetail[\s\-]+oriented\b"],
+        "direct_patterns": [r"\battention\s+to\s+detail\b", r"\bdetail[\s\-]+oriented\b"],
+        "partial_patterns": [r"\b(?:thorough\s+(?:testing|code\s+reviews))\b"],
+    },
+]
+
+PROFESSIONAL_QUALITY_KEYS = {
+    "communication",
+    "communication skills",
+    "good communication",
+    "good communication skills",
+    "teamwork",
+    "team work",
+    "team player",
+    "ability to work in a team",
+    "time management",
+    "punctuality",
+    "leadership",
+    "leadership qualities",
+    "problem solving",
+    "problem-solving",
+    "problem-solving attitude",
+    "strong problem-solving attitude",
+    "adaptability",
+    "decision-making",
+    "decision making",
+    "self-motivation",
+    "self-motivated",
+    "self-starter",
+    "work ethic",
+    "attention to detail",
+    "creativity",
+}
+
+# Category C: General Job Expectations (tracked separately; never counted as technical skills)
+GENERAL_EXPECTATION_RULES: List[Tuple[str, str]] = [
+    ("Deliver quality products", r"\b(?:deliver(?:ing)?\s+(?:high[\s\-]*)?quality\s+products?|commitment\s+to\s+delivering\s+quality)\b"),
+    ("Meet project deadlines", r"\b(?:meet(?:ing)?\s+(?:project\s+)?deadlines|timely\s+delivery)\b"),
+    ("Follow company standards and code quality", r"\b(?:follow\s+(?:company\s+standards|code\s+quality)|maintain\s+code\s+quality)\b"),
+    ("Maintain productivity", r"\bmaintain(?:ing)?\s+productivity\b"),
+    ("Collaborate across teams/departments", r"\bcollaborat(?:e|ing)\s+(?:across\s+)?(?:with\s+)?(?:different\s+departments|teams|designers\s+and\s+backend)\b"),
+    ("Follow development methodologies", r"\bfollow\s+(?:agile\s+)?development\s+methodolog(?:y|ies)\b"),
+]
 
 # Normalized alias form -> canonical skill key
 SKILL_ALIAS_MAP: Dict[str, str] = {
@@ -171,6 +312,11 @@ SKILL_ALIAS_MAP: Dict[str, str] = {
     "a11y": "accessibility",
     "nodejs": "node.js",
     "node js": "node.js",
+    "expressjs": "express.js",
+    "express": "express.js",
+    "express js": "express.js",
+    "angularjs": "angular",
+    "angular.js": "angular",
     "nextjs": "next.js",
     "next js": "next.js",
     "html5": "html",
@@ -347,6 +493,12 @@ def _find_skill_match(text: str, skill: str) -> Optional[re.Match[str]]:
         match = _compile_variant_pattern(variant).search(text)
         if match:
             return match
+
+    # Context-aware "Node" -> Node.js equivalence (only when web/backend tech context supports it)
+    if key == "node.js" and _NODE_CONTEXT_RE.search(text):
+        node_match = _compile_variant_pattern("node").search(text)
+        if node_match:
+            return node_match
     return None
 
 
@@ -374,18 +526,161 @@ def extract_skills_from_text(text: str, skill_vocab: Sequence[str]) -> List[str]
     return [label for _, label in found]
 
 
+def is_professional_quality_or_expectation(term: str) -> bool:
+    """Return True if `term` belongs to Category B (Professional Qualities) or Category C (General Expectations)."""
+    low = re.sub(r"\s+", " ", str(term or "").strip().lower())
+    if not low:
+        return False
+    if low in PROFESSIONAL_QUALITY_KEYS:
+        return True
+    for entry in PROFESSIONAL_QUALITY_TAXONOMY:
+        if any(re.search(pat, low, re.IGNORECASE) for pat in entry["jd_patterns"]):
+            return True
+    for _, exp_pat in GENERAL_EXPECTATION_RULES:
+        if re.search(exp_pat, low, re.IGNORECASE):
+            return True
+    return False
+
+
+def filter_technical_skills(skills: Sequence[str]) -> List[str]:
+    """Keep only normalized Category A technical skills, removing Category B qualities and Category C expectations."""
+    filtered: List[str] = []
+    seen = set()
+    for skill in normalize_skills(list(skills)):
+        if is_professional_quality_or_expectation(skill):
+            continue
+        key = canonical_skill_key(skill)
+        if key and key not in seen:
+            seen.add(key)
+            filtered.append(skill)
+    return filtered
+
+
+def extract_professional_qualities(text: str) -> List[str]:
+    """Extract Category B Professional Qualities mentioned in JD or resume text without duplicates."""
+    if not text:
+        return []
+    found: List[Tuple[int, str]] = []
+    for entry in PROFESSIONAL_QUALITY_TAXONOMY:
+        best_pos: Optional[int] = None
+        for pat in entry["jd_patterns"]:
+            m = re.search(pat, text, re.IGNORECASE)
+            if m and (best_pos is None or m.start() < best_pos):
+                best_pos = m.start()
+        if best_pos is not None:
+            found.append((best_pos, entry["name"]))
+    found.sort(key=lambda item: item[0])
+    return [name for _, name in found]
+
+
+def evaluate_professional_qualities(
+    required_qualities: Sequence[str], resume_text: str
+) -> List[Dict[str, str]]:
+    """
+    Evaluate extracted JD Professional Qualities against resume text separately.
+    Statuses: 'Found in Resume', 'Partially Supported', or 'Not Mentioned'.
+    """
+    text = resume_text or ""
+    tax_by_name = {entry["name"].lower(): entry for entry in PROFESSIONAL_QUALITY_TAXONOMY}
+    results: List[Dict[str, str]] = []
+    seen = set()
+    for q in required_qualities:
+        q_clean = re.sub(r"\s+", " ", str(q or "").strip())
+        q_low = q_clean.lower()
+        if not q_low or q_low in seen:
+            continue
+        seen.add(q_low)
+        entry = tax_by_name.get(q_low)
+        if entry is None:
+            m = re.search(rf"\b{re.escape(q_clean)}\b", text, re.IGNORECASE) if text else None
+            if m:
+                results.append(
+                    {
+                        "quality": q_clean,
+                        "status": "Found in Resume",
+                        "evidence": f"Mentioned in resume ('{m.group(0)}')",
+                    }
+                )
+            else:
+                results.append(
+                    {
+                        "quality": q_clean,
+                        "status": "Not Mentioned",
+                        "evidence": "Not explicitly mentioned in resume.",
+                    }
+                )
+            continue
+
+        direct_match = None
+        for pat in entry["direct_patterns"]:
+            m = re.search(pat, text, re.IGNORECASE)
+            if m:
+                direct_match = m.group(0).strip()
+                break
+        if direct_match:
+            results.append(
+                {
+                    "quality": entry["name"],
+                    "status": "Found in Resume",
+                    "evidence": f"Mentioned in resume ('{direct_match}')",
+                }
+            )
+            continue
+
+        partial_match = None
+        for pat in entry["partial_patterns"]:
+            m = re.search(pat, text, re.IGNORECASE)
+            if m:
+                partial_match = m.group(0).strip()
+                break
+        if partial_match:
+            results.append(
+                {
+                    "quality": entry["name"],
+                    "status": "Partially Supported",
+                    "evidence": f"Supported in experience/projects ('{partial_match}')",
+                }
+            )
+        else:
+            results.append(
+                {
+                    "quality": entry["name"],
+                    "status": "Not Mentioned",
+                    "evidence": "Not explicitly mentioned in resume.",
+                }
+            )
+    return results
+
+
+def extract_general_expectations(text: str) -> List[str]:
+    """Extract Category C General Job Expectations separately from technical skills."""
+    if not text:
+        return []
+    found: List[Tuple[int, str]] = []
+    for label, pat in GENERAL_EXPECTATION_RULES:
+        m = re.search(pat, text, re.IGNORECASE)
+        if m:
+            found.append((m.start(), label))
+    found.sort(key=lambda item: item[0])
+    return [label for _, label in found]
+
+
 def match_candidate_skills(
     required_skills: Sequence[str],
     preferred_skills: Sequence[str],
     candidate_skills: Sequence[str],
     resume_text: str = "",
+    allow_partial: bool = False,
 ) -> Dict[str, Any]:
     """
-    Match candidate skills + direct resume evidence against normalized required and preferred JD skills.
+    Match candidate technical skills + direct resume evidence against normalized required and preferred JD skills.
+    Excludes professional qualities and general expectations from technical scoring.
     Guarantees deduplication, case-insensitivity, alias equivalence, and exact token boundaries.
     """
     req_map: Dict[str, str] = {}
     for s in split_skill_phrases(list(required_skills)):
+        if is_professional_quality_or_expectation(s):
+            continue
         key = canonical_skill_key(s)
         if key and key not in req_map:
             # Preserve JD display spelling when known/clean, else canonical label
@@ -393,12 +688,16 @@ def match_candidate_skills(
 
     pref_map: Dict[str, str] = {}
     for s in split_skill_phrases(list(preferred_skills)):
+        if is_professional_quality_or_expectation(s):
+            continue
         key = canonical_skill_key(s)
         if key and key not in req_map and key not in pref_map:
             pref_map[key] = preferred_skill_label(s) if key in CANONICAL_DISPLAY_NAMES else re.sub(r"\s+", " ", s.strip())
 
     cand_map: Dict[str, str] = {}
     for s in split_skill_phrases(list(candidate_skills)):
+        if is_professional_quality_or_expectation(s):
+            continue
         key = canonical_skill_key(s)
         if key and key not in cand_map:
             cand_map[key] = preferred_skill_label(s)
@@ -427,7 +726,11 @@ def match_candidate_skills(
                 cand_map[key] = label
                 skill_evidence[label] = f"Matched: found '{evidence_span}' in resume text"
             else:
-                partial_span = find_partial_skill_evidence(resume_text, label, list(cand_map.values())) if resume_text or cand_map else None
+                partial_span = (
+                    find_partial_skill_evidence(resume_text, label, list(cand_map.values()))
+                    if (allow_partial and (resume_text or cand_map))
+                    else None
+                )
                 if partial_span:
                     partial_required.append(label)
                     requirement_statuses[label] = "Partial"
@@ -473,7 +776,7 @@ def match_candidate_skills(
     }
 
 
-# Functional supporting evidence cues (50% credit only when explicit skill is absent; never cross-credits distinct languages/frameworks)
+# Functional supporting evidence cues (kept for optional advisory inspection)
 PARTIAL_SKILL_CUES: Dict[str, List[str]] = {
     "responsive design": [
         "mobile-friendly", "mobile friendly", "media queries", "flexbox", "css grid",
@@ -510,23 +813,32 @@ def find_partial_skill_evidence(
     return None
 
 
+def _format_pct_label(value: float) -> str:
+    rounded = round(float(value), 2)
+    if rounded.is_integer():
+        return f"{int(rounded)}%"
+    return f"{rounded:.2f}".rstrip("0").rstrip(".") + "%"
+
+
 def calculate_weighted_job_match_score(
     required_weights: Dict[str, int],
     matched_skills: Sequence[str],
     partial_skills: Sequence[str],
     missing_skills: Sequence[str],
+    equal_weights: bool = True,
 ) -> Dict[str, Any]:
     """
-    Calculate Job Match Score purely from required JD skills and their importance weights:
-      - Matched requirement: 100% of weight
-      - Partial requirement: 50% of weight
-      - Missing requirement: 0% of weight
-      - All matched -> exactly 100%; any missing/partial -> strictly < 100%
+    Calculate Technical Job Match Score strictly from unique required technical skills:
+      - Equal-weight mode (default): Technical Job Match Score = (Matched Technical Skills / Total Required Technical Skills) * 100
+      - All matched -> exactly 100.0 ("100%"); any missing -> < 100.0 (e.g. 5/7 -> 71.43%)
       - Extra skills never inflate or penalize the score
-      - No required skills -> status='unable_to_calculate'
+      - Retains matched_critical_count (weight >= 3) for tie-breaking
+      - No required technical skills -> status='unable_to_calculate'
     """
     weight_by_key: Dict[str, int] = {}
     for skill, w in required_weights.items():
+        if is_professional_quality_or_expectation(skill):
+            continue
         key = canonical_skill_key(skill)
         if key:
             weight_by_key[key] = max(weight_by_key.get(key, 0), int(w) if int(w) in {1, 2, 3} else 2)
@@ -536,7 +848,7 @@ def calculate_weighted_job_match_score(
             "status": "unable_to_calculate",
             "display_score": None,
             "precise_score": None,
-            "display_label": "Unable to calculate — no required skills found.",
+            "display_label": "Unable to calculate — no technical skills found.",
             "earned_points": 0.0,
             "possible_points": 0.0,
             "matched_critical_count": 0,
@@ -547,36 +859,37 @@ def calculate_weighted_job_match_score(
         }
 
     matched_keys = {canonical_skill_key(s) for s in matched_skills if canonical_skill_key(s) in weight_by_key}
-    partial_keys = {canonical_skill_key(s) for s in partial_skills if canonical_skill_key(s) in weight_by_key} - matched_keys
+    partial_keys = (
+        {canonical_skill_key(s) for s in partial_skills if canonical_skill_key(s) in weight_by_key} - matched_keys
+        if not equal_weights
+        else set()
+    )
     missing_keys = set(weight_by_key.keys()) - matched_keys - partial_keys
 
-    possible_points = float(sum(weight_by_key.values()))
-    earned_points = 0.0
-    matched_critical_count = 0
-    for key, w in weight_by_key.items():
-        if key in matched_keys:
-            earned_points += w
-            if w >= 3:
-                matched_critical_count += 1
-        elif key in partial_keys:
-            earned_points += 0.5 * w
+    matched_critical_count = sum(1 for key in matched_keys if weight_by_key.get(key, 2) >= 3)
+    if equal_weights:
+        possible_points = float(len(weight_by_key))
+        earned_points = float(len(matched_keys))
+    else:
+        possible_points = float(sum(weight_by_key.values()))
+        earned_points = sum(weight_by_key[k] for k in matched_keys) + sum(0.5 * weight_by_key[k] for k in partial_keys)
 
     raw_pct = (earned_points / possible_points) * 100.0 if possible_points > 0 else 0.0
     precise_score = round(raw_pct, 2)
 
     all_matched = len(matched_keys) == len(weight_by_key) and not partial_keys and not missing_keys
     if all_matched:
-        display_score = 100
+        display_score = 100.0
         precise_score = 100.0
     else:
-        display_score = min(99, int(round(raw_pct)))
         precise_score = min(99.99, precise_score)
+        display_score = precise_score
 
     return {
         "status": "scored",
         "display_score": display_score,
         "precise_score": precise_score,
-        "display_label": f"{display_score}%",
+        "display_label": _format_pct_label(display_score),
         "earned_points": round(earned_points, 2),
         "possible_points": round(possible_points, 2),
         "matched_critical_count": matched_critical_count,

@@ -236,16 +236,17 @@
                 <th>Rank</th>
                 <th>Candidate</th>
                 <th>Predicted Role</th>
-                <th>Job Match Score</th>
+                <th>Technical Job Match Score</th>
                 <th>Matched Skills</th>
                 <th>Missing Skills</th>
-                <th>Experience</th>
+                <th>Extra Skills</th>
+                <th>Professional Qualities</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody id="resultsBody">
               <tr>
-                <td colspan="8" class="empty-cell">No screening run loaded yet. Start a screening from Dashboard.</td>
+                <td colspan="9" class="empty-cell">No screening run loaded yet. Start a screening from Dashboard.</td>
               </tr>
             </tbody>
           </table>
@@ -327,6 +328,8 @@
           <div>
             <h3 style="font-size: 1rem; margin-bottom: 10px;">Missing Skills</h3>
             <div id="detailMissingList"></div>
+            <h3 style="font-size: 1rem; margin: 16px 0 8px;">Professional Qualities (Evaluated Separately)</h3>
+            <div id="detailQualitiesList"></div>
           </div>
         </div>
 
@@ -962,14 +965,21 @@
       const filter = document.getElementById("filterInput").value.trim().toLowerCase();
       const alignFilter = document.getElementById("filterAlignment") ? document.getElementById("filterAlignment").value : "all";
 
+      function fmtMatchPct(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return "0%";
+        const rounded = Math.round(n * 100) / 100;
+        return Number.isInteger(rounded) ? `${rounded}%` : `${Number(rounded.toFixed(2))}%`;
+      }
+
       const scoredCandidates = candidates.filter((c) => typeof c.overall_score === "number" && c.job_match_status !== "unable_to_calculate");
       document.getElementById("kpiRankedSub").textContent = `${candidates.length} ranked (${skipped.length} skipped)`;
       document.getElementById("kpiAvgScore").textContent = scoredCandidates.length
-        ? `${Math.round(scoredCandidates.reduce((a, c) => a + c.overall_score, 0) / scoredCandidates.length)}%`
+        ? fmtMatchPct(scoredCandidates.reduce((a, c) => a + c.overall_score, 0) / scoredCandidates.length)
         : (candidates.length ? "N/A" : "—");
       document.getElementById("kpiTopScoreSub").textContent = scoredCandidates.length
-        ? `Top score: ${Math.round(scoredCandidates[0].overall_score)}%`
-        : "Top score: No required skills";
+        ? `Top technical score: ${fmtMatchPct(scoredCandidates[0].overall_score)}`
+        : "Top technical score: No technical skills";
       document.getElementById("kpiTopRole").textContent = candidates.length ? candidates[0].predicted_role : "—";
       document.getElementById("kpiBackendSub").textContent = `Backend: ${session.scoring_backend}`;
       const targetRoleNote = session.target_role && session.target_role !== "Not specified"
@@ -1006,18 +1016,26 @@
         .sort((a, b) => ((b.overall_score ?? -1) - (a.overall_score ?? -1)) || (a.rank - b.rank));
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map((c) => {
           const displayName = c.candidate_name && c.candidate_name !== "Not specified" ? c.candidate_name : c.candidate_id;
-          const expExtra = c.experience_years && c.experience_years !== "Not specified"
-            ? `${c.experience_level} (${c.experience_years})`
-            : c.experience_level;
           const alignLabel = c.role_alignment || "Not specified";
           const alignChipClass = alignLabel === "Aligned" ? "chip-match" : (alignLabel === "Partially Aligned" ? "chip-extra" : "chip-miss");
           const hasScore = typeof c.overall_score === "number" && c.job_match_status !== "unable_to_calculate";
-          const scoreLabel = hasScore ? `${Math.round(c.overall_score)}%` : (c.job_match_label || "Unable to calculate — no required skills found.");
+          const scoreLabel = hasScore ? (c.job_match_label || fmtMatchPct(c.overall_score)) : (c.job_match_label || "Unable to calculate — no technical skills found.");
           const scoreWidth = hasScore ? Math.min(100, Math.round(c.overall_score)) : 0;
+          const extraList = c.additional_skills || [];
+          const qualList = c.professional_qualities || [];
+          const foundQuals = qualList.filter((q) => q.status === "Found in Resume").map((q) => q.quality);
+          const partQuals = qualList.filter((q) => q.status === "Partially Supported").map((q) => q.quality);
+          const qualSummaryHtml = !qualList.length
+            ? '<span class="muted">None specified in JD</span>'
+            : `<div class="chip-list">${
+                foundQuals.length
+                  ? foundQuals.slice(0, 3).map((q) => `<span class="chip chip-match">${esc(q)}</span>`).join("")
+                  : (partQuals.length ? partQuals.slice(0, 2).map((q) => `<span class="chip chip-extra">${esc(q)} (Partial)</span>`).join("") : '<span class="muted">Not mentioned</span>')
+              }</div>`;
           return `
             <tr>
               <td><span class="rank-badge ${c.rank === 1 ? "rank-1" : ""}">${c.rank}</span></td>
@@ -1038,9 +1056,10 @@
                 <strong>${esc(scoreLabel)}</strong>
                 ${hasScore ? `<div class="score-bar"><div class="score-fill" style="width:${scoreWidth}%"></div></div>` : ""}
               </td>
-              <td><div class="chip-list">${c.matched_skills.length ? c.matched_skills.slice(0, 4).map((s) => `<span class="chip chip-match">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
-              <td><div class="chip-list">${c.missing_skills.length ? c.missing_skills.slice(0, 3).map((s) => `<span class="chip chip-miss">${esc(s)}</span>`).join("") : (hasScore ? '<span class="muted">None</span>' : '<span class="muted">—</span>')}</div></td>
-              <td>${esc(expExtra)}</td>
+              <td><div class="chip-list">${c.matched_skills.length ? c.matched_skills.slice(0, 5).map((s) => `<span class="chip chip-match">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
+              <td><div class="chip-list">${c.missing_skills.length ? c.missing_skills.slice(0, 4).map((s) => `<span class="chip chip-miss">${esc(s)}</span>`).join("") : (hasScore ? '<span class="muted">None</span>' : '<span class="muted">—</span>')}</div></td>
+              <td><div class="chip-list">${extraList.length ? extraList.slice(0, 4).map((s) => `<span class="chip chip-extra">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
+              <td>${qualSummaryHtml}</td>
               <td><button type="button" class="btn btn-primary btn-sm view-cand-btn" data-cid="${esc(c.candidate_id)}">View</button></td>
             </tr>`;
         }).join("");
@@ -1056,13 +1075,16 @@
       const evalBar = document.getElementById("evaluatedSkillsBar");
       const reqList = session.required_skills || [];
       const prefList = session.preferred_skills || [];
-      const reqWeights = session.requirement_weights || {};
-      if (reqList.length || prefList.length) {
+      const qualList = session.professional_qualities || [];
+      const expList = session.general_expectations || [];
+      if (reqList.length || prefList.length || qualList.length || expList.length) {
         evalBar.classList.remove("hidden");
         const sourceTag = session.requirements_inferred ? " (Inferred from JD)" : "";
-        const reqLabels = reqList.map((s) => reqWeights[s] ? `${s} (w:${reqWeights[s]})` : s);
-        const prefText = prefList.length ? ` | Preferred (${prefList.length}): ${prefList.join(", ")}` : "";
-        evalBar.textContent = `Evaluated Required Skills${sourceTag} (${reqList.length}): ${reqLabels.length ? reqLabels.join(", ") : "None detected"}${prefText}`;
+        const reqPart = `Technical Skills Evaluated${sourceTag} (${reqList.length}): ${reqList.length ? reqList.join(", ") : "None detected"}`;
+        const prefPart = prefList.length ? ` | Preferred Technical (${prefList.length}): ${prefList.join(", ")}` : "";
+        const qualPart = qualList.length ? ` | Professional Qualities (Not in Score): ${qualList.join(", ")}` : "";
+        const expPart = expList.length ? ` | General Expectations (Not in Score): ${expList.join(", ")}` : "";
+        evalBar.textContent = `${reqPart}${prefPart}${qualPart}${expPart}`;
       } else {
         evalBar.classList.add("hidden");
       }
@@ -1087,9 +1109,12 @@
       document.getElementById("detailRoleSub").textContent = `${c.predicted_role} · ${c.predicted_category}`;
       document.getElementById("detailRankBadge").textContent = `Rank #${c.rank}`;
       const hasDetailScore = typeof c.overall_score === "number" && c.job_match_status !== "unable_to_calculate";
+      const fmtDetailScore = hasDetailScore
+        ? (c.job_match_label || (Number.isInteger(Number(c.overall_score)) ? `${c.overall_score}%` : `${Number(Number(c.overall_score).toFixed(2))}%`))
+        : (c.job_match_label || "Unable to calculate — no technical skills found.");
       document.getElementById("detailMatchPct").textContent = hasDetailScore
-        ? `${Math.round(c.overall_score)}% Job Match`
-        : (c.job_match_label || "Unable to calculate — no required skills found.");
+        ? `${fmtDetailScore} Technical Match`
+        : fmtDetailScore;
       document.getElementById("detailSummaryText").textContent = c.score_explanation;
       const gapsWrap = document.getElementById("detailGapsWrap");
       if (gapsWrap) {
@@ -1133,10 +1158,20 @@
 
       document.getElementById("detailMissingList").innerHTML = (c.missing_skills || []).length
         ? c.missing_skills.map((s) => {
-            const wt = weightsMap[s] ? ` [w:${weightsMap[s]}]` : "";
-            return `<div class="skill-bullet"><span class="chip chip-miss">!</span><span>${esc(s)}${wt}</span></div>`;
+            return `<div class="skill-bullet"><span class="chip chip-miss">!</span><span>${esc(s)}</span></div>`;
           }).join("")
-        : '<p class="muted">No missing required skills.</p>';
+        : '<p class="muted">No missing required technical skills.</p>';
+
+      const qualBox = document.getElementById("detailQualitiesList");
+      if (qualBox) {
+        const quals = c.professional_qualities || [];
+        qualBox.innerHTML = quals.length
+          ? quals.map((q) => {
+              const cls = q.status === "Found in Resume" ? "chip-match" : (q.status === "Partially Supported" ? "chip-extra" : "chip-miss");
+              return `<div class="skill-bullet"><div><strong>${esc(q.quality)}:</strong> <span class="chip ${cls}">${esc(q.status)}</span><span class="muted" style="display:block; font-size:0.74rem;">${esc(q.evidence || "")}</span></div></div>`;
+            }).join("")
+          : '<p class="muted">No separate professional qualities listed in JD.</p>';
+      }
 
       const prefMatched = c.matched_preferred_skills || [];
       const prefMissing = c.missing_preferred_skills || [];
