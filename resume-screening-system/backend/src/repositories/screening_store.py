@@ -690,6 +690,27 @@ class ScreeningStore:
         with self._connect() as conn:
             conn.execute("UPDATE users SET password_hash = ? WHERE user_id = ?", (password_hash, user_id))
 
+    def update_pending_local_user(
+        self,
+        user_id: str,
+        *,
+        full_name: str,
+        password_hash: str,
+        role: str,
+        terms_accepted_at: str,
+    ) -> Optional[Dict[str, Any]]:
+        clean_name = full_name.strip()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE users
+                SET full_name = ?, username = ?, password_hash = ?, role = ?, terms_accepted_at = ?
+                WHERE user_id = ? AND email_verified = 0 AND auth_provider = 'local'
+                """,
+                (clean_name, clean_name, password_hash, role, terms_accepted_at, user_id),
+            )
+        return self.get_user_by_email((self.get_user_by_id(user_id) or {}).get("email", ""))
+
     def update_user_full_name(self, user_id: str, full_name: str) -> Optional[Dict[str, Any]]:
         clean = full_name.strip()
         with self._connect() as conn:

@@ -439,6 +439,15 @@ def _split_jd_sections(job_description: str) -> Dict[str, str]:
         r"^\s*\*{2}([A-Za-z][A-Za-z0-9 /&\-']{2,45}?)\*{2}\s*$"
     )
     md_header_re = re.compile(r"^\s*#{1,4}\s+(.+)$")
+    plain_headings = {
+        "job description", "about the role", "about", "overview",
+        "responsibilities", "key responsibilities", "role responsibilities", "duties",
+        "required skills", "required technical skills", "required qualifications",
+        "requirements", "technical skills", "skills required", "must-have skills", "qualifications",
+        "preferred skills", "preferred qualifications", "nice to have", "bonus skills", "optional skills",
+        "professional qualities", "soft skills", "personal qualities",
+        "general expectations", "expectations", "application requirements",
+    }
 
     for raw_line in lines:
         stripped = raw_line.strip()
@@ -452,6 +461,8 @@ def _split_jd_sections(job_description: str) -> Dict[str, str]:
             heading = m_md.group(1).strip().lower()
         elif m_bold:
             heading = m_bold.group(1).strip().lower()
+        elif stripped.lower() in plain_headings:
+            heading = stripped.lower()
         elif m_col and not stripped.startswith("-"):
             cand_head = m_col.group(1).strip().lower()
             if len(cand_head.split()) <= 5 and any(
@@ -629,6 +640,8 @@ def extract_experience_years_from_text(text: str) -> str:
 def extract_experience_from_text(text: str) -> str:
     if not text:
         return "Not specified"
+    if re.search(r"\b0\s*[-–—to]+\s*[12]\s*(?:years?|yrs?)\b", text, re.IGNORECASE):
+        return "Entry"
     m_years = re.search(
         r"(\d+)\s*\+?\s*(?:years?|yrs?)(?:\s+(?:of\s+)?(?:experience|exp\.?)|\b)",
         text,
@@ -863,7 +876,11 @@ class AIScreeningService:
         requirement_weights = infer_requirement_weights(weight_source, required_skills)
 
         req_qual = extract_qualification_from_text(required_text)
+        if req_qual == "Not specified" and sections["intro"]:
+            req_qual = extract_qualification_from_text(sections["intro"])
         req_exp = extract_experience_from_text(required_text)
+        if req_exp == "Not specified" and sections["intro"]:
+            req_exp = extract_experience_from_text(sections["intro"])
 
         warnings: List[str] = []
         if target_role == "Not specified":

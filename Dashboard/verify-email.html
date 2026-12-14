@@ -110,6 +110,12 @@
       }
     });
 
+    const prefillEmail = new URLSearchParams(window.location.search).get("email");
+    if (prefillEmail) {
+      const resendInput = document.getElementById("resendEmail");
+      if (resendInput) resendInput.value = prefillEmail;
+    }
+
     verifyTokenFromUrl();
   </script>
 </body>

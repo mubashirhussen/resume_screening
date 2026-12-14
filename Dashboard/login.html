@@ -146,6 +146,11 @@
 
     async function init() {
       const params = new URLSearchParams(window.location.search);
+      const prefillEmail = params.get("email");
+      if (prefillEmail) {
+        const emailInput = document.getElementById("email");
+        if (emailInput) emailInput.value = prefillEmail;
+      }
       const errParam = params.get("error");
       const errorMessages = {
         google_cancelled: "Google sign-in was cancelled.",
@@ -242,7 +247,14 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           if (res.status === 403) {
-            showBanner("warn", `${data.detail || "Email not verified."} Visit /verify-email to resend verification.`);
+            const el = document.getElementById("banner");
+            el.className = "banner warn";
+            el.textContent = `${data.detail || "Email not verified."} `;
+            const verifyLink = document.createElement("a");
+            verifyLink.href = `/verify-email?email=${encodeURIComponent(email)}`;
+            verifyLink.className = "auth-link";
+            verifyLink.textContent = "Resend verification email →";
+            el.appendChild(verifyLink);
           } else {
             showBanner("error", data.detail || `Sign in failed (HTTP ${res.status}).`);
           }

@@ -311,26 +311,42 @@ def register_account(payload: RegisterRequest, request: Request):
             ),
         )
 
-    existing = auth_store.get_user_by_email(clean_email)
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Unable to register with this email. Try signing in or resetting your password.",
-        )
-
-    user_id = uuid4().hex[:12]
     pw_hash = hash_password(payload.password)
     now_iso = datetime.now(timezone.utc).isoformat()
-    user = auth_store.create_user(
-        user_id=user_id,
-        full_name=payload.full_name.strip(),
-        email=clean_email,
-        password_hash=pw_hash,
-        role=payload.role,
-        email_verified=False,
-        auth_provider="local",
-        terms_accepted_at=now_iso,
-    )
+    existing = auth_store.get_user_by_email(clean_email)
+    is_new_user = existing is None
+    if existing:
+        if not existing["email_verified"] and existing.get("auth_provider") == "local":
+            user_id = existing["user_id"]
+            user = auth_store.update_pending_local_user(
+                user_id,
+                full_name=payload.full_name.strip(),
+                password_hash=pw_hash,
+                role=payload.role,
+                terms_accepted_at=now_iso,
+            ) or existing
+        elif existing.get("auth_provider") == "google" and not existing.get("password_hash"):
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="An account with this email already uses Google Sign-In. Click 'Continue with Google' above or reset your password to add a password.",
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="An account with this email already exists. Try signing in or resetting your password.",
+            )
+    else:
+        user_id = uuid4().hex[:12]
+        user = auth_store.create_user(
+            user_id=user_id,
+            full_name=payload.full_name.strip(),
+            email=clean_email,
+            password_hash=pw_hash,
+            role=payload.role,
+            email_verified=False,
+            auth_provider="local",
+            terms_accepted_at=now_iso,
+        )
 
     raw_token = generate_token(32)
     expires_at = (
@@ -344,10 +360,12 @@ def register_account(payload: RegisterRequest, request: Request):
             clean_email, user["full_name"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES
         )
     except EmailNotConfiguredError as exc:
-        auth_store.delete_user(user_id)
+        if is_new_user:
+            auth_store.delete_user(user_id)
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
     except Exception:
-        auth_store.delete_user(user_id)
+        if is_new_user:
+            auth_store.delete_user(user_id)
         logger.exception("SMTP delivery failed during registration")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
@@ -355,7 +373,11 @@ def register_account(payload: RegisterRequest, request: Request):
         )
 
     return {
-        "message": "Account created in pending state. Please verify your email using the link sent to your inbox.",
+        "message": (
+            "Account updated in pending state. Please verify your email using the fresh link sent to your inbox."
+            if not is_new_user
+            else "Account created in pending state. Please verify your email using the link sent to your inbox."
+        ),
         "email_verified": False,
         "verification_sent": True,
     }
@@ -516,7 +538,7 @@ def forgot_password(payload: EmailOnlyRequest, request: Request):
         )
 
     user = auth_store.get_user_by_email(clean_email)
-    if user and user["email_verified"]:
+    if user:
         raw_token = generate_token(32)
         expires_at = (
             datetime.now(timezone.utc) + timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES)
@@ -532,7 +554,7 @@ def forgot_password(payload: EmailOnlyRequest, request: Request):
             raise HTTPException(status_code=502, detail="Could not send password reset email.")
 
     return {
-        "message": "If an account with that verified email exists, a password reset link has been sent."
+        "message": "If an account with that email exists, a password reset and activation link has been sent."
     }
 
 
@@ -554,8 +576,9 @@ def reset_password(payload: ResetPasswordRequest, request: Request):
         )
 
     auth_store.update_password_hash(user_id, hash_password(payload.new_password))
+    auth_store.mark_email_verified(user_id)
     auth_store.revoke_all_user_sessions(user_id)
-    return {"reset": True, "message": "Password updated. Please sign in with your new password."}
+    return {"reset": True, "message": "Password updated and email confirmed. Please sign in with your new password."}
 
 
 @router.get("/google/login")

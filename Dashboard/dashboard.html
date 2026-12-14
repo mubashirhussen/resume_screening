@@ -239,14 +239,13 @@
                 <th>Technical Job Match Score</th>
                 <th>Matched Skills</th>
                 <th>Missing Skills</th>
-                <th>Extra Skills</th>
-                <th>Professional Qualities</th>
+                <th>Experience</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody id="resultsBody">
               <tr>
-                <td colspan="9" class="empty-cell">No screening run loaded yet. Start a screening from Dashboard.</td>
+                <td colspan="8" class="empty-cell">No screening run loaded yet. Start a screening from Dashboard.</td>
               </tr>
             </tbody>
           </table>
@@ -1016,26 +1015,18 @@
         .sort((a, b) => ((b.overall_score ?? -1) - (a.overall_score ?? -1)) || (a.rank - b.rank));
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${candidates.length ? "No candidates match the current filter." : "No readable resumes were ranked."}</td></tr>`;
       } else {
         tbody.innerHTML = filtered.map((c) => {
           const displayName = c.candidate_name && c.candidate_name !== "Not specified" ? c.candidate_name : c.candidate_id;
+          const expExtra = c.experience_years && c.experience_years !== "Not specified"
+            ? `${c.experience_level} (${c.experience_years})`
+            : c.experience_level;
           const alignLabel = c.role_alignment || "Not specified";
           const alignChipClass = alignLabel === "Aligned" ? "chip-match" : (alignLabel === "Partially Aligned" ? "chip-extra" : "chip-miss");
           const hasScore = typeof c.overall_score === "number" && c.job_match_status !== "unable_to_calculate";
           const scoreLabel = hasScore ? (c.job_match_label || fmtMatchPct(c.overall_score)) : (c.job_match_label || "Unable to calculate — no technical skills found.");
           const scoreWidth = hasScore ? Math.min(100, Math.round(c.overall_score)) : 0;
-          const extraList = c.additional_skills || [];
-          const qualList = c.professional_qualities || [];
-          const foundQuals = qualList.filter((q) => q.status === "Found in Resume").map((q) => q.quality);
-          const partQuals = qualList.filter((q) => q.status === "Partially Supported").map((q) => q.quality);
-          const qualSummaryHtml = !qualList.length
-            ? '<span class="muted">None specified in JD</span>'
-            : `<div class="chip-list">${
-                foundQuals.length
-                  ? foundQuals.slice(0, 3).map((q) => `<span class="chip chip-match">${esc(q)}</span>`).join("")
-                  : (partQuals.length ? partQuals.slice(0, 2).map((q) => `<span class="chip chip-extra">${esc(q)} (Partial)</span>`).join("") : '<span class="muted">Not mentioned</span>')
-              }</div>`;
           return `
             <tr>
               <td><span class="rank-badge ${c.rank === 1 ? "rank-1" : ""}">${c.rank}</span></td>
@@ -1058,8 +1049,7 @@
               </td>
               <td><div class="chip-list">${c.matched_skills.length ? c.matched_skills.slice(0, 5).map((s) => `<span class="chip chip-match">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
               <td><div class="chip-list">${c.missing_skills.length ? c.missing_skills.slice(0, 4).map((s) => `<span class="chip chip-miss">${esc(s)}</span>`).join("") : (hasScore ? '<span class="muted">None</span>' : '<span class="muted">—</span>')}</div></td>
-              <td><div class="chip-list">${extraList.length ? extraList.slice(0, 4).map((s) => `<span class="chip chip-extra">${esc(s)}</span>`).join("") : '<span class="muted">None</span>'}</div></td>
-              <td>${qualSummaryHtml}</td>
+              <td>${esc(expExtra)}</td>
               <td><button type="button" class="btn btn-primary btn-sm view-cand-btn" data-cid="${esc(c.candidate_id)}">View</button></td>
             </tr>`;
         }).join("");

@@ -142,6 +142,11 @@
       </button>
 
       <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
+      <div class="hidden" id="existingAccountActions" style="margin-top:10px; display:none; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button type="button" class="btn btn-secondary btn-sm" id="resendPendingBtn">Resend Verification Email</button>
+        <a class="auth-link" id="existingSignInLink" href="/login" style="font-size:0.86rem;">Sign In &rarr;</a>
+        <a class="auth-link" id="existingResetLink" href="/forgot-password" style="font-size:0.86rem;">Reset Password &rarr;</a>
+      </div>
 
       <p class="auth-footer">
         Already have an account? <a class="auth-link" href="/login">Sign In</a>
@@ -266,7 +271,26 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           showBanner("error", data.detail || `Registration failed (HTTP ${res.status}).`);
+          const actionsEl = document.getElementById("existingAccountActions");
+          if (actionsEl) {
+            if (res.status === 409) {
+              const q = `email=${encodeURIComponent(email)}`;
+              document.getElementById("existingSignInLink").href = `/login?${q}`;
+              document.getElementById("existingResetLink").href = `/forgot-password?${q}`;
+              actionsEl.classList.remove("hidden");
+              actionsEl.style.display = "flex";
+              actionsEl.dataset.email = email;
+            } else {
+              actionsEl.classList.add("hidden");
+              actionsEl.style.display = "none";
+            }
+          }
           return;
+        }
+        const actionsEl = document.getElementById("existingAccountActions");
+        if (actionsEl) {
+          actionsEl.classList.add("hidden");
+          actionsEl.style.display = "none";
         }
         showBanner("success", data.message || "Verification email sent. Check your inbox to activate your account.");
         document.getElementById("registerForm").reset();
@@ -275,6 +299,33 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "Create Account";
+      }
+    });
+
+    document.getElementById("resendPendingBtn").addEventListener("click", async () => {
+      const actionsEl = document.getElementById("existingAccountActions");
+      const email = (actionsEl && actionsEl.dataset.email) || document.getElementById("email").value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+      const resendBtn = document.getElementById("resendPendingBtn");
+      resendBtn.disabled = true;
+      resendBtn.textContent = "Sending...";
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/resend-verification`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner("error", data.detail || `Could not resend verification (HTTP ${res.status}).`);
+          return;
+        }
+        showBanner("success", data.message || "If this account is pending verification, a new verification link has been sent to your inbox.");
+      } catch (err) {
+        showBanner("error", `Request failed: ${err.message}`);
+      } finally {
+        resendBtn.disabled = false;
+        resendBtn.textContent = "Resend Verification Email";
       }
     });
 

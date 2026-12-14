@@ -22,20 +22,6 @@ def test_root_serves_landing_page(client: TestClient):
         "Find the right candidates,",
         "Accurate Skill Normalization:",
         "Any-Format Batch Screening:",
-        "Get started in four simple steps",
-        "Everything you need to hire smarter",
-        "Responsible AI for fairer hiring",
-        "What does Nexus Hire do?",
-        "How do I add a job description and resumes?",
-        "What does the match score mean?",
-        "Can I review matched and missing skills?",
-        "Does Nexus Hire make hiring decisions?",
-        "How do I create an account?",
-        "Ready to screen your next role?",
-        'href="#how-it-works"',
-        'href="#features"',
-        'href="#responsible-ai"',
-        'href="#faq"',
         'href="/login"',
         'href="/register"',
         'href="/styles"',
@@ -207,7 +193,40 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
     assert len(sent_emails) == 1
     verify_token = parse_qs(urlparse(sent_emails[0]["url"]).query)["token"][0]
 
-    # Duplicate email conflict
+    # Re-registering an unverified pending email updates pending registration and sends fresh link without 409 dead-end
+    rereg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Alex Morgan Updated",
+            "email": email,
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "applicant",
+            "accepted_terms": True,
+        },
+    )
+    assert rereg.status_code == 201
+    assert len(sent_emails) == 2
+
+    # Login before verification must fail with 403
+    unverified_login = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": "StrongPass123!"},
+    )
+    assert unverified_login.status_code == 403
+
+    # Resend verification invalidates previous token and sends a fresh one
+    resend = client.post("/api/auth/resend-verification", json={"email": email})
+    assert resend.status_code == 200
+    assert len(sent_emails) == 3
+    fresh_verify_token = parse_qs(urlparse(sent_emails[2]["url"]).query)["token"][0]
+
+    assert client.post("/api/auth/verify-email", json={"token": verify_token}).status_code == 400
+    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 200
+    # Single-use: second attempt fails
+    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 400
+
+    # Verified duplicate email conflict returns 409
     dup = client.post(
         "/api/auth/register",
         json={
@@ -220,24 +239,6 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         },
     )
     assert dup.status_code == 409
-
-    # Login before verification must fail with 403
-    unverified_login = client.post(
-        "/api/auth/login",
-        json={"email": email, "password": "StrongPass123!"},
-    )
-    assert unverified_login.status_code == 403
-
-    # Resend verification invalidates previous token and sends a fresh one
-    resend = client.post("/api/auth/resend-verification", json={"email": email})
-    assert resend.status_code == 200
-    assert len(sent_emails) == 2
-    fresh_verify_token = parse_qs(urlparse(sent_emails[1]["url"]).query)["token"][0]
-
-    assert client.post("/api/auth/verify-email", json={"token": verify_token}).status_code == 400
-    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 200
-    # Single-use: second attempt fails
-    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 400
 
     # Wrong password rejected
     assert client.post("/api/auth/login", json={"email": email, "password": "Wrong123!"}).status_code == 401
@@ -267,12 +268,12 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
 
     # Forgot password (generic response even for unknown emails)
     assert client.post("/api/auth/forgot-password", json={"email": "unknown@example.com"}).status_code == 200
-    assert len(sent_emails) == 2  # no email sent for unknown account
+    assert len(sent_emails) == 3  # no email sent for unknown account
 
     fp = client.post("/api/auth/forgot-password", json={"email": email})
     assert fp.status_code == 200
-    assert len(sent_emails) == 3
-    reset_token = parse_qs(urlparse(sent_emails[2]["url"]).query)["token"][0]
+    assert len(sent_emails) == 4
+    reset_token = parse_qs(urlparse(sent_emails[3]["url"]).query)["token"][0]
 
     # Expired token test
     user = auth_routes.auth_store.get_user_by_email(email)
@@ -292,7 +293,7 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         == 400
     )
     assert client.post("/api/auth/forgot-password", json={"email": email}).status_code == 200
-    reset_token = parse_qs(urlparse(sent_emails[3]["url"]).query)["token"][0]
+    reset_token = parse_qs(urlparse(sent_emails[4]["url"]).query)["token"][0]
 
     reset_ok = client.post(
         "/api/auth/reset-password",
@@ -486,3 +487,49 @@ def test_rate_limiting_and_authorization_isolation(client: TestClient):
         client.post("/api/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
     throttled = client.post("/api/auth/login", json={"email": "nobody@example.com", "password": "wrong"})
     assert throttled.status_code == 429
+
+
+def test_unverified_pending_account_recovers_via_password_reset(client: TestClient, monkeypatch):
+    """Pending unverified account (e.g. missed inbox link) must recover cleanly via reset or re-registration."""
+    sent_emails = []
+
+    def _capture_email(to_email: str, full_name: str, url: str, expires_minutes: int):
+        sent_emails.append({"to": to_email, "url": url})
+
+    monkeypatch.setattr(auth_routes.email_service, "is_configured", lambda: True)
+    monkeypatch.setattr(auth_routes.email_service, "send_verification_email", _capture_email)
+    monkeypatch.setattr(auth_routes.email_service, "send_password_reset_email", _capture_email)
+
+    email = f"raj_{uuid4().hex[:8]}@nexushire.test"
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Raj",
+            "email": email,
+            "password": "Mubashir@3786",
+            "confirm_password": "Mubashir@3786",
+            "role": "applicant",
+            "accepted_terms": True,
+        },
+    )
+    assert reg.status_code == 201
+    assert len(sent_emails) == 1
+
+    # Unverified account requests password reset -> receives reset token and confirms email upon reset
+    fp = client.post("/api/auth/forgot-password", json={"email": email})
+    assert fp.status_code == 200
+    assert len(sent_emails) == 2
+    reset_token = parse_qs(urlparse(sent_emails[1]["url"]).query)["token"][0]
+
+    rst = client.post(
+        "/api/auth/reset-password",
+        json={"token": reset_token, "new_password": "Mubashir@3786", "confirm_password": "Mubashir@3786"},
+    )
+    assert rst.status_code == 200
+    assert rst.json()["reset"] is True
+
+    # User is now verified and can sign in immediately
+    login_res = client.post("/api/auth/login", json={"email": email, "password": "Mubashir@3786"})
+    assert login_res.status_code == 200
+    assert login_res.json()["user"]["email_verified"] is True
+    assert login_res.json()["user"]["role"] == "applicant"

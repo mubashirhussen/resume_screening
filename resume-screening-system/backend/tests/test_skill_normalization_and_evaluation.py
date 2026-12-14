@@ -618,3 +618,31 @@ def test_intelligent_technical_skill_and_quality_separation():
     assert soft_ranked[0]["overall_score"] is None
     assert soft_ranked[0]["job_match_status"] == "unable_to_calculate"
     assert "Unable to calculate" in soft_ranked[0]["job_match_label"]
+
+
+def test_plain_heading_jd_splits_responsibilities_and_required_skills():
+    """Verify plain-text JD section headers without colons split cleanly (0-2 years -> Entry)."""
+    service = AIScreeningService(use_sentence_transformers=False)
+    jd = (
+        "Frontend Developer — Entry Level\n"
+        "Role: Frontend Developer\n"
+        "Experience: 0–2 years\n"
+        "Employment: Full-time\n\n"
+        "Job Description\n"
+        "We are looking for a Frontend Developer to create accessible, responsive web interfaces.\n\n"
+        "Responsibilities\n"
+        "- Follow accessibility, code quality, and version-control practices.\n\n"
+        "Required Skills\n"
+        "- Strong fundamentals in HTML, CSS, and JavaScript.\n"
+        "- Familiarity with React, components, props, and state.\n"
+        "- Understanding of responsive design and browser compatibility.\n"
+        "- Basic knowledge of REST APIs, Git, and debugging.\n"
+        "- Ability to work from UI designs or wireframes.\n"
+    )
+    parsed = service.parse_job_description(jd)
+    assert parsed["skills_source"] == "required_skills_section"
+    assert parsed["requirements_inferred"] is False
+    assert parsed["required_experience_level"] == "Entry"
+    assert "Debugging" in parsed["required_skills"]
+    assert "UI Designs / Wireframes" in parsed["required_skills"]
+    assert "Accessibility" not in parsed["required_skills"]
