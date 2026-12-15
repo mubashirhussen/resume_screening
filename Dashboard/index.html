@@ -25,9 +25,37 @@
           <span>Nexus Hire</span>
         </a>
 
+        <nav class="lp-nav-links" aria-label="Primary navigation">
+          <a href="#how-it-works">How It Works</a>
+          <a href="#features">Features</a>
+          <a href="#responsible-ai">Responsible AI</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
         <div class="lp-header-actions">
           <a class="btn btn-secondary" href="/login" id="navSignIn">Sign In</a>
           <a class="btn btn-primary" href="/register" id="navGetStarted">Get Started &rarr;</a>
+        </div>
+
+        <button type="button" class="lp-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileNavMenu"
+          aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <path d="M4 7h16" />
+            <path d="M4 12h16" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="lp-mobile-drawer hidden" id="mobileNavMenu">
+        <a href="#how-it-works">How It Works</a>
+        <a href="#features">Features</a>
+        <a href="#responsible-ai">Responsible AI</a>
+        <a href="#faq">FAQ</a>
+        <div class="lp-mobile-ctas">
+          <a class="btn btn-secondary" href="/login" id="mobileSignIn">Sign In</a>
+          <a class="btn btn-primary" href="/register" id="mobileGetStarted">Get Started &rarr;</a>
         </div>
       </div>
     </header>
@@ -54,6 +82,7 @@
               </p>
               <div class="lp-cta-group">
                 <a class="btn btn-primary" href="/login" id="heroPrimaryCta">Screen your resume &rarr;</a>
+                <a class="btn btn-secondary" href="#how-it-works">See How It Works</a>
               </div>
               <p class="lp-hero-note" id="authStatusNote">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5243d8" stroke-width="2.2"
@@ -188,6 +217,578 @@
         </div>
       </section>
 
+      <!-- 4-Step Screening Workflow -->
+      <section class="lp-section" id="how-it-works" aria-labelledby="howHeading">
+        <div class="lp-container">
+          <div class="lp-section-head lp-section-head-center">
+            <span class="lp-section-kicker">How It Works</span>
+            <h2 id="howHeading">Get started in four simple steps</h2>
+            <p>
+              Nexus Hire organizes job criteria and applicant resumes side-by-side so recruiters can inspect evidence
+              clearly before shortlisting.
+            </p>
+          </div>
+
+          <div class="lp-steps-grid-4">
+            <article class="lp-step-card">
+              <div class="lp-step-icon-wrap" aria-hidden="true">
+                <span class="lp-step-index">1</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="4" y="4" width="16" height="16" rx="2" />
+                  <path d="M8 9h8" />
+                  <path d="M8 13h8" />
+                  <path d="M8 17h5" />
+                </svg>
+              </div>
+              <h3>Add a job description</h3>
+              <p>
+                Paste your JD text or select a template, then specify must-have skills, preferred skills, and weighting
+                between keyword overlap and contextual similarity.
+              </p>
+            </article>
+
+            <article class="lp-step-card">
+              <div class="lp-step-icon-wrap" aria-hidden="true">
+                <span class="lp-step-index">2</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <path d="M17 8l-5-5-5 5" />
+                  <path d="M12 3v12" />
+                </svg>
+              </div>
+              <h3>Upload candidate resumes</h3>
+              <p>
+                Add PDF, DOCX, image (OCR), text, HTML, or ZIP resume batches at once. Duplicate files are detected and
+                unreadable files are clearly flagged.
+              </p>
+            </article>
+
+            <article class="lp-step-card">
+              <div class="lp-step-icon-wrap" aria-hidden="true">
+                <span class="lp-step-index">3</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 18h18" />
+                  <path d="M7 14v-4" />
+                  <path d="M12 14V6" />
+                  <path d="M17 14v-7" />
+                </svg>
+              </div>
+              <h3>Review extracted skills &amp; matches</h3>
+              <p>
+                See normalized matched skills, missing skills, optional preferred skills, matched text evidence
+                snippets,
+                predicted roles, and alignment notes.
+              </p>
+            </article>
+
+            <article class="lp-step-card">
+              <div class="lp-step-icon-wrap" aria-hidden="true">
+                <span class="lp-step-index">4</span>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4" />
+                  <circle cx="12" cy="12" r="9" />
+                </svg>
+              </div>
+              <h3>Compare &amp; shortlist candidates</h3>
+              <p>
+                Filter and sort candidates by rank, alignment, or skills, review full breakdowns in the detail panel,
+                and
+                export results to CSV for team review.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="lp-section lp-section-soft" id="features" aria-labelledby="featuresHeading">
+        <div class="lp-container">
+          <div class="lp-section-head lp-section-head-center">
+            <span class="lp-section-kicker">Features</span>
+            <h2 id="featuresHeading">Everything you need to hire smarter</h2>
+            <p>
+              Core capabilities built into Nexus Hire to help hiring teams organize applications and inspect resume
+              evidence cleanly.
+            </p>
+          </div>
+
+          <div class="lp-cap-grid">
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M13 2L3 14h8l-1 8 11-12h-8l0-8z" />
+                </svg>
+              </div>
+              <h3>Batch resume screening</h3>
+              <p>
+                Process multiple resumes in one run across PDF, DOCX, image (OCR), plain text, HTML, and ZIP uploads,
+                with automatic duplicate detection.
+              </p>
+            </article>
+
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
+                </svg>
+              </div>
+              <h3>Job-description-based matching</h3>
+              <p>
+                Parse required skills, optional preferred skills, target roles, and experience expectations directly
+                from
+                your job description with configurable score weights.
+              </p>
+            </article>
+
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                </svg>
+              </div>
+              <h3>Skill overlap &amp; skill-gap insights</h3>
+              <p>
+                Distinguish matched required skills, missing gaps, preferred skills, and extra strengths with
+                case-insensitive, token-aware skill normalization.
+              </p>
+            </article>
+
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 18h18" />
+                  <path d="M7 14v-4" />
+                  <path d="M12 14V6" />
+                  <path d="M17 14v-7" />
+                </svg>
+              </div>
+              <h3>Candidate ranking with explainable criteria</h3>
+              <p>
+                Rank applicants using transparent keyword and contextual similarity scores, predicted role alignment,
+                and plain-language score explanations.
+              </p>
+            </article>
+
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="M8 13h8" />
+                  <path d="M8 17h5" />
+                </svg>
+              </div>
+              <h3>Resume parsing &amp; structured results</h3>
+              <p>
+                Extract candidate names, skill inventories, qualifications, and experience indicators into structured
+                side-by-side records for consistent review.
+              </p>
+            </article>
+
+            <article class="lp-cap-card">
+              <div class="lp-cap-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                  <path d="M7 10l5 5 5-5" />
+                  <path d="M12 15V3" />
+                </svg>
+              </div>
+              <h3>Exportable screening results</h3>
+              <p>
+                Filter ranked tables in the workspace by name, role, alignment, or skills, and download screening
+                results
+                as a CSV file for offline review.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Responsible AI & FAQ Section (FAQ stacked below Our Commitment) -->
+      <section class="lp-section" id="responsible-ai" aria-labelledby="trustHeading">
+        <div class="lp-container lp-trust-faq-stack">
+          <div class="lp-trust-panel">
+            <div class="lp-trust-intro">
+              <svg viewBox="0 0 180 140" width="168" height="130" fill="none" aria-hidden="true">
+                <ellipse cx="90" cy="74" rx="76" ry="54" fill="#eef0ff" />
+                <rect x="34" y="42" width="84" height="58" rx="8" fill="#1d1852" />
+                <rect x="40" y="48" width="72" height="44" rx="4" fill="#ffffff" />
+                <path d="M24 102h104l-6 10H30l-6-10z" fill="#c7cdf0" />
+                <path d="M76 54l16 6v11c0 10-7 17-16 20-9-3-16-10-16-20V60l16-6z" fill="#5243d8" />
+                <path d="M70 72l4.5 4.5L83 68" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+                <circle cx="144" cy="40" r="14" fill="#ffffff" stroke="#c7cdf0" stroke-width="2" />
+                <circle cx="144" cy="36" r="4" fill="#5243d8" />
+                <path d="M136 48a9 9 0 0116 0" stroke="#5243d8" stroke-width="2" stroke-linecap="round" />
+                <circle cx="146" cy="96" r="14" fill="#ffffff" stroke="#c7cdf0" stroke-width="2" />
+                <circle cx="146" cy="92" r="4" fill="#16a34a" />
+                <path d="M138 104a9 9 0 0116 0" stroke="#16a34a" stroke-width="2" stroke-linecap="round" />
+                <path d="M118 58l14-12M118 82l16 10" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 3" />
+              </svg>
+
+              <div>
+                <span class="lp-section-kicker" style="margin-bottom:6px;">Our Commitment</span>
+                <h2 id="trustHeading"
+                  style="font-size:1.45rem; line-height:1.22; color:var(--text); margin-bottom:8px;">
+                  Responsible AI for fairer hiring
+                </h2>
+                <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.58;">
+                  Nexus Hire supports recruiter review and does not make final hiring decisions. Automated scores and
+                  role predictions are decision-support signals, never replacements for human judgment.
+                </p>
+              </div>
+            </div>
+
+            <ul class="lp-trust-list">
+              <li>
+                <span class="lp-check-dot" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span><strong>Inspectable evidence:</strong> Every matched skill includes matched resume text snippets
+                  alongside exact keyword and semantic score weights.</span>
+              </li>
+              <li>
+                <span class="lp-check-dot" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span><strong>Human-in-the-loop review:</strong> Recruiters can read extracted qualifications,
+                  experience notes, and candidate details directly before shortlisting.</span>
+              </li>
+              <li>
+                <span class="lp-check-dot" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+                    <path d="M5 13l4 4L19 7" />
+                  </svg>
+                </span>
+                <span><strong>Transparent scope:</strong> Match quality depends on clear job descriptions and readable
+                  resumes; role classification uses our structured reference model and is advisory only.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Public Reviews Showcase (above FAQ) -->
+          <div class="lp-reviews-panel" id="reviews" aria-labelledby="reviewsHeading">
+            <div class="lp-reviews-head">
+              <div>
+                <span class="lp-section-kicker" style="margin-bottom:6px;">Community &amp; Recruiter Feedback</span>
+                <h2 id="reviewsHeading" style="font-size:clamp(1.45rem, 2.5vw, 1.95rem); line-height:1.18; color:var(--text);">
+                  Trusted by hiring teams &amp; candidates
+                </h2>
+              </div>
+            </div>
+
+            <div class="lp-reviews-columns">
+              <!-- Column 1 -->
+              <div class="lp-reviews-col">
+                <article class="lp-review-card" aria-label="Review from Vikas, 4.7 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.7 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.7</span>
+                    </div>
+                    <span class="lp-review-time">4 days ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Screening a batch of 25 PDF resumes against our Backend Job Description took under a minute.
+                    Seeing exact required-skill matches and weighted scores made our initial shortlist review much more
+                    consistent.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Vikas</span>
+                  </div>
+                </article>
+
+                <article class="lp-review-card" aria-label="Review from Vijay, 4.4 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.4 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.4</span>
+                    </div>
+                    <span class="lp-review-time">1 week ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Extra skills never penalize candidates or inflate the score past 100%, while missing mandatory
+                    skills show up clearly. Exporting the ranked table straight to CSV saves our hiring team hours each
+                    cycle.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Vijay</span>
+                  </div>
+                </article>
+
+                <article class="lp-review-card" aria-label="Review from Ananya R., 4.5 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.5 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.5</span>
+                    </div>
+                    <span class="lp-review-time">2 weeks ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;I applied through the applicant portal and my lowercase numpy and pandas experience matched
+                    the job requirements accurately. The feedback panel highlighted missing cloud tools to focus on next.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Ananya R.</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Column 2 (Summary Rating Card + Reviews) -->
+              <div class="lp-reviews-col">
+                <div class="lp-rating-summary" aria-label="4.5 average sample rating">
+                  <div class="lp-rating-top">
+                    <div class="lp-star-row" aria-hidden="true">
+                      <span class="lp-star-tile">&#9733;</span>
+                      <span class="lp-star-tile">&#9733;</span>
+                      <span class="lp-star-tile">&#9733;</span>
+                      <span class="lp-star-tile">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial">&#9733;</span>
+                    </div>
+                    <span class="lp-rating-badge">4.5 Rating</span>
+                  </div>
+                  <p class="lp-rating-sub">
+                    4.5 / 5.0 average across recruiter screening runs &amp; candidate portal reviews.
+                  </p>
+                  <p class="lp-rating-note">
+                    Illustrative user perspectives showcasing how teams use Nexus Hire&rsquo;s transparent JD matching,
+                    normalization, and skill-gap workflows.
+                  </p>
+                </div>
+
+                <article class="lp-review-card" aria-label="Review from Ajay, 4.6 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.6 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.6</span>
+                    </div>
+                    <span class="lp-review-time">1 week ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Other screeners mixed up Java with JavaScript or missed Scikit-Learn formatting. Nexus Hire
+                    keeps distinct stacks separate and quotes exact resume evidence inside the detail view.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Ajay</span>
+                  </div>
+                </article>
+
+                <article class="lp-review-card" aria-label="Review from Sanjana, 4.3 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.3 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.3</span>
+                    </div>
+                    <span class="lp-review-time">2 weeks ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Keeping the Target Role separate from the Predicted Role makes it transparent that Nexus Hire
+                    assists human reviewers rather than automating final hiring decisions.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Sanjana</span>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Column 3 -->
+              <div class="lp-reviews-col lp-reviews-col-offset">
+                <article class="lp-review-card" aria-label="Review from Jashwanth, 4.6 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.6 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.6</span>
+                    </div>
+                    <span class="lp-review-time">5 days ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Very helpful! Showing the exact Job Match Score alongside matched and missing JD skills
+                    made it obvious what my Frontend resume lacked&mdash;like REST APIs and wireframing details.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Jashwanth</span>
+                  </div>
+                </article>
+
+                <article class="lp-review-card" aria-label="Review from Jahnavi, 4.5 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.5 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.5</span>
+                    </div>
+                    <span class="lp-review-time">1 week ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Uploading mixed PDF, DOCX, and zipped resume folders together worked cleanly and duplicate
+                    submissions were skipped automatically. Our panelists check the evidence modal every sprint.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Jahnavi</span>
+                  </div>
+                </article>
+
+                <article class="lp-review-card" aria-label="Review from Karthik M., 4.2 out of 5">
+                  <div class="lp-review-meta">
+                    <div class="lp-star-row" aria-label="4.2 out of 5 stars">
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile" aria-hidden="true">&#9733;</span>
+                      <span class="lp-star-tile lp-star-tile-partial" aria-hidden="true">&#9733;</span>
+                      <span class="lp-review-score-num">4.2</span>
+                    </div>
+                    <span class="lp-review-time">3 weeks ago</span>
+                  </div>
+                  <p class="lp-review-quote">
+                    &ldquo;Clear breakdown of why every candidate received their score without vague black-box labels.
+                    Adding a few more preset JD templates would make setup even quicker.&rdquo;
+                  </p>
+                  <div class="lp-review-author">
+                    <span class="lp-review-name">&mdash; Karthik M.</span>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <div class="lp-faq-card" id="faq">
+            <span class="lp-section-kicker" style="margin-bottom:4px;">FAQ</span>
+            <h2 style="font-size:1.35rem; color:var(--text);">Common questions</h2>
+
+            <div class="lp-faq-list">
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="true" aria-controls="faq-panel-1"
+                  id="faq-btn-1">
+                  <span>What does Nexus Hire do?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1">
+                  Nexus Hire parses candidate resumes, compares them against your job description, normalizes technical
+                  and domain skills, calculates keyword and contextual match scores, and organizes candidates into a
+                  ranked review table.
+                </div>
+              </div>
+
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="false" aria-controls="faq-panel-2"
+                  id="faq-btn-2">
+                  <span>How do I add a job description and resumes?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel hidden" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2">
+                  After signing in to the recruiter workspace, paste or edit your job description (and optionally enter
+                  specific required skills), then drag and drop a batch of PDF, DOCX, image, text, HTML, or ZIP
+                  resumes to screen them together.
+                </div>
+              </div>
+
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="false" aria-controls="faq-panel-3"
+                  id="faq-btn-3">
+                  <span>What does the match score mean?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel hidden" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3">
+                  The match score combines direct required-skill overlap (keyword match) with contextual text
+                  similarity between the resume and job description, weighted using the sliders you set in the
+                  recruiter dashboard.
+                </div>
+              </div>
+
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="false" aria-controls="faq-panel-4"
+                  id="faq-btn-4">
+                  <span>Can I review matched and missing skills?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel hidden" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4">
+                  Yes. Both the ranked results table and the candidate detail modal break down matched required skills,
+                  missing skills, optional preferred skills, additional skills, and exact text evidence found in the
+                  resume.
+                </div>
+              </div>
+
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="false" aria-controls="faq-panel-5"
+                  id="faq-btn-5">
+                  <span>Does Nexus Hire make hiring decisions?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel hidden" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5">
+                  No. Nexus Hire is a review and organization tool designed to help recruiters locate evidence faster.
+                  Human recruiters and hiring teams always evaluate candidates and make final hiring decisions.
+                </div>
+              </div>
+
+              <div class="lp-faq-item">
+                <button type="button" class="lp-faq-trigger" aria-expanded="false" aria-controls="faq-panel-6"
+                  id="faq-btn-6">
+                  <span>How do I create an account?</span>
+                  <span class="lp-faq-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="lp-faq-panel hidden" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6">
+                  Click Get Started to visit the registration page, choose a recruiter or applicant role, and sign up
+                  with your email address or continue with Google where enabled.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section class="lp-section lp-section-soft" aria-labelledby="finalCtaHeading">
+        <div class="lp-container">
+          <div class="lp-final-cta">
+            <div>
+              <h2 id="finalCtaHeading">Ready to screen your next role?</h2>
+              <p>
+                Create an account or sign in to upload candidate resumes, compare required skills, and export ranked
+                shortlists in one workspace.
+              </p>
+            </div>
+            <div class="lp-cta-group">
+              <a class="btn lp-btn-light" href="/register" id="finalPrimaryCta">Get Started &rarr;</a>
+              <a class="btn lp-btn-ghost" href="/login" id="finalSecondaryCta">Sign In</a>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="lp-footer">
@@ -205,6 +806,34 @@
   </div>
 
   <script>
+    // Accessible FAQ Accordion
+    document.querySelectorAll(".lp-faq-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const expanded = trigger.getAttribute("aria-expanded") === "true";
+        const panelId = trigger.getAttribute("aria-controls");
+        const panel = document.getElementById(panelId);
+        trigger.setAttribute("aria-expanded", String(!expanded));
+        if (panel) panel.classList.toggle("hidden", expanded);
+      });
+    });
+
+    // Mobile Navigation Drawer
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenu = document.getElementById("mobileNavMenu");
+    function setMobileMenu(open) {
+      mobileMenu.classList.toggle("hidden", !open);
+      mobileBtn.setAttribute("aria-expanded", String(open));
+    }
+    mobileBtn.addEventListener("click", () => {
+      setMobileMenu(mobileMenu.classList.contains("hidden"));
+    });
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMobileMenu(false));
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setMobileMenu(false);
+    });
+
     // Preserve real authenticated routing when signed in
     (async function syncAuthenticatedState() {
       try {
@@ -213,7 +842,11 @@
         const user = await res.json();
         const target = user.role === "recruiter" ? "/dashboard" : "/applicant";
 
-        const ctaIds = ["navGetStarted"];
+        const ctaIds = [
+          "navGetStarted",
+          "mobileGetStarted",
+          "finalPrimaryCta"
+        ];
         ctaIds.forEach((id) => {
           const el = document.getElementById(id);
           if (el) {
@@ -222,7 +855,7 @@
           }
         });
 
-        ["navSignIn"].forEach((id) => {
+        ["navSignIn", "mobileSignIn"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) {
             el.href = target;

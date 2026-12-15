@@ -170,7 +170,13 @@
         const emailInput = document.getElementById("email");
         if (emailInput) emailInput.value = prefillEmail;
       }
+      const prefillRole = params.get("role");
+      if (prefillRole === "applicant" || prefillRole === "recruiter") {
+        const roleEl = document.getElementById("accountRole");
+        if (roleEl) roleEl.value = prefillRole;
+      }
       const errParam = params.get("error");
+      const expectedRole = params.get("expected") === "applicant" ? "Job Applicant" : "Recruiter";
       const errorMessages = {
         google_cancelled: "Google sign-in was cancelled.",
         google_invalid_state: "Google sign-in could not be verified (invalid state). Please try again.",
@@ -181,6 +187,7 @@
         google_invalid_issuer: "Google token issuer verification failed.",
         google_invalid_nonce: "Google security nonce validation failed. Please try again.",
         google_unverified_email: "Your Google account email is not verified.",
+        google_role_mismatch: `This Google account is registered as a ${expectedRole}. Select '${expectedRole}' under Account Type or sign in with a separate email.`,
         account_conflict: "An existing account conflicts with this Google identity."
       };
       if (params.get("verified") === "1") {
@@ -206,10 +213,15 @@
 
       try {
         const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
-        if (meRes.ok) {
+        if (meRes.ok && !errParam && !prefillRole) {
           const user = await meRes.json();
-          window.location.href = user.role === "recruiter" ? "/dashboard" : "/applicant";
-          return;
+          const roleLabel = user.role === "recruiter" ? "Recruiter Dashboard" : "Job Applicant Portal";
+          const target = user.role === "recruiter" ? "/dashboard" : "/applicant";
+          const b = document.getElementById("banner");
+          if (b && !b.textContent) {
+            b.className = "banner info";
+            b.innerHTML = `Signed in as <strong>${user.email}</strong>. <a class="auth-link" href="${target}">Open ${roleLabel} &rarr;</a>`;
+          }
         }
       } catch (_) {}
 
@@ -234,7 +246,7 @@
       }
       const remember = document.getElementById("rememberMe").checked;
       const role = document.getElementById("accountRole").value;
-      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(role)}&remember_me=${remember}`;
+      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(role)}&mode=login&remember_me=${remember}`;
     });
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {

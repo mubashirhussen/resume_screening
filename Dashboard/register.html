@@ -310,7 +310,7 @@
     const TERMS_VERSION = "2026-12-15";
 
     function resolveLockedRole() {
-      const path = window.location.pathname.toLowerCase();
+      const path = window.location.pathname.replace(/\/+$/, "").toLowerCase();
       if (path.endsWith("/applicant")) return "applicant";
       if (path.endsWith("/recruiter")) return "recruiter";
       const qRole = new URLSearchParams(window.location.search).get("role");
@@ -441,7 +441,7 @@
         showBanner("warn", "Google Sign-In is not configured on this server.");
         return;
       }
-      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(lockedRole)}`;
+      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(lockedRole)}&mode=register`;
     });
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {

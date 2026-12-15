@@ -359,6 +359,28 @@
       return m ? decodeURIComponent(m[1]) : "";
     }
 
+    async function apiFetch(url, options = {}) {
+      const opts = { credentials: "include", ...options };
+      let res = await fetch(url, opts);
+      if (res.status === 401) {
+        try {
+          const refreshRes = await fetch(`${API_BASE}/api/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+          });
+          if (refreshRes.ok) {
+            const nextHeaders = { ...(opts.headers || {}) };
+            if (nextHeaders["X-CSRF-Token"] !== undefined || (opts.method && opts.method !== "GET")) {
+              nextHeaders["X-CSRF-Token"] = getCookie("nexus_csrf");
+            }
+            res = await fetch(url, { ...opts, headers: nextHeaders });
+          }
+        } catch (_) {}
+      }
+      return res;
+    }
+
     function escapeHtml(text) {
       const div = document.createElement("div");
       div.textContent = text == null ? "" : String(text);
@@ -713,7 +735,7 @@
 
     async function initApplicantPortal() {
       try {
-        const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
+        const meRes = await apiFetch(`${API_BASE}/api/auth/me`);
         if (!meRes.ok) {
           window.location.href = "/login";
           return;
@@ -770,9 +792,8 @@
       btn.disabled = true;
       btn.textContent = "Submitting...";
       try {
-        const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(activeJobForModal.posting_id)}/apply`, {
+        const res = await apiFetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(activeJobForModal.posting_id)}/apply`, {
           method: "POST",
-          credentials: "include",
           headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
           body: fd
         });

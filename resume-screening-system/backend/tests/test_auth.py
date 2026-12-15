@@ -433,6 +433,30 @@ def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient,
     assert replay.status_code == 302
     assert "error=google_invalid_state" in replay.headers["location"]
 
+    # Selecting Applicant role with Google Sign-In for an existing Recruiter email must NOT redirect to /dashboard
+    mismatch_start = client.get("/api/auth/google/login?role=applicant&mode=login", follow_redirects=False)
+    assert mismatch_start.status_code == 302
+    mismatch_qs = parse_qs(urlparse(mismatch_start.headers["location"]).query)
+    monkeypatch.setattr(
+        auth_routes.google_id_token,
+        "verify_oauth2_token",
+        lambda tok, req, aud: {
+            "iss": "https://accounts.google.com",
+            "aud": aud,
+            "sub": "google-sub-12345",
+            "email": google_email,
+            "email_verified": True,
+            "name": "Google Recruiter",
+            "nonce": mismatch_qs["nonce"][0],
+        },
+    )
+    mismatch_cb = client.get(
+        f"/api/auth/google/callback?code=valid_code&state={mismatch_qs['state'][0]}",
+        follow_redirects=False,
+    )
+    assert mismatch_cb.status_code == 302
+    assert "error=google_role_mismatch" in mismatch_cb.headers["location"]
+
 
 def test_rate_limiting_and_authorization_isolation(client: TestClient):
     # Unauthenticated private route rejected

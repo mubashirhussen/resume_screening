@@ -498,20 +498,16 @@
               <textarea id="pjPrefQuals" style="min-height:90px;" placeholder="Nice-to-have background or experience..."></textarea>
             </div>
             <div class="field-group">
-              <label for="pjReqSkills">Skills Required (comma-separated) *</label>
+              <label for="pjReqSkills">Skills Required *</label>
               <input id="pjReqSkills" type="text" required placeholder="HTML, CSS, JavaScript, React, REST APIs, Git" />
             </div>
             <div class="field-group">
-              <label for="pjPrefSkills">Preferred Skills (comma-separated)</label>
+              <label for="pjPrefSkills">Preferred Skills</label>
               <input id="pjPrefSkills" type="text" placeholder="TypeScript, Next.js, Tailwind CSS" />
             </div>
-            <div class="field-group">
+            <div class="field-group" style="grid-column: 1 / -1;">
               <label for="pjSalary">Salary Range (optional)</label>
               <input id="pjSalary" type="text" placeholder="e.g. $85,000 - $110,000 / year" />
-            </div>
-            <div class="field-group">
-              <label for="pjBenefits">Benefits (optional)</label>
-              <input id="pjBenefits" type="text" placeholder="Health insurance, flexible hours, learning budget" />
             </div>
           </div>
 
@@ -522,20 +518,12 @@
               <input id="pjWebsite" type="url" placeholder="https://company.com" />
             </div>
             <div class="field-group">
-              <label for="pjApplyUrl">External Application URL (leave blank for Nexus Hire applications)</label>
-              <input id="pjApplyUrl" type="url" placeholder="https://careers.company.com/apply/123" />
-            </div>
-            <div class="field-group">
               <label for="pjDeadline">Application Deadline *</label>
               <input id="pjDeadline" type="date" required />
             </div>
             <div class="field-group">
               <label for="pjContactEmail">Recruiter Contact Email *</label>
               <input id="pjContactEmail" type="email" required placeholder="hiring@company.com" />
-            </div>
-            <div class="field-group" style="grid-column: span 2;">
-              <label for="pjInstructions">Additional Application Instructions</label>
-              <input id="pjInstructions" type="text" placeholder="Any portfolio or interview prep notes for candidates" />
             </div>
           </div>
 
@@ -927,6 +915,28 @@
       return m ? decodeURIComponent(m[2]) : "";
     }
 
+    async function apiFetch(url, options = {}) {
+      const opts = { credentials: "include", ...options };
+      let res = await fetch(url, opts);
+      if (res.status === 401) {
+        try {
+          const refreshRes = await fetch(`${API_BASE}/api/auth/refresh`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+          });
+          if (refreshRes.ok) {
+            const nextHeaders = { ...(opts.headers || {}) };
+            if (nextHeaders["X-CSRF-Token"] !== undefined || (opts.method && opts.method !== "GET")) {
+              nextHeaders["X-CSRF-Token"] = getCookie("nexus_csrf");
+            }
+            res = await fetch(url, { ...opts, headers: nextHeaders });
+          }
+        } catch (_) {}
+      }
+      return res;
+    }
+
     function initials(name) {
       const parts = String(name || "NH").trim().split(/\s+/).filter(Boolean);
       if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -1028,7 +1038,7 @@
 
     async function ensureAuthenticatedRecruiter() {
       try {
-        const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+        const res = await apiFetch(`${API_BASE}/api/profile`);
         if (res.status === 401) {
           window.location.href = "/login";
           return;
@@ -1734,12 +1744,12 @@
         required_skills: reqSkillsRaw ? reqSkillsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
         preferred_skills: prefSkillsRaw ? prefSkillsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [],
         salary_range: document.getElementById("pjSalary").value.trim(),
-        benefits: document.getElementById("pjBenefits").value.trim(),
+        benefits: "",
         company_website: document.getElementById("pjWebsite").value.trim(),
-        apply_url: document.getElementById("pjApplyUrl").value.trim(),
+        apply_url: "",
         application_deadline: document.getElementById("pjDeadline").value.trim(),
         contact_email: document.getElementById("pjContactEmail").value.trim(),
-        additional_instructions: document.getElementById("pjInstructions").value.trim(),
+        additional_instructions: "",
         status: targetStatus
       };
     }
@@ -1776,12 +1786,15 @@
       const url = editingId ? `${API_BASE}/api/portal/jobs/${encodeURIComponent(editingId)}` : `${API_BASE}/api/portal/jobs`;
       const method = editingId ? "PATCH" : "POST";
       setBanner("postJobFeedback", "info", editingId ? "Updating job posting..." : "Saving job posting...");
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method,
-        credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
         body: JSON.stringify(payload)
       });
+      if (res.status === 401) {
+        setBanner("postJobFeedback", "error", "Your session expired. Please sign in again to publish.");
+        return;
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setBanner("postJobFeedback", "error", data.detail || "Could not save job posting.");
@@ -1809,7 +1822,6 @@
         <h3>Required Skills</h3>
         <p>${esc((p.required_skills || []).join(", ") || "—")}</p>
         ${p.preferred_skills.length ? `<h3>Preferred Skills</h3><p>${esc(p.preferred_skills.join(", "))}</p>` : ""}
-        ${p.benefits ? `<h3>Benefits</h3><p>${esc(p.benefits)}</p>` : ""}
         <p><strong>Deadline:</strong> ${esc(p.application_deadline || "Not set")} &middot; <strong>Contact:</strong> ${esc(p.contact_email || "—")}</p>
       `;
       document.getElementById("jobPreviewModal").classList.remove("hidden");
@@ -1839,12 +1851,9 @@
       document.getElementById("pjReqSkills").value = (job.required_skills || []).join(", ");
       document.getElementById("pjPrefSkills").value = (job.preferred_skills || []).join(", ");
       document.getElementById("pjSalary").value = job.salary_range || "";
-      document.getElementById("pjBenefits").value = job.benefits || "";
       document.getElementById("pjWebsite").value = job.company_website || "";
-      document.getElementById("pjApplyUrl").value = job.apply_url || "";
       document.getElementById("pjDeadline").value = (job.application_deadline || "").slice(0, 10);
       document.getElementById("pjContactEmail").value = job.contact_email || "";
-      document.getElementById("pjInstructions").value = job.additional_instructions || "";
       setBanner("postJobFeedback", "", "");
       switchView("post-job");
     }

@@ -631,6 +631,7 @@ def google_oauth_login(
     request: Request,
     role: Literal["recruiter", "applicant"] = "recruiter",
     remember_me: bool = False,
+    mode: Optional[Literal["login", "register"]] = None,
 ):
     if not _google_configured():
         raise HTTPException(
@@ -647,7 +648,7 @@ def google_oauth_login(
         and request.url.hostname in {"localhost", "127.0.0.1"}
         and request.url.netloc != parsed_redirect.netloc
     ):
-        canonical_qs = urlencode({"role": role, "remember_me": str(remember_me).lower()})
+        canonical_qs = urlencode({"role": role, "remember_me": str(remember_me).lower(), **({"mode": mode} if mode else {})})
         return RedirectResponse(
             url=f"{parsed_redirect.scheme}://{parsed_redirect.netloc}/api/auth/google/login?{canonical_qs}",
             status_code=302,
@@ -655,7 +656,7 @@ def google_oauth_login(
 
     state = generate_token(24)
     nonce = generate_token(24)
-    state_data = {"state": state, "nonce": nonce, "role": role, "remember_me": remember_me}
+    state_data = {"state": state, "nonce": nonce, "role": role, "remember_me": remember_me, "mode": mode}
     state_jwt = create_access_token(
         state_data,
         expires_delta=timedelta(minutes=10),
@@ -772,6 +773,12 @@ def google_oauth_callback(
 
     existing = auth_store.get_user_by_email(google_email)
     if existing:
+        oauth_mode = state_payload.get("mode")
+        if oauth_mode in {"login", "register"} and existing.get("role") != requested_role:
+            return RedirectResponse(
+                url=f"{login_url}?error=google_role_mismatch&expected={existing.get('role', 'recruiter')}&selected={requested_role}",
+                status_code=302,
+            )
         if not existing["email_verified"]:
             auth_store.upgrade_unverified_local_to_google(existing["user_id"], google_name, google_sub)
             user = auth_store.get_user_by_id(existing["user_id"])
