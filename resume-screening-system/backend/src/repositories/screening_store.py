@@ -199,9 +199,15 @@ class ScreeningStore:
                     predicted_role TEXT NOT NULL,
                     matched_skills_json TEXT NOT NULL,
                     missing_skills_json TEXT NOT NULL,
-                    status TEXT NOT NULL DEFAULT 'submitted',
+                    status TEXT NOT NULL DEFAULT 'applied',
                     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     UNIQUE(posting_id, applicant_user_id)
+                );
+                CREATE TABLE IF NOT EXISTS saved_jobs (
+                    applicant_user_id TEXT NOT NULL,
+                    posting_id TEXT NOT NULL,
+                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    PRIMARY KEY (applicant_user_id, posting_id)
                 );
                 """
             )
@@ -234,6 +240,46 @@ class ScreeningStore:
                     "bio": "TEXT NOT NULL DEFAULT ''",
                     "avatar_data": "TEXT NOT NULL DEFAULT ''",
                     "preferences_json": "TEXT NOT NULL DEFAULT '{}'",
+                    "terms_version": "TEXT NOT NULL DEFAULT '1.0'",
+                },
+            )
+            self._ensure_columns(
+                conn,
+                "job_postings",
+                {
+                    "company_name": "TEXT NOT NULL DEFAULT ''",
+                    "company_logo": "TEXT NOT NULL DEFAULT ''",
+                    "employment_type": "TEXT NOT NULL DEFAULT 'Full-Time'",
+                    "experience_level": "TEXT NOT NULL DEFAULT ''",
+                    "vacancies": "INTEGER NOT NULL DEFAULT 1",
+                    "country": "TEXT NOT NULL DEFAULT ''",
+                    "state": "TEXT NOT NULL DEFAULT ''",
+                    "city": "TEXT NOT NULL DEFAULT ''",
+                    "work_mode": "TEXT NOT NULL DEFAULT 'Remote'",
+                    "overview": "TEXT NOT NULL DEFAULT ''",
+                    "responsibilities": "TEXT NOT NULL DEFAULT ''",
+                    "required_qualifications": "TEXT NOT NULL DEFAULT ''",
+                    "preferred_qualifications": "TEXT NOT NULL DEFAULT ''",
+                    "preferred_skills_json": "TEXT NOT NULL DEFAULT '[]'",
+                    "salary_range": "TEXT NOT NULL DEFAULT ''",
+                    "benefits": "TEXT NOT NULL DEFAULT ''",
+                    "company_website": "TEXT NOT NULL DEFAULT ''",
+                    "apply_url": "TEXT NOT NULL DEFAULT ''",
+                    "contact_email": "TEXT NOT NULL DEFAULT ''",
+                    "application_deadline": "TEXT NOT NULL DEFAULT ''",
+                    "additional_instructions": "TEXT NOT NULL DEFAULT ''",
+                    "updated_at": "TEXT NOT NULL DEFAULT ''",
+                },
+            )
+            self._ensure_columns(
+                conn,
+                "job_applications",
+                {
+                    "cover_letter": "TEXT NOT NULL DEFAULT ''",
+                    "recruiter_notes": "TEXT NOT NULL DEFAULT ''",
+                    "resume_data_b64": "TEXT NOT NULL DEFAULT ''",
+                    "resume_mime": "TEXT NOT NULL DEFAULT ''",
+                    "updated_at": "TEXT NOT NULL DEFAULT ''",
                 },
             )
             # Legacy SQLite users table had `password_hash TEXT NOT NULL`, which blocks
@@ -538,6 +584,7 @@ class ScreeningStore:
         auth_provider: str = "local",
         google_sub: Optional[str] = None,
         terms_accepted_at: Optional[str] = None,
+        terms_version: str = "2026-12-15",
     ) -> Dict[str, Any]:
         clean_email = email.strip().lower()
         clean_name = full_name.strip()
@@ -546,8 +593,8 @@ class ScreeningStore:
                 """
                 INSERT INTO users (
                     user_id, full_name, username, email, password_hash, role,
-                    email_verified, auth_provider, google_sub, terms_accepted_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    email_verified, auth_provider, google_sub, terms_accepted_at, terms_version
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     user_id,
@@ -560,6 +607,7 @@ class ScreeningStore:
                     auth_provider,
                     google_sub,
                     terms_accepted_at,
+                    terms_version,
                 ),
             )
         return {
@@ -570,6 +618,8 @@ class ScreeningStore:
             "role": role,
             "email_verified": bool(email_verified),
             "auth_provider": auth_provider,
+            "terms_accepted_at": terms_accepted_at,
+            "terms_version": terms_version,
         }
 
     def get_user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
@@ -577,7 +627,8 @@ class ScreeningStore:
             row = conn.execute(
                 """
                 SELECT user_id, full_name, username, email, password_hash, role,
-                       email_verified, auth_provider, google_sub, terms_accepted_at, created_at
+                       email_verified, auth_provider, google_sub, terms_accepted_at,
+                       terms_version, created_at
                 FROM users WHERE email = ?
                 """,
                 (email.strip().lower(),),
@@ -593,7 +644,8 @@ class ScreeningStore:
             row = conn.execute(
                 """
                 SELECT user_id, full_name, username, email, role,
-                       email_verified, auth_provider, google_sub, created_at,
+                       email_verified, auth_provider, google_sub, terms_accepted_at,
+                       terms_version, created_at,
                        phone, job_title, company, department, designation,
                        location, bio, avatar_data, preferences_json
                 FROM users WHERE user_id = ?
@@ -886,6 +938,15 @@ class ScreeningStore:
             conn.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
 
     # ---------------- Recruiter Job Postings & Applicant Submissions ----------------
+    @staticmethod
+    def _decode_job_posting(row: Any) -> Dict[str, Any]:
+        d = dict(row)
+        d["required_skills"] = json.loads(d.pop("required_skills_json", "[]") or "[]")
+        d["preferred_skills"] = json.loads(d.pop("preferred_skills_json", "[]") or "[]")
+        loc_parts = [p for p in (d.get("city", ""), d.get("state", ""), d.get("country", "")) if str(p).strip()]
+        d["location"] = ", ".join(loc_parts) if loc_parts else (d.get("work_mode") or "Remote")
+        return d
+
     def create_job_posting(
         self,
         posting_id: str,
@@ -896,14 +957,41 @@ class ScreeningStore:
         job_description: str,
         required_skills: List[str],
         status: str = "open",
+        *,
+        company_name: str = "",
+        company_logo: str = "",
+        employment_type: str = "Full-Time",
+        experience_level: str = "",
+        vacancies: int = 1,
+        country: str = "",
+        state: str = "",
+        city: str = "",
+        work_mode: str = "Remote",
+        overview: str = "",
+        responsibilities: str = "",
+        required_qualifications: str = "",
+        preferred_qualifications: str = "",
+        preferred_skills: Optional[List[str]] = None,
+        salary_range: str = "",
+        benefits: str = "",
+        company_website: str = "",
+        apply_url: str = "",
+        contact_email: str = "",
+        application_deadline: str = "",
+        additional_instructions: str = "",
     ) -> Dict[str, Any]:
         with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO job_postings (
                     posting_id, owner_user_id, owner_name, title, department,
-                    job_description, required_skills_json, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    job_description, required_skills_json, status,
+                    company_name, company_logo, employment_type, experience_level, vacancies,
+                    country, state, city, work_mode, overview, responsibilities,
+                    required_qualifications, preferred_qualifications, preferred_skills_json,
+                    salary_range, benefits, company_website, apply_url, contact_email,
+                    application_deadline, additional_instructions
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     posting_id,
@@ -912,28 +1000,94 @@ class ScreeningStore:
                     title.strip(),
                     department.strip() or "General",
                     job_description.strip(),
-                    json.dumps(required_skills),
+                    json.dumps(required_skills or []),
                     status,
+                    company_name.strip(),
+                    company_logo.strip(),
+                    employment_type.strip() or "Full-Time",
+                    experience_level.strip(),
+                    max(1, int(vacancies or 1)),
+                    country.strip(),
+                    state.strip(),
+                    city.strip(),
+                    work_mode.strip() or "Remote",
+                    overview.strip(),
+                    responsibilities.strip(),
+                    required_qualifications.strip(),
+                    preferred_qualifications.strip(),
+                    json.dumps(preferred_skills or []),
+                    salary_range.strip(),
+                    benefits.strip(),
+                    company_website.strip(),
+                    apply_url.strip(),
+                    contact_email.strip(),
+                    application_deadline.strip(),
+                    additional_instructions.strip(),
                 ),
             )
         return self.get_job_posting(posting_id)  # type: ignore[return-value]
+
+    def update_job_posting(self, posting_id: str, fields: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        allowed_cols = {
+            "title",
+            "department",
+            "job_description",
+            "status",
+            "company_name",
+            "company_logo",
+            "employment_type",
+            "experience_level",
+            "vacancies",
+            "country",
+            "state",
+            "city",
+            "work_mode",
+            "overview",
+            "responsibilities",
+            "required_qualifications",
+            "preferred_qualifications",
+            "salary_range",
+            "benefits",
+            "company_website",
+            "apply_url",
+            "contact_email",
+            "application_deadline",
+            "additional_instructions",
+        }
+        assignments: List[str] = []
+        params: List[Any] = []
+        for k, v in fields.items():
+            if k == "required_skills" and v is not None:
+                assignments.append("required_skills_json = ?")
+                params.append(json.dumps(v))
+            elif k == "preferred_skills" and v is not None:
+                assignments.append("preferred_skills_json = ?")
+                params.append(json.dumps(v))
+            elif k in allowed_cols and v is not None:
+                assignments.append(f"{k} = ?")
+                params.append(v.strip() if isinstance(v, str) else v)
+        if not assignments:
+            return self.get_job_posting(posting_id)
+        assignments.append("updated_at = CURRENT_TIMESTAMP")
+        params.append(posting_id)
+        with self._connect() as conn:
+            conn.execute(
+                f"UPDATE job_postings SET {', '.join(assignments)} WHERE posting_id = ?",
+                params,
+            )
+        return self.get_job_posting(posting_id)
 
     def get_job_posting(self, posting_id: str) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
             row = conn.execute(
                 """
-                SELECT p.posting_id, p.owner_user_id, p.owner_name, p.title, p.department,
-                       p.job_description, p.required_skills_json, p.status, p.created_at,
+                SELECT p.*,
                        (SELECT COUNT(*) FROM job_applications a WHERE a.posting_id = p.posting_id) AS application_count
                 FROM job_postings p WHERE p.posting_id = ?
                 """,
                 (posting_id,),
             ).fetchone()
-        if not row:
-            return None
-        d = dict(row)
-        d["required_skills"] = json.loads(d.pop("required_skills_json"))
-        return d
+        return self._decode_job_posting(row) if row else None
 
     def list_job_postings(
         self,
@@ -952,31 +1106,37 @@ class ScreeningStore:
         with self._connect() as conn:
             rows = conn.execute(
                 f"""
-                SELECT p.posting_id, p.owner_user_id, p.owner_name, p.title, p.department,
-                       p.job_description, p.required_skills_json, p.status, p.created_at,
+                SELECT p.*,
                        (SELECT COUNT(*) FROM job_applications a WHERE a.posting_id = p.posting_id) AS application_count
                 FROM job_postings p {where_sql}
                 ORDER BY p.created_at DESC
                 """,
                 params,
             ).fetchall()
-        results = []
-        for row in rows:
-            d = dict(row)
-            d["required_skills"] = json.loads(d.pop("required_skills_json"))
-            results.append(d)
-        return results
+        return [self._decode_job_posting(row) for row in rows]
 
     def update_job_posting_status(self, posting_id: str, status: str) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
-            conn.execute("UPDATE job_postings SET status = ? WHERE posting_id = ?", (status, posting_id))
+            conn.execute(
+                "UPDATE job_postings SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE posting_id = ?",
+                (status, posting_id),
+            )
         return self.get_job_posting(posting_id)
 
     def delete_job_posting(self, posting_id: str) -> bool:
         with self._connect() as conn:
+            conn.execute("DELETE FROM saved_jobs WHERE posting_id = ?", (posting_id,))
             conn.execute("DELETE FROM job_applications WHERE posting_id = ?", (posting_id,))
             cur = conn.execute("DELETE FROM job_postings WHERE posting_id = ?", (posting_id,))
             return cur.rowcount > 0
+
+    def has_applicant_applied(self, posting_id: str, applicant_user_id: str) -> bool:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT application_id FROM job_applications WHERE posting_id = ? AND applicant_user_id = ?",
+                (posting_id, applicant_user_id),
+            ).fetchone()
+        return row is not None
 
     def upsert_job_application(
         self,
@@ -991,6 +1151,11 @@ class ScreeningStore:
         predicted_role: str,
         matched_skills: List[str],
         missing_skills: List[str],
+        *,
+        cover_letter: str = "",
+        resume_data_b64: str = "",
+        resume_mime: str = "",
+        status: str = "applied",
     ) -> Dict[str, Any]:
         with self._connect() as conn:
             existing = conn.execute(
@@ -1004,8 +1169,9 @@ class ScreeningStore:
                     UPDATE job_applications
                     SET applicant_name = ?, applicant_email = ?, resume_filename = ?,
                         parsed_candidate_json = ?, ai_match_score = ?, predicted_role = ?,
-                        matched_skills_json = ?, missing_skills_json = ?, status = 'submitted',
-                        created_at = CURRENT_TIMESTAMP
+                        matched_skills_json = ?, missing_skills_json = ?, cover_letter = ?,
+                        resume_data_b64 = ?, resume_mime = ?, status = ?,
+                        created_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
                     WHERE application_id = ?
                     """,
                     (
@@ -1017,6 +1183,10 @@ class ScreeningStore:
                         predicted_role,
                         json.dumps(matched_skills),
                         json.dumps(missing_skills),
+                        cover_letter.strip(),
+                        resume_data_b64,
+                        resume_mime,
+                        status,
                         target_id,
                     ),
                 )
@@ -1026,8 +1196,9 @@ class ScreeningStore:
                     INSERT INTO job_applications (
                         application_id, posting_id, applicant_user_id, applicant_name, applicant_email,
                         resume_filename, parsed_candidate_json, ai_match_score, predicted_role,
-                        matched_skills_json, missing_skills_json, status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted')
+                        matched_skills_json, missing_skills_json, cover_letter,
+                        resume_data_b64, resume_mime, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         target_id,
@@ -1041,13 +1212,18 @@ class ScreeningStore:
                         predicted_role,
                         json.dumps(matched_skills),
                         json.dumps(missing_skills),
+                        cover_letter.strip(),
+                        resume_data_b64,
+                        resume_mime,
+                        status,
                     ),
                 )
         return self.get_job_application(target_id)  # type: ignore[return-value]
 
     @staticmethod
-    def _decode_application_row(row: sqlite3.Row) -> Dict[str, Any]:
+    def _decode_application_row(row: Any) -> Dict[str, Any]:
         d = dict(row)
+        d.pop("resume_data_b64", None)
         d["parsed_candidate"] = json.loads(d.pop("parsed_candidate_json"))
         d["matched_skills"] = json.loads(d.pop("matched_skills_json"))
         d["missing_skills"] = json.loads(d.pop("missing_skills_json"))
@@ -1066,13 +1242,27 @@ class ScreeningStore:
         d["matched_preferred_skills"] = fb.get("matched_preferred_skills", [])
         d["missing_preferred_skills"] = fb.get("missing_preferred_skills", [])
         d["skill_evidence"] = fb.get("skill_evidence", {})
+        d["candidate_skills"] = d["parsed_candidate"].get("skills", [])
+        d["candidate_experience"] = d["parsed_candidate"].get("experience_level", "")
+        d["candidate_education"] = d["parsed_candidate"].get("education", "")
         return d
+
+    _APP_PUBLIC_COLS = (
+        "a.application_id, a.posting_id, a.applicant_user_id, a.applicant_name, a.applicant_email, "
+        "a.resume_filename, a.parsed_candidate_json, a.ai_match_score, a.predicted_role, "
+        "a.matched_skills_json, a.missing_skills_json, a.status, a.cover_letter, "
+        "a.recruiter_notes, a.resume_mime, a.created_at, a.updated_at"
+    )
 
     def get_job_application(self, application_id: str) -> Optional[Dict[str, Any]]:
         with self._connect() as conn:
             row = conn.execute(
-                """
-                SELECT a.*, p.title AS job_title, p.department AS job_department, p.owner_user_id AS posting_owner_id
+                f"""
+                SELECT {self._APP_PUBLIC_COLS},
+                       p.title AS job_title, p.department AS job_department,
+                       p.company_name AS company_name, p.work_mode AS work_mode,
+                       p.employment_type AS employment_type, p.owner_user_id AS posting_owner_id,
+                       p.application_deadline AS application_deadline
                 FROM job_applications a
                 JOIN job_postings p ON p.posting_id = a.posting_id
                 WHERE a.application_id = ?
@@ -1081,11 +1271,30 @@ class ScreeningStore:
             ).fetchone()
         return self._decode_application_row(row) if row else None
 
+    def get_application_resume(self, application_id: str) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT a.application_id, a.applicant_user_id, a.resume_filename,
+                       a.resume_data_b64, a.resume_mime, p.owner_user_id AS posting_owner_id
+                FROM job_applications a
+                JOIN job_postings p ON p.posting_id = a.posting_id
+                WHERE a.application_id = ?
+                """,
+                (application_id,),
+            ).fetchone()
+        return dict(row) if row else None
+
     def list_applications_for_applicant(self, applicant_user_id: str) -> List[Dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(
-                """
-                SELECT a.*, p.title AS job_title, p.department AS job_department, p.status AS job_status
+                f"""
+                SELECT {self._APP_PUBLIC_COLS},
+                       p.title AS job_title, p.department AS job_department,
+                       p.company_name AS company_name, p.work_mode AS work_mode,
+                       p.employment_type AS employment_type, p.status AS job_status,
+                       p.city AS city, p.state AS state, p.country AS country,
+                       p.application_deadline AS application_deadline
                 FROM job_applications a
                 JOIN job_postings p ON p.posting_id = a.posting_id
                 WHERE a.applicant_user_id = ?
@@ -1098,8 +1307,11 @@ class ScreeningStore:
     def list_applications_for_posting(self, posting_id: str) -> List[Dict[str, Any]]:
         with self._connect() as conn:
             rows = conn.execute(
-                """
-                SELECT a.*, p.title AS job_title, p.department AS job_department, p.owner_user_id AS posting_owner_id
+                f"""
+                SELECT {self._APP_PUBLIC_COLS},
+                       p.title AS job_title, p.department AS job_department,
+                       p.company_name AS company_name, p.work_mode AS work_mode,
+                       p.employment_type AS employment_type, p.owner_user_id AS posting_owner_id
                 FROM job_applications a
                 JOIN job_postings p ON p.posting_id = a.posting_id
                 WHERE a.posting_id = ?
@@ -1109,7 +1321,79 @@ class ScreeningStore:
             ).fetchall()
         return [self._decode_application_row(r) for r in rows]
 
-    def update_application_status(self, application_id: str, status: str) -> Optional[Dict[str, Any]]:
+    def list_applications_for_recruiter(self, owner_user_id: str) -> List[Dict[str, Any]]:
         with self._connect() as conn:
-            conn.execute("UPDATE job_applications SET status = ? WHERE application_id = ?", (status, application_id))
+            rows = conn.execute(
+                f"""
+                SELECT {self._APP_PUBLIC_COLS},
+                       p.title AS job_title, p.department AS job_department,
+                       p.company_name AS company_name, p.work_mode AS work_mode,
+                       p.employment_type AS employment_type, p.owner_user_id AS posting_owner_id
+                FROM job_applications a
+                JOIN job_postings p ON p.posting_id = a.posting_id
+                WHERE p.owner_user_id = ?
+                ORDER BY a.created_at DESC
+                """,
+                (owner_user_id,),
+            ).fetchall()
+        return [self._decode_application_row(r) for r in rows]
+
+    def update_application_status(
+        self,
+        application_id: str,
+        status: str,
+        recruiter_notes: Optional[str] = None,
+    ) -> Optional[Dict[str, Any]]:
+        with self._connect() as conn:
+            if recruiter_notes is not None:
+                conn.execute(
+                    "UPDATE job_applications SET status = ?, recruiter_notes = ?, updated_at = CURRENT_TIMESTAMP WHERE application_id = ?",
+                    (status, recruiter_notes.strip(), application_id),
+                )
+            else:
+                conn.execute(
+                    "UPDATE job_applications SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE application_id = ?",
+                    (status, application_id),
+                )
         return self.get_job_application(application_id)
+
+    def save_bookmark_job(self, applicant_user_id: str, posting_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO saved_jobs (applicant_user_id, posting_id)
+                VALUES (?, ?)
+                ON CONFLICT (applicant_user_id, posting_id) DO NOTHING
+                """,
+                (applicant_user_id, posting_id),
+            )
+
+    def unsave_bookmark_job(self, applicant_user_id: str, posting_id: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM saved_jobs WHERE applicant_user_id = ? AND posting_id = ?",
+                (applicant_user_id, posting_id),
+            )
+
+    def list_saved_job_ids(self, applicant_user_id: str) -> List[str]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT posting_id FROM saved_jobs WHERE applicant_user_id = ? ORDER BY created_at DESC",
+                (applicant_user_id,),
+            ).fetchall()
+        return [r["posting_id"] for r in rows]
+
+    def list_saved_jobs(self, applicant_user_id: str) -> List[Dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT p.*,
+                       (SELECT COUNT(*) FROM job_applications a WHERE a.posting_id = p.posting_id) AS application_count
+                FROM saved_jobs s
+                JOIN job_postings p ON p.posting_id = s.posting_id
+                WHERE s.applicant_user_id = ?
+                ORDER BY s.created_at DESC
+                """,
+                (applicant_user_id,),
+            ).fetchall()
+        return [self._decode_job_posting(row) for row in rows]

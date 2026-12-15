@@ -70,21 +70,23 @@ def test_unconfigured_smtp_and_google_fail_honestly(client: TestClient, monkeypa
     assert cfg.json()["email_verification_configured"] is False
     assert cfg.json()["google_oauth_configured"] is False
 
+    pending_email = f"pending_{uuid4().hex[:8]}@example.com"
     reg = client.post(
-        "/api/auth/register",
+        "/api/auth/register/recruiter",
         json={
             "full_name": "Pending User",
-            "email": "pending@example.com",
+            "email": pending_email,
             "password": "StrongPass123!",
             "confirm_password": "StrongPass123!",
-            "role": "recruiter",
             "accepted_terms": True,
         },
     )
-    assert reg.status_code == 503
-    assert auth_routes.auth_store.get_user_by_email("pending@example.com") is None
+    assert reg.status_code == 201
+    assert reg.json()["user"]["role"] == "recruiter"
+    assert reg.json()["access_token"]
+    assert auth_routes.auth_store.get_user_by_email(pending_email) is not None
 
-    assert client.post("/api/auth/forgot-password", json={"email": "pending@example.com"}).status_code == 503
+    assert client.post("/api/auth/forgot-password", json={"email": pending_email}).status_code == 503
     assert client.get("/api/auth/google/login", follow_redirects=False).status_code == 503
 
 
@@ -178,75 +180,53 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
 
     email = f"verify_{uuid4().hex[:8]}@nexushire.test"
     reg = client.post(
-        "/api/auth/register",
+        "/api/auth/register/recruiter",
         json={
             "full_name": "Alex Morgan",
             "email": email,
             "password": "StrongPass123!",
             "confirm_password": "StrongPass123!",
-            "role": "recruiter",
             "accepted_terms": True,
         },
     )
     assert reg.status_code == 201
-    assert reg.json()["email_verified"] is False
+    assert reg.json()["user"]["role"] == "recruiter"
+    assert reg.json()["access_token"]
     assert len(sent_emails) == 1
     verify_token = parse_qs(urlparse(sent_emails[0]["url"]).query)["token"][0]
 
-    # Re-registering an unverified pending email updates pending registration and sends fresh link without 409 dead-end
-    rereg = client.post(
-        "/api/auth/register",
+    # Duplicate email conflict returns 409 immediately without overwriting existing account or sending extra verification mail
+    dup_first = client.post(
+        "/api/auth/register/applicant",
         json={
-            "full_name": "Alex Morgan Updated",
+            "full_name": "Alex Morgan Duplicate",
             "email": email,
             "password": "StrongPass123!",
             "confirm_password": "StrongPass123!",
-            "role": "applicant",
             "accepted_terms": True,
         },
     )
-    assert rereg.status_code == 201
-    assert len(sent_emails) == 2
+    assert dup_first.status_code == 409
+    assert len(sent_emails) == 1
 
-    # Login before verification must fail with 403
-    unverified_login = client.post(
-        "/api/auth/login",
-        json={"email": email, "password": "StrongPass123!"},
-    )
-    assert unverified_login.status_code == 403
-
-    # Resend verification invalidates previous token and sends a fresh one
-    resend = client.post("/api/auth/resend-verification", json={"email": email})
-    assert resend.status_code == 200
-    assert len(sent_emails) == 3
-    fresh_verify_token = parse_qs(urlparse(sent_emails[2]["url"]).query)["token"][0]
-
+    # Optional verification link still marks email_verified=True cleanly & stays single-use
+    assert client.post("/api/auth/verify-email", json={"token": verify_token}).status_code == 200
     assert client.post("/api/auth/verify-email", json={"token": verify_token}).status_code == 400
-    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 200
-    # Single-use: second attempt fails
-    assert client.post("/api/auth/verify-email", json={"token": fresh_verify_token}).status_code == 400
 
-    # Verified duplicate email conflict returns 409
-    dup = client.post(
-        "/api/auth/register",
-        json={
-            "full_name": "Alex Dup",
-            "email": email,
-            "password": "StrongPass123!",
-            "confirm_password": "StrongPass123!",
-            "role": "recruiter",
-            "accepted_terms": True,
-        },
+    # Login with mismatched role is rejected with 403
+    wrong_role_login = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": "StrongPass123!", "role": "applicant"},
     )
-    assert dup.status_code == 409
+    assert wrong_role_login.status_code == 403
 
     # Wrong password rejected
-    assert client.post("/api/auth/login", json={"email": email, "password": "Wrong123!"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": email, "password": "Wrong123!", "role": "recruiter"}).status_code == 401
 
     # Valid login sets HttpOnly cookies + CSRF cookie
     login_ok = client.post(
         "/api/auth/login",
-        json={"email": email, "password": "StrongPass123!", "remember_me": True},
+        json={"email": email, "password": "StrongPass123!", "role": "recruiter", "remember_me": True},
     )
     assert login_ok.status_code == 200
     bearer_token = login_ok.json()["access_token"]
@@ -268,12 +248,12 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
 
     # Forgot password (generic response even for unknown emails)
     assert client.post("/api/auth/forgot-password", json={"email": "unknown@example.com"}).status_code == 200
-    assert len(sent_emails) == 3  # no email sent for unknown account
+    assert len(sent_emails) == 1  # no email sent for unknown account
 
     fp = client.post("/api/auth/forgot-password", json={"email": email})
     assert fp.status_code == 200
-    assert len(sent_emails) == 4
-    reset_token = parse_qs(urlparse(sent_emails[3]["url"]).query)["token"][0]
+    assert len(sent_emails) == 2
+    reset_token = parse_qs(urlparse(sent_emails[1]["url"]).query)["token"][0]
 
     # Expired token test
     user = auth_routes.auth_store.get_user_by_email(email)
@@ -284,7 +264,6 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         "reset_password",
         (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat(),
     )
-    # Using save_auth_token revoked prior open reset_password token, so check expired fails then issue new reset
     assert (
         client.post(
             "/api/auth/reset-password",
@@ -293,7 +272,7 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         == 400
     )
     assert client.post("/api/auth/forgot-password", json={"email": email}).status_code == 200
-    reset_token = parse_qs(urlparse(sent_emails[4]["url"]).query)["token"][0]
+    reset_token = parse_qs(urlparse(sent_emails[2]["url"]).query)["token"][0]
 
     reset_ok = client.post(
         "/api/auth/reset-password",
@@ -309,8 +288,8 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         == 400
     )
 
-    assert client.post("/api/auth/login", json={"email": email, "password": "StrongPass123!"}).status_code == 401
-    re_login = client.post("/api/auth/login", json={"email": email, "password": "NewPass123!"})
+    assert client.post("/api/auth/login", json={"email": email, "password": "StrongPass123!", "role": "recruiter"}).status_code == 401
+    re_login = client.post("/api/auth/login", json={"email": email, "password": "NewPass123!", "role": "recruiter"})
     assert re_login.status_code == 200
     re_csrf = client.cookies.get("nexus_csrf")
     prof_up = client.patch(
@@ -330,7 +309,7 @@ def test_full_email_verification_login_csrf_logout_and_password_reset(client: Te
         },
     )
     assert pw_chg.status_code == 200
-    assert client.post("/api/auth/login", json={"email": email, "password": "ChangedPass123!"}).status_code == 200
+    assert client.post("/api/auth/login", json={"email": email, "password": "ChangedPass123!", "role": "recruiter"}).status_code == 200
 
 
 def test_google_oauth_flow_cancellation_and_token_validation(client: TestClient, monkeypatch):
@@ -533,3 +512,91 @@ def test_unverified_pending_account_recovers_via_password_reset(client: TestClie
     assert login_res.status_code == 200
     assert login_res.json()["user"]["email_verified"] is True
     assert login_res.json()["user"]["role"] == "applicant"
+
+
+def test_role_locked_registration_google_duplicate_and_portal_pages(client: TestClient):
+    # Role tampering rejected on dedicated endpoints (422 due to extra="forbid")
+    tamper = client.post(
+        "/api/auth/register/applicant",
+        json={
+            "full_name": "Tamper User",
+            "email": f"tamper_{uuid4().hex[:6]}@nexushire.test",
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "role": "recruiter",
+            "accepted_terms": True,
+        },
+    )
+    assert tamper.status_code == 422
+
+    # Valid applicant registration via dedicated entry endpoint
+    app_email = f"newapp_{uuid4().hex[:8]}@nexushire.test"
+    app_reg = client.post(
+        "/api/auth/register/applicant",
+        json={
+            "full_name": "Priya Nair",
+            "email": app_email,
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "accepted_terms": True,
+            "terms_version": "2026-12-15",
+        },
+    )
+    assert app_reg.status_code == 201
+    assert app_reg.json()["user"]["role"] == "applicant"
+    stored_app = auth_routes.auth_store.get_user_by_email(app_email)
+    assert stored_app["terms_version"] == "2026-12-15"
+
+    # Applicant logging in with Recruiter role must be rejected
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"email": app_email, "password": "StrongPass123!", "role": "recruiter"},
+        ).status_code
+        == 403
+    )
+    assert (
+        client.post(
+            "/api/auth/login",
+            json={"email": app_email, "password": "StrongPass123!", "role": "applicant"},
+        ).status_code
+        == 200
+    )
+
+    # Google existing account duplicate prevention with exact Part 1.2 error text
+    g_email = f"google_{uuid4().hex[:8]}@gmail.com"
+    auth_routes.auth_store.create_user(
+        user_id=uuid4().hex[:12],
+        full_name="Google User",
+        email=g_email,
+        password_hash=None,
+        role="applicant",
+        email_verified=True,
+        auth_provider="google",
+        google_sub=f"sub_{uuid4().hex}",
+    )
+    g_dup = client.post(
+        "/api/auth/register/applicant",
+        json={
+            "full_name": "Google Dup",
+            "email": g_email,
+            "password": "StrongPass123!",
+            "confirm_password": "StrongPass123!",
+            "accepted_terms": True,
+        },
+    )
+    assert g_dup.status_code == 409
+    assert g_dup.json()["detail"] == "An account with this email already uses Google Sign-In. Click 'Continue with Google'."
+
+    # Dedicated entry & workspace HTML pages render cleanly
+    for path in (
+        "/register/recruiter",
+        "/register/applicant",
+        "/post-job",
+        "/manage-jobs",
+        "/applications",
+        "/browse-jobs",
+        "/saved-jobs",
+        "/my-applications",
+    ):
+        assert client.get(path).status_code == 200

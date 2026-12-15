@@ -52,6 +52,8 @@ def serve_login():
 
 
 @app.get("/register", include_in_schema=False)
+@app.get("/register/recruiter", include_in_schema=False)
+@app.get("/register/applicant", include_in_schema=False)
 def serve_register():
     return _serve_dashboard_file("register.html")
 
@@ -67,6 +69,11 @@ def serve_verify_email():
 
 
 @app.get("/dashboard", include_in_schema=False)
+@app.get("/post-job", include_in_schema=False)
+@app.get("/manage-jobs", include_in_schema=False)
+@app.get("/applications", include_in_schema=False)
+@app.get("/screen-candidates", include_in_schema=False)
+@app.get("/shortlisted", include_in_schema=False)
 @app.get("/results", include_in_schema=False)
 @app.get("/candidate-detail", include_in_schema=False)
 @app.get("/job-posting", include_in_schema=False)
@@ -79,10 +86,15 @@ def serve_recruiter_workspace():
 
 
 @app.get("/applicant", include_in_schema=False)
+@app.get("/browse-jobs", include_in_schema=False)
+@app.get("/job-details", include_in_schema=False)
 @app.get("/open-roles", include_in_schema=False)
 @app.get("/my-applications", include_in_schema=False)
-@app.get("/applicant/settings", include_in_schema=False)
+@app.get("/saved-jobs", include_in_schema=False)
+@app.get("/my-resume", include_in_schema=False)
+@app.get("/notifications", include_in_schema=False)
 @app.get("/applicant/profile", include_in_schema=False)
+@app.get("/applicant/settings", include_in_schema=False)
 def serve_applicant_workspace():
     return _serve_dashboard_file("applicant.html")
 

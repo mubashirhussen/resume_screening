@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from ...config import settings
 from ...core.rate_limit import client_ip, rate_limiter
@@ -47,6 +47,18 @@ class RegisterRequest(BaseModel):
     confirm_password: str = Field(..., min_length=1, max_length=128)
     role: Literal["recruiter", "applicant"] = "recruiter"
     accepted_terms: bool
+    terms_version: str = Field("2026-12-15", min_length=1, max_length=32)
+
+
+class RoleLockedRegisterRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=1, max_length=128)
+    confirm_password: str = Field(..., min_length=1, max_length=128)
+    accepted_terms: bool
+    terms_version: str = Field("2026-12-15", min_length=1, max_length=32)
 
 
 class VerifyEmailRequest(BaseModel):
@@ -60,6 +72,7 @@ class EmailOnlyRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(..., min_length=3, max_length=160)
     password: str = Field(..., min_length=1, max_length=128)
+    role: Optional[Literal["recruiter", "applicant"]] = None
     remember_me: bool = False
 
 
@@ -284,103 +297,134 @@ def get_auth_config():
     )
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
-def register_account(payload: RegisterRequest, request: Request):
-    rate_limiter.check(f"register:{client_ip(request)}", max_requests=8, window_seconds=600)
+def _complete_registration(
+    *,
+    full_name: str,
+    email: str,
+    password: str,
+    confirm_password: str,
+    role: Literal["recruiter", "applicant"],
+    accepted_terms: bool,
+    terms_version: str,
+    request: Request,
+    response: Response,
+) -> AuthTokenResponse:
+    rate_limiter.check(f"register:{client_ip(request)}", max_requests=10, window_seconds=600)
 
-    clean_email = payload.email.strip().lower()
+    clean_email = email.strip().lower()
     if not EMAIL_REGEX.match(clean_email):
         raise HTTPException(status_code=422, detail="Enter a valid email address.")
-    if payload.password != payload.confirm_password:
+    if password != confirm_password:
         raise HTTPException(status_code=422, detail="Passwords do not match.")
-    pw_error = validate_password_strength(payload.password)
+    pw_error = validate_password_strength(password)
     if pw_error:
         raise HTTPException(status_code=422, detail=pw_error)
-    if not payload.accepted_terms:
+    if not accepted_terms:
         raise HTTPException(
             status_code=422,
-            detail="You must accept the Terms of Service and Privacy Policy.",
+            detail="You must agree to the Terms of Service and Privacy Policy.",
         )
 
-    if not email_service.is_configured():
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=(
-                "Email delivery provider (SMTP_HOST / SMTP_FROM) is not configured. "
-                "Account creation requires real email verification; configure SMTP or sign in with Google."
-            ),
-        )
-
-    pw_hash = hash_password(payload.password)
-    now_iso = datetime.now(timezone.utc).isoformat()
     existing = auth_store.get_user_by_email(clean_email)
-    is_new_user = existing is None
     if existing:
-        if not existing["email_verified"] and existing.get("auth_provider") == "local":
-            user_id = existing["user_id"]
-            user = auth_store.update_pending_local_user(
-                user_id,
-                full_name=payload.full_name.strip(),
-                password_hash=pw_hash,
-                role=payload.role,
-                terms_accepted_at=now_iso,
-            ) or existing
-        elif existing.get("auth_provider") == "google" and not existing.get("password_hash"):
+        if existing.get("auth_provider") == "google":
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="An account with this email already uses Google Sign-In. Click 'Continue with Google' above or reset your password to add a password.",
+                detail="An account with this email already uses Google Sign-In. Click 'Continue with Google'.",
             )
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="An account with this email already exists. Try signing in or resetting your password.",
-            )
-    else:
-        user_id = uuid4().hex[:12]
-        user = auth_store.create_user(
-            user_id=user_id,
-            full_name=payload.full_name.strip(),
-            email=clean_email,
-            password_hash=pw_hash,
-            role=payload.role,
-            email_verified=False,
-            auth_provider="local",
-            terms_accepted_at=now_iso,
-        )
-
-    raw_token = generate_token(32)
-    expires_at = (
-        datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_TOKEN_EXPIRE_MINUTES)
-    ).isoformat()
-    auth_store.save_auth_token(hash_token(raw_token), user_id, "verify_email", expires_at)
-
-    verify_url = f"{settings.frontend_url('/verify-email')}?token={raw_token}"
-    try:
-        email_service.send_verification_email(
-            clean_email, user["full_name"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES
-        )
-    except EmailNotConfiguredError as exc:
-        if is_new_user:
-            auth_store.delete_user(user_id)
-        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
-    except Exception:
-        if is_new_user:
-            auth_store.delete_user(user_id)
-        logger.exception("SMTP delivery failed during registration")
         raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="Could not deliver verification email. Check SMTP configuration and try again.",
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists. Please sign in to continue.",
         )
 
-    return {
-        "message": (
-            "Account updated in pending state. Please verify your email using the fresh link sent to your inbox."
-            if not is_new_user
-            else "Account created in pending state. Please verify your email using the link sent to your inbox."
+    pw_hash = hash_password(password)
+    now_iso = datetime.now(timezone.utc).isoformat()
+    user_id = uuid4().hex[:12]
+    user = auth_store.create_user(
+        user_id=user_id,
+        full_name=full_name.strip(),
+        email=clean_email,
+        password_hash=pw_hash,
+        role=role,
+        email_verified=False,
+        auth_provider="local",
+        terms_accepted_at=now_iso,
+        terms_version=terms_version or "2026-12-15",
+    )
+
+    # Optionally dispatch verification link silently if SMTP is configured without blocking signup
+    if email_service.is_configured():
+        raw_token = generate_token(32)
+        expires_at = (
+            datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_TOKEN_EXPIRE_MINUTES)
+        ).isoformat()
+        auth_store.save_auth_token(hash_token(raw_token), user_id, "verify_email", expires_at)
+        verify_url = f"{settings.frontend_url('/verify-email')}?token={raw_token}"
+        try:
+            email_service.send_verification_email(
+                clean_email, user["full_name"], verify_url, settings.EMAIL_TOKEN_EXPIRE_MINUTES
+            )
+        except Exception:
+            logger.warning("Silent verification email skipped during registration for %s", clean_email)
+
+    access_token = _issue_session_and_cookies(response, user, remember_me=False)
+    return AuthTokenResponse(
+        access_token=access_token,
+        user=UserPublic(
+            user_id=user["user_id"],
+            full_name=user["full_name"] or user["username"],
+            username=user["username"],
+            email=user["email"],
+            role=user["role"],
+            email_verified=user["email_verified"],
+            auth_provider=user["auth_provider"],
         ),
-        "email_verified": False,
-        "verification_sent": True,
-    }
+    )
+
+
+@router.post("/register", status_code=status.HTTP_201_CREATED, response_model=AuthTokenResponse)
+def register_account(payload: RegisterRequest, request: Request, response: Response):
+    return _complete_registration(
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+        confirm_password=payload.confirm_password,
+        role=payload.role,
+        accepted_terms=payload.accepted_terms,
+        terms_version=payload.terms_version,
+        request=request,
+        response=response,
+    )
+
+
+@router.post("/register/recruiter", status_code=status.HTTP_201_CREATED, response_model=AuthTokenResponse)
+def register_recruiter_account(payload: RoleLockedRegisterRequest, request: Request, response: Response):
+    return _complete_registration(
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+        confirm_password=payload.confirm_password,
+        role="recruiter",
+        accepted_terms=payload.accepted_terms,
+        terms_version=payload.terms_version,
+        request=request,
+        response=response,
+    )
+
+
+@router.post("/register/applicant", status_code=status.HTTP_201_CREATED, response_model=AuthTokenResponse)
+def register_applicant_account(payload: RoleLockedRegisterRequest, request: Request, response: Response):
+    return _complete_registration(
+        full_name=payload.full_name,
+        email=payload.email,
+        password=payload.password,
+        confirm_password=payload.confirm_password,
+        role="applicant",
+        accepted_terms=payload.accepted_terms,
+        terms_version=payload.terms_version,
+        request=request,
+        response=response,
+    )
 
 
 @router.post("/verify-email")
@@ -447,10 +491,11 @@ def login_account(payload: LoginRequest, request: Request, response: Response):
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if not user["email_verified"]:
+    if payload.role is not None and payload.role != user["role"]:
+        role_label = "Recruiter" if user["role"] == "recruiter" else "Job Applicant"
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Please verify your email address before signing in.",
+            detail=f"Selected account type does not match this registered {role_label} account. Choose '{role_label}' to sign in.",
         )
 
     access_token = _issue_session_and_cookies(response, user, remember_me=payload.remember_me)

@@ -3,402 +3,344 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Applicant Portal — Nexus Hire</title>
+  <title>Nexus Hire — Job Applicant Portal</title>
   <link rel="stylesheet" href="/styles" />
 </head>
-<body>
-  <div class="saas-shell">
-    <aside class="saas-sidebar" aria-label="Applicant navigation">
-      <div>
-        <div class="sidebar-brand">
-          <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="rgba(255,255,255,0.16)" />
-            <path d="M18 6L28 12V24L18 30L8 24V12L18 6Z" stroke="#FFFFFF" stroke-width="2" />
-            <circle cx="18" cy="18" r="4" fill="#A5B4FC" />
-          </svg>
-          <span>Nexus Hire</span>
-        </div>
+<body class="ap-shell">
+  <header class="ap-topbar">
+    <div class="ap-topbar-inner">
+      <a class="ap-brand" href="/applicant">
+        <svg width="30" height="30" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#5243D8" />
+          <path d="M18 7L27 12.5V23.5L18 29L9 23.5V12.5L18 7Z" stroke="#FFFFFF" stroke-width="2" />
+          <circle cx="18" cy="18" r="3.5" fill="#FFFFFF" />
+        </svg>
+        <span>Nexus Hire</span>
+      </a>
 
-        <nav class="sidebar-nav">
-          <button type="button" class="nav-item active" data-view="jobs">Open Roles</button>
-          <button type="button" class="nav-item" data-view="applications">My Applications</button>
-          <button type="button" class="nav-item" data-view="profile">Settings</button>
-          <button type="button" class="nav-item" id="sidebarLogoutBtn">Logout</button>
-        </nav>
+      <nav class="ap-nav" aria-label="Job applicant navigation">
+        <button type="button" class="ap-nav-btn active" data-ap-view="overview">Dashboard</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="browse">Browse Jobs</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="applications">My Applications</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="saved">Saved Jobs</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="profile">My Profile</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="resume">My Resume</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="notifications">Notifications</button>
+        <button type="button" class="ap-nav-btn" data-ap-view="settings">Settings</button>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="apTopUserName" style="font-size:0.84rem; font-weight:600; color:#334155;"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="apLogoutBtn">Logout</button>
       </div>
+    </div>
+  </header>
 
-      <div class="sidebar-promo" style="text-align: left;">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-          <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#c7d2fe;">Application Guide</span>
-          <span style="width:8px; height:8px; border-radius:50%; background:#34d399; display:inline-block;"></span>
-        </div>
-        <p style="margin-top:0; font-size:0.79rem; line-height:1.4; color:#e2e8f0; font-weight:400;">
-          Upload PDF, DOCX, Images (OCR), Text, or ZIP resumes to receive instant AI skill match scores.
-        </p>
-        <button type="button" class="btn btn-primary btn-sm" id="sidebarBrowseJobsBtn" style="width:100%; margin-top:10px;">Browse Open Roles</button>
-      </div>
-    </aside>
+  <main class="ap-main">
+    <p id="apWelcomeMessage" class="hidden" style="margin:0 0 14px; font-size:0.95rem; font-weight:600; color:#15803d;">
+      Welcome to your Job Applicant Dashboard.
+    </p>
+    <div id="apGlobalFeedback" class="banner hidden" role="status" aria-live="polite" style="margin-bottom:12px;"></div>
 
-    <main class="saas-main">
-      <header class="saas-topbar">
+    <!-- 1. Dashboard Overview -->
+    <section id="ap-view-overview">
+      <div class="ap-welcome-hero">
         <div>
-          <h1 id="welcomeHeading">Welcome back!</h1>
-          <p>Browse open roles, submit your resume in any format, and track your status</p>
+          <h1 id="apGreetingHeading" style="margin:0; font-size:1.45rem; color:#16182d;">Welcome back!</h1>
+          <p style="margin:4px 0 0; color:#475569; font-size:0.9rem;">
+            Explore verified open roles, apply directly with your resume, and track every update.
+          </p>
         </div>
-        <div class="topbar-actions">
-          <div class="profile-menu-wrap" id="profileMenuWrap">
-            <button type="button" class="profile-trigger" id="profileMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Open profile menu">
-              <span class="avatar-circle" id="topAvatar">NH</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
-            <div class="profile-dropdown hidden" id="profileDropdown" role="menu">
-              <div class="profile-dd-header">
-                <div class="profile-dd-name" id="ddUserName">Loading...</div>
-                <div class="profile-dd-email" id="ddUserEmail"></div>
-                <span class="chip chip-match" id="ddVerifyBadge">Verified</span>
-              </div>
-              <div class="profile-dd-group">
-                <button type="button" class="profile-dd-item" role="menuitem" id="menuViewProfile">View Profile</button>
-                <button type="button" class="profile-dd-item" role="menuitem" id="menuAccountSettings">Account Settings</button>
-                <button type="button" class="profile-dd-item" role="menuitem" id="menuSecurity">Security</button>
-                <button type="button" class="profile-dd-item" role="menuitem" id="menuHelpSupport">Help &amp; Support</button>
-              </div>
-              <div class="profile-dd-divider"></div>
-              <button type="button" class="profile-dd-item danger" role="menuitem" id="logoutBtn">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
-                  <path d="M16 17l5-5-5-5" />
-                  <path d="M21 12H9" />
-                </svg>
-                <span>Log out</span>
-              </button>
-            </div>
-          </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="switchApplicantView('browse')">Browse Jobs &rarr;</button>
+          <button type="button" class="btn btn-secondary" onclick="switchApplicantView('profile')">Complete Profile</button>
         </div>
-      </header>
+      </div>
 
-      <section class="kpi-grid" aria-label="Applicant summary metrics">
-        <div class="kpi-card">
-          <div class="kpi-icon indigo">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="7" width="18" height="13" rx="2" />
-              <path d="M9 7V5a3 3 0 016 0v2" />
-            </svg>
-          </div>
-          <div>
-            <div class="kpi-label">Open Roles</div>
-            <div class="kpi-value" id="kpiOpenJobs">0</div>
-            <div class="kpi-sub">Published by recruiters</div>
-          </div>
+      <div class="ap-stat-grid">
+        <div class="ap-stat-card">
+          <div class="ap-stat-label">Total Applications</div>
+          <div class="ap-stat-value" id="apStatTotal">0</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon blue">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="4" y="3" width="16" height="18" rx="2" />
-              <path d="M8 8h8M8 12h8" />
-            </svg>
-          </div>
-          <div>
-            <div class="kpi-label">My Applications</div>
-            <div class="kpi-value" id="kpiMyApps">0</div>
-            <div class="kpi-sub">Active submissions</div>
-          </div>
+        <div class="ap-stat-card">
+          <div class="ap-stat-label">Under Review</div>
+          <div class="ap-stat-value" id="apStatReview">0</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon green">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M16 11l2 2 4-4" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M2 21v-2a4 4 0 014-4h6" />
-            </svg>
-          </div>
-          <div>
-            <div class="kpi-label">Shortlisted</div>
-            <div class="kpi-value" id="kpiShortlisted">0</div>
-            <div class="kpi-sub">Moved forward</div>
-          </div>
+        <div class="ap-stat-card">
+          <div class="ap-stat-label">Shortlisted</div>
+          <div class="ap-stat-value" id="apStatShortlisted">0</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-icon amber">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 2l3 7h7l-5.5 4.2 2 7L12 16l-6.5 4.2 2-7L2 9h7z" />
-            </svg>
-          </div>
-          <div>
-            <div class="kpi-label">Best AI Match</div>
-            <div class="kpi-value" id="kpiBestMatch">—</div>
-            <div class="kpi-sub">Across submitted resumes</div>
-          </div>
+        <div class="ap-stat-card">
+          <div class="ap-stat-label">Upcoming Interviews</div>
+          <div class="ap-stat-value" id="apStatInterviews">0</div>
         </div>
-      </section>
+        <div class="ap-stat-card">
+          <div class="ap-stat-label">Profile Completion</div>
+          <div class="ap-stat-value" id="apStatCompletion">0%</div>
+        </div>
+      </div>
 
-      <section id="view-jobs" class="panel">
-        <div class="results-header">
-          <div>
-            <h2>Open Job Roles</h2>
-            <p class="muted">Upload a PDF, image, text, DOCX, or ZIP resume to apply directly.</p>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">Refresh Roles</button>
+      <div style="margin-bottom:26px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.1rem; color:#16182d;">Recommended Jobs</h2>
+          <button type="button" class="legal-inline-link" onclick="switchApplicantView('browse')">View all open roles</button>
         </div>
-        <div class="banner hidden" id="portalBanner" role="alert" aria-live="assertive"></div>
-        <div id="latestFeedbackCard" class="hidden" style="background: var(--surface-soft); border: 1px solid #dfe3f6; border-radius: 14px; padding: 18px; margin-bottom: 16px;"></div>
-        <div id="openJobsList" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px;">
-          <p class="muted">Loading open roles...</p>
-        </div>
-      </section>
+        <div id="apRecommendedGrid" class="ap-job-grid"></div>
+      </div>
 
-      <section id="view-applications" class="panel hidden">
-        <div class="results-header">
-          <div>
-            <h2>My Submitted Applications</h2>
-            <p class="muted">Live AI match feedback and recruiter decisions</p>
-          </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2 style="margin:0; font-size:1.1rem; color:#16182d;">Recently Posted Jobs</h2>
         </div>
+        <div id="apRecentGrid" class="ap-job-grid"></div>
+      </div>
+    </section>
+
+    <!-- 2. Browse Jobs -->
+    <section id="ap-view-browse" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1 style="margin:0; font-size:1.35rem;">Browse Open Jobs</h1>
+          <p class="muted" style="margin-top:2px;">Showing active recruiter postings with upcoming application deadlines</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="apRefreshJobsBtn">Refresh Jobs</button>
+      </div>
+
+      <div class="ap-filter-bar">
+        <input type="text" id="apFilterQ" placeholder="Search job title or company name..." />
+        <input type="text" id="apFilterLocation" placeholder="Filter by city, state, country..." />
+        <select id="apFilterWorkMode">
+          <option value="">All Work Modes</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="On-site">On-site</option>
+        </select>
+        <select id="apFilterEmployment">
+          <option value="">All Employment Types</option>
+          <option value="Full-Time">Full-Time</option>
+          <option value="Part-Time">Part-Time</option>
+          <option value="Internship">Internship</option>
+          <option value="Contract">Contract</option>
+        </select>
+        <input type="text" id="apFilterExperience" placeholder="Experience level (e.g. 0-2 years, Senior)..." />
+        <input type="text" id="apFilterSkill" placeholder="Filter by required skill (e.g. React, Python)..." />
+        <select id="apSortJobs">
+          <option value="newest">Sort: Newest Jobs</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-sm" id="apApplyFiltersBtn">Search &amp; Filter</button>
+      </div>
+
+      <div id="apBrowseGrid" class="ap-job-grid"></div>
+    </section>
+
+    <!-- 3. Job Details -->
+    <section id="ap-view-detail" class="hidden">
+      <div style="margin-bottom:14px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="apDetailBackBtn">&larr; Back to Jobs</button>
+      </div>
+      <div id="apDetailContent"></div>
+    </section>
+
+    <!-- 4. My Applications -->
+    <section id="ap-view-applications" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <h1 style="margin:0; font-size:1.35rem;">My Applications</h1>
+          <p class="muted">Track your submitted applications and recruiter progress (statuses are updated by employers)</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="apRefreshAppsBtn">Refresh</button>
+      </div>
+      <div class="card">
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Role &amp; Department</th>
-                <th>Resume File</th>
-                <th>Job Match Score</th>
-                <th>Predicted Profile Role</th>
-                <th>Matched Skills</th>
-                <th>Missing Skills</th>
+                <th>Job Role</th>
+                <th>Company Name</th>
+                <th>Applied Date</th>
                 <th>Status</th>
-                <th>Feedback</th>
+                <th>Submitted Resume</th>
+                <th>Actions</th>
               </tr>
             </thead>
-            <tbody id="appsBody">
-              <tr>
-                <td colspan="8" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td>
-              </tr>
+            <tbody id="apMyAppsBody">
+              <tr><td colspan="6" class="muted">Loading your applications...</td></tr>
             </tbody>
           </table>
         </div>
-        <div id="appFeedbackDetail" class="hidden" style="margin-top: 18px; background: var(--surface-soft); border: 1px solid #dfe3f6; border-radius: 14px; padding: 18px;"></div>
-      </section>
+      </div>
+    </section>
 
-      <section id="view-profile" class="hidden" aria-labelledby="profilePageHeading">
-        <div class="results-header">
+    <!-- 5. Saved Jobs -->
+    <section id="ap-view-saved" class="hidden">
+      <div style="margin-bottom:14px;">
+        <h1 style="margin:0; font-size:1.35rem;">Saved Jobs</h1>
+        <p class="muted">Positions you bookmarked to review and apply later</p>
+      </div>
+      <div id="apSavedGrid" class="ap-job-grid"></div>
+    </section>
+
+    <!-- 6. My Profile -->
+    <section id="ap-view-profile" class="hidden">
+      <div class="card" style="max-width:860px;">
+        <div class="card-header">
           <div>
-            <h2 id="profilePageHeading" style="font-size: 1.35rem;">User Profile</h2>
-            <p class="muted">Manage your personal details, professional identity, preferences, security, and privacy.</p>
+            <h2>My Applicant Profile</h2>
+            <p class="card-sub">Keep your profile complete so job recommendations match your experience</p>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-primary" id="editProfileBtn">Edit Profile</button>
-            <button type="button" class="btn btn-primary hidden" id="saveProfileBtn">Save Changes</button>
-            <button type="button" class="btn btn-secondary hidden" id="cancelProfileBtn">Cancel</button>
+          <span class="status-badge applied" id="apProfileCompBadge">0% Complete</span>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:16px;">
+          <div class="avatar-preview" id="apAvatarPreview" style="width:60px;height:60px;border-radius:50%;background:#eef2ff;color:#4338ca;display:flex;align-items:center;justify-content:center;font-weight:800;overflow:hidden;">JA</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="file" id="apAvatarFile" accept="image/png,image/jpeg,image/webp" hidden />
+            <button type="button" class="btn btn-secondary btn-sm" id="apUploadAvatarBtn">Upload Photo</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="apRemoveAvatarBtn">Remove Photo</button>
           </div>
         </div>
 
-        <div class="banner hidden" id="profileBanner" role="alert" aria-live="assertive" style="margin-bottom: 14px;"></div>
-
-        <form id="profileForm" class="profile-sections" novalidate>
-          <div class="profile-card" id="sec-personal">
-            <div class="profile-card-head">
-              <div>
-                <h3>Personal Information</h3>
-                <p class="muted">Your account identity and contact details</p>
-              </div>
+        <form id="apProfileForm">
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="apProfName">Full Name</label>
+              <input id="apProfName" type="text" required />
             </div>
-
-            <div class="avatar-upload-row">
-              <div class="avatar-lg" id="profileAvatarPreview">NH</div>
-              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-                <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
-                <button type="button" class="btn btn-secondary btn-sm" id="uploadAvatarBtn">Upload Profile Image</button>
-                <button type="button" class="btn btn-secondary btn-sm hidden" id="removeAvatarBtn">Remove Image</button>
-                <span class="muted">PNG, JPEG, or WebP (max 350 KB)</span>
-              </div>
+            <div class="field-group">
+              <label for="apProfEmail">Email Address</label>
+              <input id="apProfEmail" type="email" disabled />
             </div>
-
-            <div class="profile-form-grid">
-              <div class="field-group">
-                <label for="profFullName">Full Name *</label>
-                <input id="profFullName" type="text" disabled required />
-              </div>
-              <div class="field-group">
-                <label for="profEmail">Email Address *</label>
-                <input id="profEmail" type="email" disabled required />
-              </div>
-              <div class="field-group hidden" id="emailReauthWrap">
-                <label for="profEmailPassword">Current Password (required to confirm email change)</label>
-                <input id="profEmailPassword" type="password" autocomplete="current-password" />
-              </div>
-              <div class="field-group">
-                <label for="profPhone">Phone Number</label>
-                <input id="profPhone" type="text" disabled />
-              </div>
-              <div class="field-group">
-                <label for="profJobTitle">Target Job Title</label>
-                <input id="profJobTitle" type="text" disabled />
-              </div>
+            <div class="field-group">
+              <label for="apProfTitle">Target Job Title</label>
+              <input id="apProfTitle" type="text" placeholder="e.g. Frontend Developer, Data Analyst" />
+            </div>
+            <div class="field-group">
+              <label for="apProfPhone">Phone Number</label>
+              <input id="apProfPhone" type="text" placeholder="+1 555-0142" />
+            </div>
+            <div class="field-group">
+              <label for="apProfLocation">Location</label>
+              <input id="apProfLocation" type="text" placeholder="City, Country" />
+            </div>
+            <div class="field-group">
+              <label for="apProfDept">Primary Field / Domain</label>
+              <input id="apProfDept" type="text" placeholder="e.g. Web Engineering, Data Science" />
             </div>
           </div>
+          <div class="field-group">
+            <label for="apProfBio">Skills Summary &amp; Bio</label>
+            <textarea id="apProfBio" style="min-height:110px;" placeholder="List your top technical skills, projects, and work experience..."></textarea>
+          </div>
+          <div id="apProfileFeedback" class="banner hidden"></div>
+          <button type="submit" class="btn btn-primary" style="margin-top:10px;">Save Profile</button>
+        </form>
+      </div>
+    </section>
 
-          <div class="profile-card" id="sec-professional">
-            <div class="profile-card-head">
-              <div>
-                <h3>Background &amp; Location</h3>
-                <p class="muted">Helpful context for your applicant profile</p>
-              </div>
+    <!-- 7. My Resume -->
+    <section id="ap-view-resume" class="hidden">
+      <div class="card" style="max-width:860px;">
+        <div class="card-header">
+          <div>
+            <h2>My Resumes</h2>
+            <p class="card-sub">Resumes attached to your submitted applications (upload a fresh PDF/DOCX whenever applying)</p>
+          </div>
+        </div>
+        <div id="apResumeList"></div>
+      </div>
+    </section>
+
+    <!-- 8. Notifications -->
+    <section id="ap-view-notifications" class="hidden">
+      <div class="card" style="max-width:860px;">
+        <div class="card-header">
+          <div>
+            <h2>Notifications</h2>
+            <p class="card-sub">Latest employer status changes and notes across your applications</p>
+          </div>
+        </div>
+        <div id="apNotificationsList"></div>
+      </div>
+    </section>
+
+    <!-- 9. Settings -->
+    <section id="ap-view-settings" class="hidden">
+      <div class="card" style="max-width:860px; margin-bottom:18px;">
+        <h2>Account Security</h2>
+        <form id="apChangePwForm" style="margin-top:12px;">
+          <div class="form-grid-3">
+            <div class="field-group">
+              <label for="apCurPw">Current Password</label>
+              <input id="apCurPw" type="password" required />
             </div>
-            <div class="profile-form-grid">
-              <div class="field-group full-span">
-                <label for="profLocation">Location</label>
-                <input id="profLocation" type="text" disabled />
-              </div>
-              <div class="field-group full-span">
-                <label for="profBio">Bio</label>
-                <textarea id="profBio" rows="3" style="min-height: 90px;" disabled></textarea>
-              </div>
+            <div class="field-group">
+              <label for="apNewPw">New Password</label>
+              <input id="apNewPw" type="password" required />
+            </div>
+            <div class="field-group">
+              <label for="apConfirmNewPw">Confirm Password</label>
+              <input id="apConfirmNewPw" type="password" required />
             </div>
           </div>
+          <div id="apSecFeedback" class="banner hidden"></div>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top:8px;">Update Password</button>
+        </form>
+      </div>
 
-          <div class="profile-card" id="sec-account-info">
-            <div class="profile-card-head">
-              <div>
-                <h3>Account Information</h3>
-                <p class="muted">Read-only account attributes managed by Nexus Hire</p>
-              </div>
-            </div>
-            <div class="profile-form-grid">
-              <div>
-                <div class="muted">Account Role / Type</div>
-                <strong id="infoAccountRole">Job Applicant</strong>
-              </div>
-              <div>
-                <div class="muted">Account Creation Date</div>
-                <strong id="infoCreatedAt">—</strong>
-              </div>
-              <div>
-                <div class="muted">Email Verification Status</div>
-                <div style="margin-top: 4px;"><span class="chip chip-match" id="infoVerifyStatus">Verified</span></div>
-              </div>
-            </div>
+      <div class="card" style="max-width:860px;">
+        <h2>Data &amp; Privacy</h2>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="apExportDataBtn">Export Personal Data (JSON)</button>
+        </div>
+        <div style="margin-top:18px; padding-top:16px; border-top:1px solid #e2e8f0;">
+          <label for="apDeleteConfirm" style="display:block; font-size:0.84rem; font-weight:600;">Delete Account (type DELETE to confirm)</label>
+          <div class="form-grid-2" style="margin-top:8px;">
+            <input id="apDeleteConfirm" type="text" placeholder="DELETE" />
+            <input id="apDeletePw" type="password" placeholder="Current password (if local account)" />
           </div>
+          <div id="apDeleteFeedback" class="banner hidden"></div>
+          <button type="button" class="btn btn-danger btn-sm" id="apDeleteBtn" style="margin-top:10px;">Delete Account Permanently</button>
+        </div>
+      </div>
+    </section>
+  </main>
 
-          <div class="profile-card" id="sec-preferences">
-            <div class="profile-card-head">
-              <div>
-                <h3>Preferences</h3>
-                <p class="muted">Display and notification preferences</p>
-              </div>
-            </div>
-            <div class="profile-form-grid">
-              <div class="field-group">
-                <label for="prefTheme">Theme</label>
-                <select id="prefTheme" disabled>
-                  <option value="light">Light (Default)</option>
-                  <option value="dark">Dark</option>
-                </select>
-              </div>
-              <div class="field-group full-span" style="display: flex; flex-wrap: wrap; gap: 18px;">
-                <label class="checkbox-label">
-                  <input id="prefEmailNotif" type="checkbox" disabled />
-                  <span>Email notifications</span>
-                </label>
-                <label class="checkbox-label">
-                  <input id="prefAppUpdates" type="checkbox" disabled />
-                  <span>Application status updates</span>
-                </label>
-                <label class="checkbox-label">
-                  <input id="prefSecurityAlerts" type="checkbox" disabled />
-                  <span>Security alerts</span>
-                </label>
-              </div>
-            </div>
+  <!-- Apply Modal -->
+  <div class="legal-modal-backdrop hidden" id="apApplyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="apApplyModalTitle">
+    <div class="legal-modal" tabindex="-1">
+      <div class="legal-modal-header">
+        <div>
+          <h2 id="apApplyModalTitle">Apply for Position</h2>
+          <div class="legal-modal-meta" id="apApplyModalSubtitle"></div>
+        </div>
+        <button type="button" class="legal-modal-close" id="apCloseApplyModalBtn" aria-label="Close application modal">&times;</button>
+      </div>
+      <div class="legal-modal-body">
+        <div id="apExternalApplyBox" class="hidden">
+          <p style="font-size:0.92rem; color:#1e293b;">
+            This employer accepts applications through their external recruitment URL. Clicking below opens their external application site in a new tab. Nexus Hire will not record a false internal submission for this external link.
+          </p>
+          <a id="apExternalApplyLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="display:inline-flex; margin-top:8px;">
+            Proceed to External Application &nearr;
+          </a>
+        </div>
+
+        <form id="apApplyForm">
+          <div class="field-group">
+            <label for="apApplyResume">Upload Resume (PDF, DOCX, TXT, or Image)</label>
+            <input id="apApplyResume" type="file" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg" required />
+          </div>
+          <div class="field-group">
+            <label for="apApplyCover">Optional Cover Letter</label>
+            <textarea id="apApplyCover" style="min-height:130px;" placeholder="Highlight why your experience fits this role..."></textarea>
+          </div>
+          <div id="apApplyModalFeedback" class="banner hidden"></div>
+          <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+            <button type="button" class="btn btn-secondary" id="apCancelApplyModalBtn">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="apSubmitApplyBtn">Submit Application</button>
           </div>
         </form>
-
-        <div class="profile-card" id="sec-security" style="margin-top: 18px;">
-          <div class="profile-card-head">
-            <div>
-              <h3>Security</h3>
-              <p class="muted">Password management, connected login providers, and active sessions</p>
-            </div>
-            <span class="chip chip-extra" id="secGoogleStatus">Google: Not connected</span>
-          </div>
-
-          <div id="changePwWrap">
-            <h4 style="font-size: 0.96rem; margin-bottom: 10px;">Change Password</h4>
-            <form id="changePwForm" style="max-width: 440px;">
-              <div class="field-group">
-                <label for="curPwInput">Current Password</label>
-                <input id="curPwInput" type="password" required />
-              </div>
-              <div class="field-group">
-                <label for="newPwInput">New Password</label>
-                <input id="newPwInput" type="password" required />
-              </div>
-              <div class="field-group">
-                <label for="confirmNewPwInput">Confirm New Password</label>
-                <input id="confirmNewPwInput" type="password" required />
-              </div>
-              <button type="submit" class="btn btn-primary" id="changePwBtn">Update Password</button>
-            </form>
-            <div class="banner hidden" id="securityBanner" role="alert" aria-live="assertive"></div>
-          </div>
-
-          <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
-            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
-              <div>
-                <h4 style="font-size: 0.96rem;">Active Sessions</h4>
-                <p class="muted">Devices and browser sessions currently authorized for your account</p>
-              </div>
-              <button type="button" class="btn btn-secondary btn-sm" id="revokeOthersBtn">Sign Out of Other Sessions</button>
-            </div>
-            <div id="activeSessionsList"><p class="muted">Loading sessions...</p></div>
-          </div>
-        </div>
-
-        <div class="profile-card" id="sec-privacy" style="margin-top: 18px;">
-          <div class="profile-card-head">
-            <div>
-              <h3>Privacy</h3>
-              <p class="muted">Export your personal account information or permanently delete your account</p>
-            </div>
-          </div>
-          <div class="settings-card">
-            <div>
-              <strong>Export Account Data</strong>
-              <div class="muted">Download your personal profile, preferences, and session metadata.</div>
-            </div>
-            <button type="button" class="btn btn-secondary" id="exportDataBtn">Export JSON</button>
-          </div>
-
-          <div class="danger-box">
-            <strong style="color: var(--danger);">Delete Account</strong>
-            <p class="muted" style="margin: 4px 0 12px;">Permanently delete your Nexus Hire account and submitted application history.</p>
-            <div class="profile-form-grid" style="max-width: 560px;">
-              <div class="field-group" style="margin-bottom: 0;">
-                <label for="deleteConfirmInput">Type DELETE to confirm</label>
-                <input id="deleteConfirmInput" type="text" />
-              </div>
-              <div class="field-group" id="deletePwWrap" style="margin-bottom: 0;">
-                <label for="deletePwInput">Current Password</label>
-                <input id="deletePwInput" type="password" />
-              </div>
-            </div>
-            <button type="button" class="btn btn-secondary" id="deleteAccountBtn" style="margin-top: 12px; color: var(--danger); border-color: rgba(220,38,38,0.35);">Delete My Account</button>
-            <div class="banner hidden" id="privacyBanner" role="alert" aria-live="assertive"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-    <div class="modal-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-        <h3 id="helpTitle">Help &amp; Support</h3>
-        <button type="button" class="btn btn-secondary btn-sm" id="closeHelpBtn">Close</button>
       </div>
-      <p class="muted" style="line-height: 1.55;">
-        Upload resumes in PDF, DOCX, image, text, or ZIP formats on any open job posting to get immediate AI skill match feedback and track recruiter status updates.
-      </p>
     </div>
   </div>
 
@@ -408,76 +350,24 @@
       : "http://127.0.0.1:8001";
 
     let currentProfile = null;
-
-    function escapeHtml(text) {
-      return String(text ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+    let cachedBrowseJobs = [];
+    let cachedApps = [];
+    let activeJobForModal = null;
 
     function getCookie(name) {
-      const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
-      return m ? decodeURIComponent(m[2]) : "";
+      const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+      return m ? decodeURIComponent(m[1]) : "";
     }
 
-    function initials(name) {
-      const parts = String(name || "NH").trim().split(/\s+/).filter(Boolean);
-      if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-      return (parts[0] || "NH").slice(0, 2).toUpperCase();
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text == null ? "" : String(text);
+      return div.innerHTML;
     }
 
-    function closeProfileMenu() {
-      document.getElementById("profileDropdown").classList.add("hidden");
-      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", "false");
-    }
-
-    const APPLICANT_VIEW_PATHS = {
-      jobs: "/open-roles",
-      applications: "/my-applications",
-      profile: "/applicant/profile",
-      settings: "/applicant/settings"
-    };
-
-    function applicantViewFromPath(pathname) {
-      const clean = (pathname || "/applicant").replace(/\/+$/, "").toLowerCase();
-      if (clean === "/my-applications") return "applications";
-      if (clean === "/applicant/settings") return "settings";
-      if (clean === "/applicant/profile") return "profile";
-      return "jobs";
-    }
-
-    function switchView(viewName, focusSectionId, updateHistory = true) {
-      const resolved = viewName === "settings" ? "profile" : viewName;
-      ["jobs", "applications", "profile"].forEach((v) => {
-        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== resolved);
-      });
-      document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.view === resolved);
-      });
-      const targetPath = APPLICANT_VIEW_PATHS[viewName] || APPLICANT_VIEW_PATHS[resolved];
-      if (updateHistory && targetPath && window.location.protocol.startsWith("http") && window.location.pathname !== targetPath) {
-        window.history.pushState({ view: viewName }, "", targetPath);
-      }
-      if (resolved === "profile") {
-        loadProfileData();
-        if (focusSectionId) {
-          setTimeout(() => {
-            const target = document.getElementById(focusSectionId);
-            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 60);
-        }
-      }
-    }
-
-    window.addEventListener("popstate", () => {
-      switchView(applicantViewFromPath(window.location.pathname), null, false);
-    });
-
-    function showBanner(elId, type, msg) {
-      const el = document.getElementById(elId);
+    function showFeedback(id, type, msg) {
+      const el = document.getElementById(id);
+      if (!el) return;
       if (!msg) {
         el.className = "banner hidden";
         el.textContent = "";
@@ -487,459 +377,451 @@
       el.textContent = msg;
     }
 
-    function renderChips(items, cls) {
-      if (!items || !items.length) return '<span class="muted">None</span>';
-      return `<div class="chip-list">${items.map((x) => `<span class="chip ${cls}">${escapeHtml(x)}</span>`).join("")}</div>`;
+    function formatStatusBadge(st) {
+      const clean = String(st || "applied");
+      return `<span class="status-badge ${escapeHtml(clean)}">${escapeHtml(clean.replace(/_/g, " "))}</span>`;
     }
 
-    function statusChip(st) {
-      const s = String(st || "submitted").toLowerCase();
-      if (s === "shortlisted") return '<span class="chip chip-match">Shortlisted</span>';
-      if (s === "rejected") return '<span class="chip chip-danger">Rejected</span>';
-      return '<span class="chip chip-extra">Submitted</span>';
-    }
-
-    function renderAvatarInto(el, avatarData, fallbackText) {
-      if (avatarData) {
-        el.classList.add("avatar-photo");
-        el.innerHTML = `<img src="${escapeHtml(avatarData)}" alt="Profile avatar" />`;
-      } else {
-        el.classList.remove("avatar-photo");
-        el.textContent = fallbackText;
-      }
-    }
-
-    function applyProfileUi(prof) {
-      currentProfile = prof;
-      const name = prof.full_name || prof.email;
-      const abbr = initials(name);
-      document.getElementById("welcomeHeading").textContent = `Welcome back, ${name}!`;
-      renderAvatarInto(document.getElementById("topAvatar"), prof.avatar_data, abbr);
-      renderAvatarInto(document.getElementById("profileAvatarPreview"), prof.avatar_data, abbr);
-      document.getElementById("removeAvatarBtn").classList.toggle("hidden", !prof.avatar_data);
-
-      document.getElementById("ddUserName").textContent = name;
-      document.getElementById("ddUserEmail").textContent = prof.email;
-      const ddBadge = document.getElementById("ddVerifyBadge");
-      ddBadge.textContent = prof.email_verified ? "Verified Email" : "Unverified Email";
-      ddBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
-
-      document.getElementById("profFullName").value = prof.full_name || "";
-      document.getElementById("profEmail").value = prof.email || "";
-      document.getElementById("profPhone").value = prof.phone || "";
-      document.getElementById("profJobTitle").value = prof.job_title || "";
-      document.getElementById("profLocation").value = prof.location || "";
-      document.getElementById("profBio").value = prof.bio || "";
-      document.getElementById("profEmailPassword").value = "";
-      document.getElementById("emailReauthWrap").classList.add("hidden");
-
-      document.getElementById("infoAccountRole").textContent = "Job Applicant";
-      document.getElementById("infoCreatedAt").textContent = prof.created_at || "—";
-      const infoBadge = document.getElementById("infoVerifyStatus");
-      infoBadge.textContent = prof.email_verified ? "Verified" : "Pending Verification";
-      infoBadge.className = `chip ${prof.email_verified ? "chip-match" : "chip-miss"}`;
-
-      const prefs = prof.preferences || {};
-      const theme = prefs.theme === "dark" ? "dark" : "light";
-      document.body.setAttribute("data-theme", theme);
-      document.getElementById("prefTheme").value = theme;
-      document.getElementById("prefEmailNotif").checked = prefs.email_notifications !== false;
-      document.getElementById("prefAppUpdates").checked = prefs.application_updates !== false;
-      document.getElementById("prefSecurityAlerts").checked = prefs.security_alerts !== false;
-
-      const gPill = document.getElementById("secGoogleStatus");
-      gPill.textContent = prof.google_connected ? "Google: Connected" : "Google: Not connected";
-      gPill.className = `chip ${prof.google_connected ? "chip-match" : "chip-extra"}`;
-
-      const hasLocalPw = prof.auth_provider === "local";
-      document.getElementById("changePwWrap").querySelector("h4").classList.toggle("hidden", !hasLocalPw);
-      document.getElementById("changePwForm").classList.toggle("hidden", !hasLocalPw);
-      document.getElementById("deletePwWrap").classList.toggle("hidden", !hasLocalPw);
-
-      const sessionsBox = document.getElementById("activeSessionsList");
-      const sessions = prof.active_sessions || [];
-      sessionsBox.innerHTML = sessions.length
-        ? sessions.map((s) => `
-          <div class="session-item">
-            <div>
-              <strong>${s.is_current ? "Current Browser Session" : "Signed-in Session"}</strong>
-              <div class="muted">Created: ${escapeHtml(s.created_at)} · Expires: ${escapeHtml(s.expires_at)}</div>
-            </div>
-            <span class="chip ${s.is_current ? "chip-match" : "chip-extra"}">${s.is_current ? "Current" : (s.remember_me ? "Remembered" : "Standard")}</span>
-          </div>`).join("")
-        : '<p class="muted">No active sessions found.</p>';
-    }
-
-    function setProfileEditMode(editing) {
-      [
-        "profFullName", "profEmail", "profPhone", "profJobTitle",
-        "profLocation", "profBio",
-        "prefTheme", "prefEmailNotif", "prefAppUpdates", "prefSecurityAlerts"
-      ].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = !editing;
+    function switchApplicantView(view) {
+      document.querySelectorAll("[id^='ap-view-']").forEach((el) => el.classList.add("hidden"));
+      const target = document.getElementById(`ap-view-${view}`);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".ap-nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.apView === view);
       });
-      document.getElementById("editProfileBtn").classList.toggle("hidden", editing);
-      document.getElementById("saveProfileBtn").classList.toggle("hidden", !editing);
-      document.getElementById("cancelProfileBtn").classList.toggle("hidden", !editing);
-      if (!editing) {
-        document.getElementById("emailReauthWrap").classList.add("hidden");
-        document.getElementById("profEmailPassword").value = "";
-      }
+      if (view === "overview") loadOverview();
+      if (view === "browse") loadBrowseJobs();
+      if (view === "applications" || view === "resume") loadMyApplications();
+      if (view === "saved") loadSavedJobs();
+      if (view === "notifications") loadOverview();
     }
+    window.switchApplicantView = switchApplicantView;
 
-    async function ensureApplicant() {
-      try {
-        const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
-        if (!res.ok) {
-          window.location.href = "/login";
-          return null;
-        }
-        const prof = await res.json();
-        if (prof.role === "recruiter") {
-          window.location.href = "/dashboard";
-          return null;
-        }
-        applyProfileUi(prof);
-        return prof;
-      } catch (_) {
-        window.location.href = "/login";
-        return null;
-      }
-    }
-
-    async function loadProfileData() {
-      const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
-      if (res.ok) applyProfileUi(await res.json());
-    }
-
-    async function loadOpenJobs() {
-      const container = document.getElementById("openJobsList");
-      try {
-        const res = await fetch(`${API_BASE}/api/portal/jobs?scope=open`, { credentials: "include" });
-        if (!res.ok) {
-          container.innerHTML = '<p class="muted">Could not load open roles.</p>';
-          return;
-        }
-        const data = await res.json();
-        const jobs = data.jobs || [];
-        document.getElementById("kpiOpenJobs").textContent = String(jobs.length);
-
-        if (!jobs.length) {
-          container.innerHTML = '<p class="muted">No open job postings available right now.</p>';
-          return;
-        }
-
-        container.innerHTML = jobs.map((job) => {
-          const preview = job.job_description.length > 220 ? job.job_description.slice(0, 220) + "..." : job.job_description;
-          return `
-            <article style="background: var(--surface-soft); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
-              <div>
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                  <div>
-                    <h3 style="font-size:1.02rem; font-weight:700;">${escapeHtml(job.title)}</h3>
-                    <div class="muted">${escapeHtml(job.department)} · Posted by ${escapeHtml(job.owner_name || "Recruiter")}</div>
-                  </div>
-                  <span class="chip chip-match">Open</span>
+    function renderJobCard(job) {
+      const company = job.company_name || job.owner_name || "Nexus Hire Employer";
+      const initials = company.split(/\s+/).slice(0, 2).map((s) => s[0] || "").join("").toUpperCase() || "NH";
+      const logoHtml = job.company_logo
+        ? `<div class="ap-company-badge"><img src="${escapeHtml(job.company_logo)}" alt="${escapeHtml(company)}" /></div>`
+        : `<div class="ap-company-badge">${escapeHtml(initials)}</div>`;
+      const skillsHtml = (job.required_skills || []).slice(0, 6)
+        .map((s) => `<span class="ap-skill-tag">${escapeHtml(s)}</span>`)
+        .join("");
+      const deadlineText = job.application_deadline ? `Deadline: ${escapeHtml(job.application_deadline.slice(0, 10))}` : "Open until filled";
+      const postedDate = (job.created_at || "").slice(0, 10);
+      const isExternal = Boolean((job.apply_url || "").trim());
+      const applyBtnHtml = job.has_applied
+        ? `<button type="button" class="btn btn-secondary btn-sm" disabled>Applied</button>`
+        : isExternal
+          ? `<button type="button" class="btn btn-primary btn-sm" onclick="openApplyModal('${escapeHtml(job.posting_id)}')">External Apply &nearr;</button>`
+          : `<button type="button" class="btn btn-primary btn-sm" onclick="openApplyModal('${escapeHtml(job.posting_id)}')">Apply Now</button>`;
+      const saveLabel = job.is_saved ? "Saved" : "Save";
+      return `
+        <article class="ap-job-card">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div style="display:flex; gap:12px; align-items:center;">
+                ${logoHtml}
+                <div>
+                  <h3 style="margin:0; font-size:1rem; color:#16182d;">${escapeHtml(job.title)}</h3>
+                  <div style="font-size:0.84rem; color:#475569; font-weight:600;">${escapeHtml(company)}</div>
                 </div>
-                <p class="muted" style="margin: 10px 0;">${escapeHtml(preview)}</p>
-                ${renderChips((job.required_skills || []).slice(0, 8), "chip-extra")}
               </div>
-              <form class="apply-form" data-posting-id="${escapeHtml(job.posting_id)}" style="margin-top: 8px; display:flex; flex-direction:column; gap:8px;">
-                <input type="file" name="resumeFile" required />
-                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Resume &amp; Apply</button>
-              </form>
-            </article>`;
-        }).join("");
-
-        container.querySelectorAll(".apply-form").forEach((form) => {
-          form.addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const postingId = form.dataset.postingId;
-            const fileInput = form.querySelector('input[type="file"]');
-            const btn = form.querySelector('button[type="submit"]');
-            if (!fileInput.files || !fileInput.files.length) {
-              showBanner("portalBanner", "error", "Select a resume file before submitting.");
-              return;
-            }
-            btn.disabled = true;
-            btn.textContent = "Evaluating & Submitting...";
-            showBanner("portalBanner", "info", "Parsing resume and computing AI skill match...");
-            try {
-              const fd = new FormData();
-              fd.append("file", fileInput.files[0]);
-              const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}/apply`, {
-                method: "POST",
-                credentials: "include",
-                headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
-                body: fd
-              });
-              const payload = await res.json().catch(() => ({}));
-              if (!res.ok) {
-                showBanner("portalBanner", "error", payload.detail || `Application failed (HTTP ${res.status}).`);
-                return;
-              }
-              const app = payload.application;
-              const appScoreLabel = app.job_match_status === "unable_to_calculate"
-                ? (app.job_match_label || "Unable to calculate")
-                : (app.job_match_label || `${Math.round(Number(app.ai_match_score))}%`);
-              showBanner(
-                "portalBanner",
-                "success",
-                `Submitted to ${app.job_title}! Job Match: ${appScoreLabel} · Predicted Role: ${app.predicted_role}`
-              );
-              renderApplicationFeedbackCard(document.getElementById("latestFeedbackCard"), app);
-              form.reset();
-              await loadMyApplications();
-            } catch (err) {
-              showBanner("portalBanner", "error", `Submission error: ${err.message}`);
-            } finally {
-              btn.disabled = false;
-              btn.textContent = "Submit Resume & Apply";
-            }
-          });
-        });
-      } catch (err) {
-        container.innerHTML = `<p class="muted">Failed to load jobs: ${escapeHtml(err.message)}</p>`;
-      }
-    }
-
-    let cachedMyApps = [];
-
-    function renderApplicationFeedbackCard(targetEl, app) {
-      if (!targetEl || !app) return;
-      const gaps = Array.isArray(app.resume_gaps) ? app.resume_gaps : [];
-      const explanation = app.score_explanation || "Score reflects weighted required skills matched against the job description.";
-      const scoreText = app.job_match_status === "unable_to_calculate"
-        ? (app.job_match_label || "Unable to calculate — no required skills found.")
-        : `${app.job_match_label || (Math.round(Number(app.ai_match_score)) + "%")} Job Match`;
-      const gapsHtml = gaps.length
-        ? `<ul style="margin:6px 0 0 18px; color:var(--text-secondary); font-size:0.86rem; line-height:1.55;">${gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>`
-        : `<p style="margin-top:6px; font-size:0.86rem; color:var(--success); font-weight:600;">Exact match: all required skills were found in your resume.</p>`;
-      const extraSkills = Array.isArray(app.additional_skills) ? app.additional_skills : [];
-      const profQuals = Array.isArray(app.professional_qualities) ? app.professional_qualities : [];
-      const prefMissing = Array.isArray(app.missing_preferred_skills) ? app.missing_preferred_skills : [];
-      targetEl.classList.remove("hidden");
-      targetEl.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <div>
-            <strong style="font-size:1rem;">Resume Evaluation Feedback: ${escapeHtml(app.job_title || "Role")}</strong>
-            <div class="muted" style="font-size:0.82rem;">Target Role: ${escapeHtml(app.target_role || app.job_title || "Not specified")} · Predicted Profile: ${escapeHtml(app.predicted_role || "Not specified")} · Alignment: ${escapeHtml(app.role_alignment || "Not specified")}</div>
-          </div>
-          <span class="chip ${app.job_match_status !== "unable_to_calculate" && Number(app.ai_match_score) >= 80 ? "chip-match" : "chip-extra"}" style="font-weight:700;">${escapeHtml(scoreText)}</span>
-        </div>
-        <div style="font-size:0.86rem; color:var(--text); margin-bottom:10px;">
-          <strong>Skill Match Summary:</strong>
-          <div class="muted" style="margin-top:3px; line-height:1.5;">${escapeHtml(explanation)}</div>
-        </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:10px;">
-          <div>
-            <strong style="font-size:0.82rem;">Matched Skills</strong>
-            <div style="margin-top:4px;">${renderChips(app.matched_skills, "chip-match")}</div>
-          </div>
-          <div>
-            <strong style="font-size:0.82rem;">Missing Required Skills</strong>
-            <div style="margin-top:4px;">${renderChips(app.missing_skills, "chip-miss")}</div>
-          </div>
-          ${extraSkills.length ? `<div><strong style="font-size:0.82rem;">Extra Skills (Not Penalized)</strong><div style="margin-top:4px;">${renderChips(extraSkills, "chip-extra")}</div></div>` : ""}
-          ${prefMissing.length ? `<div><strong style="font-size:0.82rem;">Preferred / Optional Skills</strong><div style="margin-top:4px;">${renderChips(prefMissing, "chip-extra")}</div></div>` : ""}
-        </div>
-        ${profQuals.length ? `
-          <div style="margin-bottom:10px;">
-            <strong style="font-size:0.82rem;">Professional Qualities (Evaluated Separately)</strong>
-            <div class="muted" style="margin-top:4px; font-size:0.82rem; line-height:1.5;">
-              ${profQuals.map((q) => `<strong>${escapeHtml(q.quality)}:</strong> ${escapeHtml(q.status)}`).join(" · ")}
+              <button type="button" class="btn btn-ghost btn-sm" onclick="toggleSaveJob('${escapeHtml(job.posting_id)}', ${Boolean(job.is_saved)})">${saveLabel}</button>
             </div>
-          </div>` : ""}
-        <div>
-          <strong style="font-size:0.85rem; color:${gaps.length ? "var(--warn)" : "var(--success)"};">Gaps to Focus On / Add to Your Resume</strong>
-          ${gapsHtml}
-        </div>
+
+            <div class="ap-meta-row" style="margin-top:12px;">
+              <span>${escapeHtml(job.location || job.work_mode || "Remote")}</span>
+              <span>&middot; ${escapeHtml(job.work_mode || "Remote")}</span>
+              <span>&middot; ${escapeHtml(job.employment_type || "Full-Time")}</span>
+              ${job.experience_level ? `<span>&middot; ${escapeHtml(job.experience_level)}</span>` : ""}
+              ${job.salary_range ? `<span>&middot; ${escapeHtml(job.salary_range)}</span>` : ""}
+            </div>
+
+            <div class="ap-skill-tags" style="margin-top:10px;">
+              ${skillsHtml}
+            </div>
+          </div>
+
+          <div style="padding-top:10px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="font-size:0.75rem; color:#64748b;">
+              Posted ${escapeHtml(postedDate)} &middot; ${deadlineText}
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openJobDetail('${escapeHtml(job.posting_id)}')">View Details</button>
+              ${applyBtnHtml}
+            </div>
+          </div>
+        </article>
       `;
     }
 
+    async function loadOverview() {
+      const res = await fetch(`${API_BASE}/api/portal/applicant/overview`, { credentials: "include" });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("apStatTotal").textContent = data.total_applications ?? 0;
+      document.getElementById("apStatReview").textContent = data.under_review ?? 0;
+      document.getElementById("apStatShortlisted").textContent = data.shortlisted ?? 0;
+      document.getElementById("apStatInterviews").textContent = data.upcoming_interviews ?? 0;
+      document.getElementById("apStatCompletion").textContent = `${data.profile_completion ?? 0}%`;
+      document.getElementById("apProfileCompBadge").textContent = `${data.profile_completion ?? 0}% Complete`;
+
+      const recEl = document.getElementById("apRecommendedGrid");
+      const recs = data.recommended_jobs || [];
+      recEl.innerHTML = recs.length
+        ? recs.map(renderJobCard).join("")
+        : '<div class="card"><p class="muted">No unapplied open jobs match right now. Browse all jobs or update your profile skills.</p></div>';
+
+      const recentEl = document.getElementById("apRecentGrid");
+      const recents = data.recent_jobs || [];
+      recentEl.innerHTML = recents.length
+        ? recents.map(renderJobCard).join("")
+        : '<div class="card"><p class="muted">No open jobs posted yet. Check back soon.</p></div>';
+
+      const notifEl = document.getElementById("apNotificationsList");
+      const notifs = data.notifications || [];
+      notifEl.innerHTML = notifs.length
+        ? notifs.map((n) => `
+            <div style="padding:12px 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; gap:12px; align-items:flex-start;">
+              <div>
+                <div style="font-weight:700; color:#16182d;">${escapeHtml(n.title)}</div>
+                <div class="muted" style="margin-top:2px;">Updated ${(n.updated_at || "").slice(0, 10)}${n.recruiter_notes ? ` &mdash; Note: ${escapeHtml(n.recruiter_notes)}` : ""}</div>
+              </div>
+              ${formatStatusBadge(n.status)}
+            </div>
+          `).join("")
+        : '<p class="muted">No notifications yet. Apply to open jobs to track employer updates here.</p>';
+    }
+
+    async function loadBrowseJobs() {
+      const q = document.getElementById("apFilterQ").value.trim();
+      const loc = document.getElementById("apFilterLocation").value.trim();
+      const mode = document.getElementById("apFilterWorkMode").value;
+      const emp = document.getElementById("apFilterEmployment").value;
+      const exp = document.getElementById("apFilterExperience").value.trim();
+      const skill = document.getElementById("apFilterSkill").value.trim();
+      const qs = new URLSearchParams({
+        scope: "open",
+        q,
+        location: loc,
+        work_mode: mode,
+        employment_type: emp,
+        experience_level: exp,
+        skill
+      });
+      const res = await fetch(`${API_BASE}/api/portal/jobs?${qs.toString()}`, { credentials: "include" });
+      if (!res.ok) return;
+      const data = await res.json();
+      cachedBrowseJobs = data.jobs || [];
+      const grid = document.getElementById("apBrowseGrid");
+      grid.innerHTML = cachedBrowseJobs.length
+        ? cachedBrowseJobs.map(renderJobCard).join("")
+        : '<div class="card"><p class="muted">No active jobs match your current filters.</p></div>';
+    }
+
+    async function openJobDetail(postingId) {
+      const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}`, { credentials: "include" });
+      if (!res.ok) {
+        showFeedback("apGlobalFeedback", "error", "This job posting could not be loaded.");
+        return;
+      }
+      const { job } = await res.json();
+      const company = job.company_name || job.owner_name || "Employer";
+      const isExternal = Boolean((job.apply_url || "").trim());
+      const reqSkills = (job.required_skills || []).map((s) => `<span class="ap-skill-tag">${escapeHtml(s)}</span>`).join("") || '<span class="muted">Not specified</span>';
+      const prefSkills = (job.preferred_skills || []).map((s) => `<span class="ap-skill-tag">${escapeHtml(s)}</span>`).join("") || '<span class="muted">None specified</span>';
+
+      document.getElementById("apDetailContent").innerHTML = `
+        <div class="ap-detail-layout">
+          <div class="card">
+            <div style="display:flex; gap:14px; align-items:center; margin-bottom:14px;">
+              ${job.company_logo
+                ? `<div class="ap-company-badge" style="width:54px;height:54px;"><img src="${escapeHtml(job.company_logo)}" alt="${escapeHtml(company)}" /></div>`
+                : `<div class="ap-company-badge" style="width:54px;height:54px;">${escapeHtml(company.slice(0, 2).toUpperCase())}</div>`}
+              <div>
+                <h1 style="margin:0; font-size:1.4rem;">${escapeHtml(job.title)}</h1>
+                <div style="font-weight:600; color:#475569;">
+                  ${escapeHtml(company)}
+                  ${job.company_website ? ` &middot; <a class="auth-link" href="${escapeHtml(job.company_website)}" target="_blank" rel="noopener noreferrer">Website &nearr;</a>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="ap-meta-row" style="margin-bottom:18px;">
+              <span><strong>Location:</strong> ${escapeHtml(job.location || job.work_mode)}</span>
+              <span><strong>Work Mode:</strong> ${escapeHtml(job.work_mode || "Remote")}</span>
+              <span><strong>Employment:</strong> ${escapeHtml(job.employment_type || "Full-Time")}</span>
+              <span><strong>Experience:</strong> ${escapeHtml(job.experience_level || "Not specified")}</span>
+              <span><strong>Salary:</strong> ${escapeHtml(job.salary_range || "Not disclosed")}</span>
+            </div>
+
+            <h3>Job Description</h3>
+            <p style="white-space:pre-line; color:#334155; font-size:0.92rem;">${escapeHtml(job.overview || job.job_description)}</p>
+
+            ${job.responsibilities ? `<h3 style="margin-top:16px;">Responsibilities</h3><p style="white-space:pre-line; color:#334155; font-size:0.92rem;">${escapeHtml(job.responsibilities)}</p>` : ""}
+
+            <h3 style="margin-top:16px;">Required Skills</h3>
+            <div class="ap-skill-tags">${reqSkills}</div>
+
+            <h3 style="margin-top:16px;">Preferred Skills</h3>
+            <div class="ap-skill-tags">${prefSkills}</div>
+
+            ${(job.required_qualifications || job.preferred_qualifications) ? `
+              <h3 style="margin-top:16px;">Qualifications</h3>
+              <p style="white-space:pre-line; color:#334155; font-size:0.92rem;">${escapeHtml([job.required_qualifications, job.preferred_qualifications].filter(Boolean).join("\n\n"))}</p>
+            ` : ""}
+
+            ${job.benefits ? `<h3 style="margin-top:16px;">Benefits</h3><p style="white-space:pre-line; color:#334155; font-size:0.92rem;">${escapeHtml(job.benefits)}</p>` : ""}
+          </div>
+
+          <aside class="card">
+            <h3 style="margin-top:0;">Application Summary</h3>
+            <p class="muted"><strong>Deadline:</strong> ${escapeHtml(job.application_deadline || "Open until filled")}</p>
+            <p class="muted"><strong>Vacancies:</strong> ${escapeHtml(job.vacancies || 1)}</p>
+            ${job.contact_email ? `<p class="muted"><strong>Contact:</strong> ${escapeHtml(job.contact_email)}</p>` : ""}
+            ${job.additional_instructions ? `<p class="muted"><strong>Instructions:</strong> ${escapeHtml(job.additional_instructions)}</p>` : ""}
+
+            <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+              ${job.has_applied
+                ? `<button type="button" class="btn btn-secondary" disabled>Already Applied</button>`
+                : isExternal
+                  ? `<button type="button" class="btn btn-primary" onclick="openApplyModal('${escapeHtml(job.posting_id)}')">Apply via External Site &nearr;</button>`
+                  : `<button type="button" class="btn btn-primary" onclick="openApplyModal('${escapeHtml(job.posting_id)}')">Apply Now</button>`}
+              <button type="button" class="btn btn-secondary" onclick="toggleSaveJob('${escapeHtml(job.posting_id)}', ${Boolean(job.is_saved)})">${job.is_saved ? "Remove from Saved" : "Save Job"}</button>
+            </div>
+          </aside>
+        </div>
+      `;
+      switchApplicantView("detail");
+    }
+    window.openJobDetail = openJobDetail;
+
+    async function toggleSaveJob(postingId, currentlySaved) {
+      const method = currentlySaved ? "DELETE" : "POST";
+      const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}/save`, {
+        method,
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      });
+      if (res.ok) {
+        loadOverview();
+        if (!document.getElementById("ap-view-browse").classList.contains("hidden")) loadBrowseJobs();
+        if (!document.getElementById("ap-view-saved").classList.contains("hidden")) loadSavedJobs();
+        if (!document.getElementById("ap-view-detail").classList.contains("hidden")) openJobDetail(postingId);
+      }
+    }
+    window.toggleSaveJob = toggleSaveJob;
+
+    async function loadSavedJobs() {
+      const res = await fetch(`${API_BASE}/api/portal/saved-jobs`, { credentials: "include" });
+      if (!res.ok) return;
+      const { jobs } = await res.json();
+      const grid = document.getElementById("apSavedGrid");
+      grid.innerHTML = (jobs || []).length
+        ? jobs.map(renderJobCard).join("")
+        : '<div class="card"><p class="muted">You have not saved any open jobs yet.</p></div>';
+    }
+
+    async function openApplyModal(postingId) {
+      const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(postingId)}`, { credentials: "include" });
+      if (!res.ok) return;
+      const { job } = await res.json();
+      activeJobForModal = job;
+      document.getElementById("apApplyModalTitle").textContent = `Apply: ${job.title}`;
+      document.getElementById("apApplyModalSubtitle").textContent = `${job.company_name || job.owner_name || "Employer"} · ${job.work_mode || "Remote"}`;
+      showFeedback("apApplyModalFeedback", "", "");
+
+      const extUrl = (job.apply_url || "").trim();
+      const extBox = document.getElementById("apExternalApplyBox");
+      const form = document.getElementById("apApplyForm");
+      if (extUrl) {
+        document.getElementById("apExternalApplyLink").href = extUrl;
+        extBox.classList.remove("hidden");
+        form.classList.add("hidden");
+      } else {
+        extBox.classList.add("hidden");
+        form.classList.remove("hidden");
+        form.reset();
+      }
+      document.getElementById("apApplyModalBackdrop").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    window.openApplyModal = openApplyModal;
+
+    function closeApplyModal() {
+      document.getElementById("apApplyModalBackdrop").classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
     async function loadMyApplications() {
-      const tbody = document.getElementById("appsBody");
+      const res = await fetch(`${API_BASE}/api/portal/my-applications`, { credentials: "include" });
+      if (!res.ok) return;
+      const data = await res.json();
+      cachedApps = data.applications || [];
+
+      const body = document.getElementById("apMyAppsBody");
+      body.innerHTML = cachedApps.length
+        ? cachedApps.map((a) => `
+            <tr>
+              <td><strong>${escapeHtml(a.job_title)}</strong></td>
+              <td>${escapeHtml(a.company_name || "Employer")}</td>
+              <td>${escapeHtml((a.created_at || "").slice(0, 10))}</td>
+              <td>${formatStatusBadge(a.status)}</td>
+              <td>
+                <a class="auth-link" href="${API_BASE}/api/portal/applications/${encodeURIComponent(a.application_id)}/resume" target="_blank" rel="noopener">${escapeHtml(a.resume_filename)}</a>
+              </td>
+              <td>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openJobDetail('${escapeHtml(a.posting_id)}')">View Job</button>
+              </td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="6" class="muted">You have not submitted any applications yet.</td></tr>';
+
+      const resList = document.getElementById("apResumeList");
+      resList.innerHTML = cachedApps.length
+        ? cachedApps.map((a) => `
+            <div style="padding:12px 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(a.resume_filename)}</div>
+                <div class="muted">Submitted for ${escapeHtml(a.job_title)} (${escapeHtml(a.company_name || "Employer")}) on ${(a.created_at || "").slice(0, 10)}</div>
+              </div>
+              <a class="btn btn-secondary btn-sm" href="${API_BASE}/api/portal/applications/${encodeURIComponent(a.application_id)}/resume" target="_blank" rel="noopener">Download</a>
+            </div>
+          `).join("")
+        : '<p class="muted">No resumes uploaded yet. Apply to an open role to store and view your submitted resume.</p>';
+    }
+
+    async function loadProfile() {
+      const res = await fetch(`${API_BASE}/api/profile`, { credentials: "include" });
+      if (!res.ok) return;
+      currentProfile = await res.json();
+      document.getElementById("apProfName").value = currentProfile.full_name || "";
+      document.getElementById("apProfEmail").value = currentProfile.email || "";
+      document.getElementById("apProfTitle").value = currentProfile.job_title || "";
+      document.getElementById("apProfPhone").value = currentProfile.phone || "";
+      document.getElementById("apProfLocation").value = currentProfile.location || "";
+      document.getElementById("apProfDept").value = currentProfile.department || "";
+      document.getElementById("apProfBio").value = currentProfile.bio || "";
+      const av = document.getElementById("apAvatarPreview");
+      if (currentProfile.avatar_data) {
+        av.innerHTML = `<img src="${escapeHtml(currentProfile.avatar_data)}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+      } else {
+        const init = (currentProfile.full_name || "JA").split(/\s+/).slice(0, 2).map((s) => s[0] || "").join("").toUpperCase();
+        av.textContent = init || "JA";
+      }
+    }
+
+    async function initApplicantPortal() {
       try {
-        const res = await fetch(`${API_BASE}/api/portal/my-applications`, { credentials: "include" });
-        if (!res.ok) return;
-        const data = await res.json();
-        const apps = data.applications || [];
-        cachedMyApps = apps;
-
-        document.getElementById("kpiMyApps").textContent = String(apps.length);
-        document.getElementById("kpiShortlisted").textContent = String(apps.filter((a) => a.status === "shortlisted").length);
-        const scoredApps = apps.filter((a) => a.job_match_status !== "unable_to_calculate");
-        const best = scoredApps.length ? Math.max(...scoredApps.map((a) => Number(a.ai_match_score) || 0)) : null;
-        document.getElementById("kpiBestMatch").textContent = best !== null ? `${Math.round(best)}%` : "—";
-
-        if (!apps.length) {
-          tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No applications submitted yet. Upload a resume on any open role to apply.</td></tr>';
-          document.getElementById("appFeedbackDetail").classList.add("hidden");
+        const meRes = await fetch(`${API_BASE}/api/auth/me`, { credentials: "include" });
+        if (!meRes.ok) {
+          window.location.href = "/login";
           return;
         }
-
-        tbody.innerHTML = apps.map((a, idx) => `
-          <tr>
-            <td><strong>${escapeHtml(a.job_title)}</strong><div class="muted">${escapeHtml(a.job_department)}</div></td>
-            <td>${escapeHtml(a.resume_filename)}</td>
-            <td>
-              <strong>${escapeHtml(a.job_match_status === "unable_to_calculate" ? (a.job_match_label || "Unable to calculate") : (a.job_match_label || `${Math.round(Number(a.ai_match_score))}%`))}</strong>
-              ${a.role_alignment && a.role_alignment !== "Not specified" ? `<div class="muted" style="font-size:0.74rem;">${escapeHtml(a.role_alignment)}</div>` : ""}
-            </td>
-            <td><span class="role-pill">${escapeHtml(a.predicted_role)}</span></td>
-            <td>${renderChips(a.matched_skills, "chip-match")}</td>
-            <td>${renderChips(a.missing_skills, "chip-miss")}</td>
-            <td>${statusChip(a.status)}</td>
-            <td><button type="button" class="btn btn-secondary btn-sm inspect-app-btn" data-app-idx="${idx}">Why Score &amp; Gaps</button></td>
-          </tr>`).join("");
-
-        tbody.querySelectorAll(".inspect-app-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const app = cachedMyApps[Number(btn.dataset.appIdx)];
-            const panel = document.getElementById("appFeedbackDetail");
-            renderApplicationFeedbackCard(panel, app);
-            panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          });
-        });
-      } catch (_) {}
-    }
-
-    async function logoutUser() {
-      try {
-        await fetch(`${API_BASE}/api/auth/logout`, {
-          method: "POST",
-          credentials: "include",
-          headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
-        });
-      } finally {
+        const user = await meRes.json();
+        if (user.role !== "applicant") {
+          window.location.href = "/dashboard";
+          return;
+        }
+        const name = user.full_name || user.username || user.email;
+        document.getElementById("apTopUserName").textContent = name;
+        document.getElementById("apGreetingHeading").textContent = `Welcome back, ${name}!`;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("welcome") === "1") {
+          const wEl = document.getElementById("apWelcomeMessage");
+          wEl.textContent = `Welcome to Nexus Hire, ${name}! Your Job Applicant workspace is ready.`;
+          wEl.classList.remove("hidden");
+        }
+      } catch (_) {
         window.location.href = "/login";
+        return;
       }
+      await Promise.all([loadOverview(), loadProfile(), loadBrowseJobs(), loadMyApplications()]);
     }
 
-    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    document.querySelectorAll(".ap-nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchApplicantView(btn.dataset.apView));
     });
-    document.getElementById("profileMenuBtn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      const dd = document.getElementById("profileDropdown");
-      const open = dd.classList.contains("hidden");
-      dd.classList.toggle("hidden", !open);
-      document.getElementById("profileMenuBtn").setAttribute("aria-expanded", String(open));
-    });
-    document.addEventListener("click", (e) => {
-      if (!document.getElementById("profileMenuWrap").contains(e.target)) closeProfileMenu();
+    document.getElementById("apDetailBackBtn").addEventListener("click", () => switchApplicantView("browse"));
+    document.getElementById("apRefreshJobsBtn").addEventListener("click", loadBrowseJobs);
+    document.getElementById("apApplyFiltersBtn").addEventListener("click", loadBrowseJobs);
+    document.getElementById("apRefreshAppsBtn").addEventListener("click", loadMyApplications);
+    document.getElementById("apCloseApplyModalBtn").addEventListener("click", closeApplyModal);
+    document.getElementById("apCancelApplyModalBtn").addEventListener("click", closeApplyModal);
+    document.getElementById("apApplyModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "apApplyModalBackdrop") closeApplyModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeProfileMenu();
-        document.getElementById("helpModal").classList.add("hidden");
-      }
-    });
-    document.getElementById("menuViewProfile").addEventListener("click", () => {
-      closeProfileMenu();
-      switchView("profile", "sec-personal");
-    });
-    document.getElementById("menuAccountSettings").addEventListener("click", () => {
-      closeProfileMenu();
-      switchView("settings", "sec-preferences");
-    });
-    document.getElementById("menuSecurity").addEventListener("click", () => {
-      closeProfileMenu();
-      switchView("settings", "sec-security");
-    });
-    document.getElementById("menuHelpSupport").addEventListener("click", () => {
-      closeProfileMenu();
-      document.getElementById("helpModal").classList.remove("hidden");
-    });
-    document.getElementById("closeHelpBtn").addEventListener("click", () => {
-      document.getElementById("helpModal").classList.add("hidden");
+      if (e.key === "Escape") closeApplyModal();
     });
 
-    document.getElementById("sidebarBrowseJobsBtn").addEventListener("click", () => switchView("jobs"));
-    document.getElementById("refreshBtn").addEventListener("click", async () => {
-      await Promise.all([loadOpenJobs(), loadMyApplications()]);
-    });
-
-    document.getElementById("editProfileBtn").addEventListener("click", () => {
-      showBanner("profileBanner", "", "");
-      setProfileEditMode(true);
-    });
-    document.getElementById("cancelProfileBtn").addEventListener("click", () => {
-      if (currentProfile) applyProfileUi(currentProfile);
-      setProfileEditMode(false);
-      showBanner("profileBanner", "", "");
-    });
-    document.getElementById("profEmail").addEventListener("input", () => {
-      if (!currentProfile || currentProfile.auth_provider !== "local") return;
-      const changed = document.getElementById("profEmail").value.trim().toLowerCase() !== currentProfile.email.toLowerCase();
-      document.getElementById("emailReauthWrap").classList.toggle("hidden", !changed);
-    });
-    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
-      const full_name = document.getElementById("profFullName").value.trim();
-      const email = document.getElementById("profEmail").value.trim().toLowerCase();
-      const phone = document.getElementById("profPhone").value.trim();
-      if (full_name.length < 2) {
-        showBanner("profileBanner", "error", "Full name must be at least 2 characters.");
+    document.getElementById("apApplyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeJobForModal) return;
+      const fileInput = document.getElementById("apApplyResume");
+      if (!fileInput.files || !fileInput.files.length) {
+        showFeedback("apApplyModalFeedback", "error", "Please upload your resume file.");
         return;
       }
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        showBanner("profileBanner", "error", "Please enter a valid email address.");
-        return;
-      }
-      if (phone && !/^[+\d\s().-]{7,20}$/.test(phone)) {
-        showBanner("profileBanner", "error", "Phone number must be 7–20 valid characters or left blank.");
-        return;
-      }
-      const btn = document.getElementById("saveProfileBtn");
+      const fd = new FormData();
+      fd.append("file", fileInput.files[0]);
+      fd.append("cover_letter", document.getElementById("apApplyCover").value);
+      const btn = document.getElementById("apSubmitApplyBtn");
       btn.disabled = true;
-      btn.textContent = "Saving...";
-      showBanner("profileBanner", "info", "Saving profile changes...");
+      btn.textContent = "Submitting...";
       try {
-        const res = await fetch(`${API_BASE}/api/profile`, {
-          method: "PATCH",
+        const res = await fetch(`${API_BASE}/api/portal/jobs/${encodeURIComponent(activeJobForModal.posting_id)}/apply`, {
+          method: "POST",
           credentials: "include",
-          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
-          body: JSON.stringify({
-            full_name,
-            email,
-            current_password: document.getElementById("profEmailPassword").value || null,
-            phone,
-            job_title: document.getElementById("profJobTitle").value.trim(),
-            company: "",
-            department: "",
-            designation: "",
-            location: document.getElementById("profLocation").value.trim(),
-            bio: document.getElementById("profBio").value.trim(),
-            preferences: {
-              theme: document.getElementById("prefTheme").value,
-              email_notifications: document.getElementById("prefEmailNotif").checked,
-              application_updates: document.getElementById("prefAppUpdates").checked,
-              security_alerts: document.getElementById("prefSecurityAlerts").checked,
-              default_keyword_weight: 0.55
-            }
-          })
+          headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
+          body: fd
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showBanner("profileBanner", "error", data.detail || `Could not save profile (HTTP ${res.status}).`);
+          showFeedback("apApplyModalFeedback", "error", data.detail || "Could not submit application.");
           return;
         }
-        applyProfileUi(data);
-        setProfileEditMode(false);
-        showBanner("profileBanner", "success", "Profile changes saved.");
+        closeApplyModal();
+        showFeedback("apGlobalFeedback", "success", `Application submitted for ${activeJobForModal.title}.`);
+        await Promise.all([loadOverview(), loadBrowseJobs(), loadMyApplications()]);
       } catch (err) {
-        showBanner("profileBanner", "error", `Save failed: ${err.message}`);
+        showFeedback("apApplyModalFeedback", "error", `Submission failed: ${err.message}`);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Save Changes";
+        btn.textContent = "Submit Application";
       }
     });
 
-    document.getElementById("uploadAvatarBtn").addEventListener("click", () => {
-      document.getElementById("avatarFileInput").click();
+    document.getElementById("apProfileForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const res = await fetch(`${API_BASE}/api/profile`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
+        body: JSON.stringify({
+          full_name: document.getElementById("apProfName").value.trim(),
+          phone: document.getElementById("apProfPhone").value.trim(),
+          job_title: document.getElementById("apProfTitle").value.trim(),
+          location: document.getElementById("apProfLocation").value.trim(),
+          department: document.getElementById("apProfDept").value.trim(),
+          bio: document.getElementById("apProfBio").value.trim(),
+          preferences: (currentProfile && currentProfile.preferences) || {}
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showFeedback("apProfileFeedback", "error", data.detail || "Could not save profile.");
+        return;
+      }
+      currentProfile = data;
+      showFeedback("apProfileFeedback", "success", "Profile updated.");
+      loadOverview();
     });
-    document.getElementById("avatarFileInput").addEventListener("change", async (e) => {
+
+    document.getElementById("apUploadAvatarBtn").addEventListener("click", () => {
+      document.getElementById("apAvatarFile").click();
+    });
+    document.getElementById("apAvatarFile").addEventListener("change", async (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
       const fd = new FormData();
@@ -950,77 +832,39 @@
         headers: { "X-CSRF-Token": getCookie("nexus_csrf") },
         body: fd
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showBanner("profileBanner", "error", data.detail || "Could not upload profile image.");
-        return;
-      }
-      applyProfileUi(data);
-      showBanner("profileBanner", "success", "Profile image updated.");
-      e.target.value = "";
+      if (res.ok) loadProfile();
     });
-    document.getElementById("removeAvatarBtn").addEventListener("click", async () => {
+    document.getElementById("apRemoveAvatarBtn").addEventListener("click", async () => {
       const res = await fetch(`${API_BASE}/api/profile/avatar`, {
         method: "DELETE",
         credentials: "include",
         headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
       });
-      if (res.ok) {
-        applyProfileUi(await res.json());
-        showBanner("profileBanner", "success", "Profile image removed.");
-      }
+      if (res.ok) loadProfile();
     });
 
-    document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+    document.getElementById("apChangePwForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const current_password = document.getElementById("curPwInput").value;
-      const new_password = document.getElementById("newPwInput").value;
-      const confirm_password = document.getElementById("confirmNewPwInput").value;
-      const missing = [];
-      if (new_password.length < 8) missing.push("at least 8 characters");
-      if (!/[A-Z]/.test(new_password)) missing.push("an uppercase letter (A-Z)");
-      if (!/[a-z]/.test(new_password)) missing.push("a lowercase letter (a-z)");
-      if (!/\d/.test(new_password)) missing.push("a number (0-9)");
-      if (!/[^A-Za-z0-9\s]/.test(new_password)) missing.push("a special character (e.g. !@#$%^&*)");
-      if (missing.length) {
-        showBanner("securityBanner", "error", `Incorrect password: missing ${missing.join(", ")}.`);
-        return;
-      }
-      if (new_password !== confirm_password) {
-        showBanner("securityBanner", "error", "New passwords do not match.");
-        return;
-      }
       const res = await fetch(`${API_BASE}/api/auth/change-password`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
-        body: JSON.stringify({ current_password, new_password, confirm_password })
+        body: JSON.stringify({
+          current_password: document.getElementById("apCurPw").value,
+          new_password: document.getElementById("apNewPw").value,
+          confirm_password: document.getElementById("apConfirmNewPw").value
+        })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showBanner("securityBanner", "error", data.detail || "Password change failed.");
+        showFeedback("apSecFeedback", "error", data.detail || "Password change failed.");
         return;
       }
       e.target.reset();
-      showBanner("securityBanner", "success", data.message);
+      showFeedback("apSecFeedback", "success", data.message || "Password updated.");
     });
 
-    document.getElementById("revokeOthersBtn").addEventListener("click", async () => {
-      const res = await fetch(`${API_BASE}/api/profile/sessions/revoke-others`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        showBanner("securityBanner", "error", data.detail || "Could not sign out other sessions.");
-        return;
-      }
-      showBanner("securityBanner", "success", data.message);
-      await loadProfileData();
-    });
-
-    document.getElementById("exportDataBtn").addEventListener("click", async () => {
+    document.getElementById("apExportDataBtn").addEventListener("click", async () => {
       const res = await fetch(`${API_BASE}/api/profile/export`, { credentials: "include" });
       if (!res.ok) return;
       const blob = await res.blob();
@@ -1031,36 +875,34 @@
       URL.revokeObjectURL(a.href);
     });
 
-    document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
-      const confirm_text = document.getElementById("deleteConfirmInput").value.trim();
-      const current_password = document.getElementById("deletePwInput").value || null;
-      if (confirm_text !== "DELETE") {
-        showBanner("privacyBanner", "error", "Type DELETE exactly to confirm account deletion.");
-        return;
-      }
+    document.getElementById("apDeleteBtn").addEventListener("click", async () => {
       const res = await fetch(`${API_BASE}/api/profile`, {
         method: "DELETE",
         credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": getCookie("nexus_csrf") },
-        body: JSON.stringify({ confirm_text, current_password })
+        body: JSON.stringify({
+          confirm_text: document.getElementById("apDeleteConfirm").value.trim(),
+          current_password: document.getElementById("apDeletePw").value || null
+        })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        showBanner("privacyBanner", "error", data.detail || "Could not delete account.");
+        showFeedback("apDeleteFeedback", "error", data.detail || "Could not delete account.");
         return;
       }
       window.location.href = "/login";
     });
 
-    document.getElementById("logoutBtn").addEventListener("click", logoutUser);
-    document.getElementById("sidebarLogoutBtn").addEventListener("click", logoutUser);
+    document.getElementById("apLogoutBtn").addEventListener("click", async () => {
+      await fetch(`${API_BASE}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "X-CSRF-Token": getCookie("nexus_csrf") }
+      }).catch(() => {});
+      window.location.href = "/login";
+    });
 
-    (async () => {
-      switchView(applicantViewFromPath(window.location.pathname), null, false);
-      const prof = await ensureApplicant();
-      if (!prof) return;
-      await Promise.all([loadOpenJobs(), loadMyApplications()]);
-    })();
+    initApplicantPortal();
   </script>
 </body>
 </html>

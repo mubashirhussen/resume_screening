@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Create Your Account — Nexus Hire</title>
+  <title>Create Account — Nexus Hire</title>
   <link rel="stylesheet" href="/styles" />
 </head>
 <body class="auth-page">
@@ -19,8 +19,8 @@
           <span>Nexus Hire</span>
         </div>
         <div class="hero-copy">
-          <h2 style="font-size: 1.55rem; color: #16182d;">Join Nexus Hire and streamline your recruitment process</h2>
-          <p style="color: #475569;">Publish open roles, screen resumes with AI matching, and collaborate securely.</p>
+          <h2 id="heroHeadline" style="font-size: 1.55rem; color: #16182d;">Join Nexus Hire and streamline your recruitment process</h2>
+          <p id="heroSubcopy" style="color: #475569;">Publish open roles, screen resumes with AI matching, and collaborate securely.</p>
         </div>
       </div>
 
@@ -45,124 +45,301 @@
 
     <section class="auth-form-pane">
       <div class="auth-form-inner">
-        <h1 id="registerTitle">Create Your Account</h1>
-        <p class="auth-subtitle">Start screening candidates or managing your applications</p>
+        <div class="auth-entry-tabs" role="navigation" aria-label="Registration portal selection">
+          <a id="entryRecruiterTab" class="auth-entry-tab" href="/register/recruiter">Create Recruiter Account</a>
+          <a id="entryApplicantTab" class="auth-entry-tab" href="/register/applicant">Create Job Applicant Account</a>
+        </div>
 
-      <form id="registerForm" novalidate>
-        <div class="field-group">
-          <label for="fullName">Full Name</label>
-          <div class="input-icon-wrap">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M5 20a7 7 0 0114 0" />
-              </svg>
-            </span>
-            <input id="fullName" type="text" autocomplete="name" required />
+        <h1 id="registerTitle">Create Recruiter Account</h1>
+        <p class="auth-subtitle" id="registerSubtitle">Set up your employer workspace to post jobs and screen candidates</p>
+
+        <form id="registerForm" novalidate>
+          <div class="field-group">
+            <label for="fullName">Full Name</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 20a7 7 0 0114 0" />
+                </svg>
+              </span>
+              <input id="fullName" name="full_name" type="text" autocomplete="name" required />
+            </div>
           </div>
-        </div>
 
-        <div class="field-group">
-          <label for="email">Email Address</label>
-          <div class="input-icon-wrap">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="M3 7l9 6 9-6" />
-              </svg>
-            </span>
-            <input id="email" type="email" autocomplete="email" required />
+          <div class="field-group">
+            <label for="email">Email Address</label>
+            <div class="input-icon-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 7l9 6 9-6" />
+                </svg>
+              </span>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
           </div>
-        </div>
 
-        <div class="field-group">
-          <label for="role">Account Type</label>
-          <div class="input-icon-wrap">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="3" y="7" width="18" height="13" rx="2" />
-                <path d="M9 7V5a3 3 0 016 0v2" />
-              </svg>
-            </span>
-            <select id="role">
-              <option value="recruiter">Recruiter</option>
-              <option value="applicant">Job Applicant</option>
-            </select>
+          <div class="field-group">
+            <label for="password">Password</label>
+            <div class="input-icon-wrap password-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 118 0v4" />
+                </svg>
+              </span>
+              <input id="password" name="password" type="password" autocomplete="new-password" required />
+              <button type="button" class="toggle-pw" data-target="password" aria-label="Show password" aria-pressed="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div class="field-group">
-          <label for="password">Password</label>
-          <div class="input-icon-wrap password-wrap">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 118 0v4" />
-              </svg>
-            </span>
-            <input id="password" type="password" autocomplete="new-password" required />
-            <button type="button" class="toggle-pw" data-target="password" aria-label="Show password" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <div class="field-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="input-icon-wrap password-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V7a4 4 0 118 0v4" />
+                </svg>
+              </span>
+              <input id="confirmPassword" name="confirm_password" type="password" autocomplete="new-password" required />
+              <button type="button" class="toggle-pw" data-target="confirmPassword" aria-label="Show confirm password" aria-pressed="false">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div class="field-group">
-          <label for="confirmPassword">Confirm Password</label>
-          <div class="input-icon-wrap password-wrap">
-            <span class="input-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="5" y="11" width="14" height="10" rx="2" />
-                <path d="M8 11V7a4 4 0 118 0v4" />
-              </svg>
-            </span>
-            <input id="confirmPassword" type="password" autocomplete="new-password" required />
-            <button type="button" class="toggle-pw" data-target="confirmPassword" aria-label="Show confirm password" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <div class="auth-row">
+            <label class="checkbox-label">
+              <input id="acceptTerms" type="checkbox" required />
+              <span>
+                I agree to the
+                <button type="button" class="legal-inline-link" id="openTermsBtn">Terms of Service</button>
+                and
+                <button type="button" class="legal-inline-link" id="openPrivacyBtn">Privacy Policy</button>.
+              </span>
+            </label>
           </div>
-        </div>
 
-        <div class="auth-row">
-          <label class="checkbox-label">
-            <input id="acceptTerms" type="checkbox" required />
-            <span>I agree to the <strong style="color:#5243d8;">Terms of Service</strong> and <strong style="color:#5243d8;">Privacy Policy</strong></span>
-          </label>
-        </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">Create Account</button>
+        </form>
 
-        <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn">Create Account</button>
-      </form>
+        <div class="divider">or</div>
 
-      <div class="divider">or</div>
+        <button type="button" class="google-btn" id="googleBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.5z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4V6.5H1.2C.4 8.1 0 10 0 12s.4 3.9 1.2 5.5l4-3.1z"/>
+            <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.5l4 3.1c.9-2.9 3.6-4.8 6.8-4.8z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
 
-      <button type="button" class="google-btn" id="googleBtn">
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5c-.3 1.5-1.1 2.7-2.4 3.5v2.9h3.9c2.3-2.1 3.5-5.2 3.5-8.5z"/>
-          <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-2.9c-1.1.7-2.5 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.4 7.3 24 12 24z"/>
-          <path fill="#FBBC05" d="M5.2 14.4c-.2-.7-.4-1.5-.4-2.4s.2-1.7.4-2.4V6.5H1.2C.4 8.1 0 10 0 12s.4 3.9 1.2 5.5l4-3.1z"/>
-          <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.2 2.6 1.2 6.5l4 3.1c.9-2.9 3.6-4.8 6.8-4.8z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
+        <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
+        <p class="hidden" id="existingSignInHint" style="margin-top: 6px; font-size: 0.84rem; color: #475569;">
+          Already registered? <a class="auth-link" id="existingSignInLink" href="/login">Sign In</a>
+        </p>
 
-      <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
-      <div class="hidden" id="existingAccountActions" style="margin-top:10px; display:none; flex-wrap:wrap; gap:10px; align-items:center;">
-        <button type="button" class="btn btn-secondary btn-sm" id="resendPendingBtn">Resend Verification Email</button>
-        <a class="auth-link" id="existingSignInLink" href="/login" style="font-size:0.86rem;">Sign In &rarr;</a>
-        <a class="auth-link" id="existingResetLink" href="/forgot-password" style="font-size:0.86rem;">Reset Password &rarr;</a>
-      </div>
-
-      <p class="auth-footer">
-        Already have an account? <a class="auth-link" href="/login">Sign In</a>
-      </p>
+        <p class="auth-footer">
+          Already have an account? <a class="auth-link" href="/login">Sign In</a>
+        </p>
       </div>
     </section>
   </main>
+
+  <!-- Terms of Service Modal -->
+  <div class="legal-modal-backdrop hidden" id="termsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="termsModalTitle">
+    <div class="legal-modal" tabindex="-1">
+      <div class="legal-modal-header">
+        <div>
+          <h2 id="termsModalTitle">Terms of Service — Nexus Hire</h2>
+          <div class="legal-modal-meta">Effective Date: December 15, 2026 &middot; Version 2026-12-15</div>
+        </div>
+        <button type="button" class="legal-modal-close" data-close-modal="termsModalBackdrop" aria-label="Close Terms of Service">&times;</button>
+      </div>
+      <div class="legal-modal-body" tabindex="0">
+        <h3>1. Acceptance of Terms</h3>
+        <p>By creating an account or accessing Nexus Hire, you agree to be bound by these Terms of Service and our Privacy Policy. If you are registering on behalf of an employer or organization, you represent that you have authority to bind that organization.</p>
+
+        <h3>2. Description of Nexus Hire</h3>
+        <p>Nexus Hire is an AI-assisted recruitment and resume-screening platform enabling recruiters to publish job openings, manage applications, and compare candidate resumes against job requirements, and enabling job applicants to discover roles and submit applications.</p>
+
+        <h3>3. Account Registration and Responsibilities</h3>
+        <p>You must provide accurate registration information, protect your login credentials, and select the appropriate portal entry point (Recruiter or Job Applicant). You are responsible for all activity occurring under your authenticated account.</p>
+
+        <h3>4. Recruiter Responsibilities</h3>
+        <p>Recruiters must use candidate data solely for legitimate hiring evaluation for their own posted roles, maintain confidentiality of uploaded resumes, and comply with all applicable employment, non-discrimination, and privacy laws.</p>
+
+        <h3>5. Job Applicant Responsibilities</h3>
+        <p>Job Applicants must provide truthful, accurate information in profiles, resumes, and cover letters, and submit materials only for positions they genuinely seek.</p>
+
+        <h3>6. Job Posting Rules</h3>
+        <p>Recruiters are solely responsible for the accuracy, completeness, compensation disclosures, application deadlines, external apply URLs, and legality of published job postings. Misleading, fraudulent, or unlawful listings are prohibited.</p>
+
+        <h3>7. Resume Upload and Content Ownership</h3>
+        <p>Users retain ownership of resumes, job descriptions, and documents they submit. By uploading content, you grant Nexus Hire permission to parse, extract structured text, store, and evaluate that content solely to operate your recruitment workflow.</p>
+
+        <h3>8. AI-Powered Resume Screening</h3>
+        <p>Nexus Hire uses automated keyword extraction, normalization, TF-IDF cosine similarity, and role-classification models to compute informational Job Match Scores, skill overlap, skill gaps, and predicted role indicators.</p>
+
+        <h3>9. Candidate Ranking and Human Review</h3>
+        <p>AI-generated match scores, skill summaries, and rankings are decision-support indicators only. They do not guarantee candidate suitability or hiring outcomes and must never serve as the sole basis for employment decisions. Recruiters retain full responsibility for human review and hiring decisions.</p>
+
+        <h3>10. Prohibited Activities</h3>
+        <ul>
+          <li>Attempting to bypass role-based access controls or access another user's private data.</li>
+          <li>Submitting malware, deceptive content, or automated scraping requests against the platform.</li>
+          <li>Impersonating recruiters, companies, or applicants, or manipulating evaluation results.</li>
+        </ul>
+
+        <h3>11. Data Accuracy and User Responsibilities</h3>
+        <p>Resume parsing and match outputs depend on document formatting, resume clarity, and job-description specificity. Users should verify critical details directly from source resumes and interviews.</p>
+
+        <h3>12. Third-Party Links and Services</h3>
+        <p>Job postings may include external company websites or external application URLs. Nexus Hire does not control external websites and is not responsible for their content or privacy practices. Google Sign-In and optional SMTP delivery rely on third-party infrastructure when enabled.</p>
+
+        <h3>13. Service Availability</h3>
+        <p>We strive for reliable platform operation, but temporary downtime for maintenance, hosting updates, or dependency outages may occur without prior notice.</p>
+
+        <h3>14. Account Suspension and Termination</h3>
+        <p>We may suspend or terminate accounts that violate these Terms or jeopardize platform security. You may delete your account and associated personal data at any time through Account Settings.</p>
+
+        <h3>15. Limitation of Liability</h3>
+        <p>To the maximum extent permitted by law, Nexus Hire is provided "as is" without warranties of hiring outcomes or uninterrupted service, and liability for indirect or consequential damages arising from hiring decisions is excluded.</p>
+
+        <h3>16. Changes to Terms</h3>
+        <p>We may update these Terms from time to time and revise the effective date above. Continued use after updates constitutes acceptance of the revised Terms.</p>
+
+        <h3>17. Contact Information</h3>
+        <p>For questions about these Terms, contact your Nexus Hire workspace administrator or the support contact listed for your deployment.</p>
+
+        <div class="legal-modal-notice">
+          <strong>Legal Review Notice:</strong> This draft Terms of Service text is tailored specifically to Nexus Hire's current architecture and requires review by qualified legal counsel before formal commercial launch or claims of regulatory compliance.
+        </div>
+      </div>
+      <div class="legal-modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="termsModalBackdrop">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div class="legal-modal-backdrop hidden" id="privacyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="legal-modal" tabindex="-1">
+      <div class="legal-modal-header">
+        <div>
+          <h2 id="privacyModalTitle">Privacy Policy — Nexus Hire</h2>
+          <div class="legal-modal-meta">Effective Date: December 15, 2026 &middot; Version 2026-12-15</div>
+        </div>
+        <button type="button" class="legal-modal-close" data-close-modal="privacyModalBackdrop" aria-label="Close Privacy Policy">&times;</button>
+      </div>
+      <div class="legal-modal-body" tabindex="0">
+        <h3>1. Introduction</h3>
+        <p>This Privacy Policy explains how Nexus Hire collects, stores, processes, and protects information when recruiters and job applicants use the platform.</p>
+
+        <h3>2. Information We Collect</h3>
+        <p>We collect account registration details, profile details you voluntarily provide, job postings, uploaded resumes, cover letters, application statuses, and active session metadata needed to keep you signed in securely.</p>
+
+        <h3>3. Account Information</h3>
+        <p>When registering, we collect your full name, email address, account role (Recruiter or Job Applicant), Terms acceptance timestamp/version, and either a cryptographic Argon2id password hash or Google OAuth subject identifier.</p>
+
+        <h3>4. Recruiter Information</h3>
+        <p>Recruiters may provide company names, company logos, websites, contact emails, job descriptions, required skills, screening session criteria, and recruiter notes on submitted applications.</p>
+
+        <h3>5. Applicant Information</h3>
+        <p>Job Applicants provide profile attributes (title, location, summary, saved jobs) and application submissions targeting specific open postings.</p>
+
+        <h3>6. Resume and Uploaded Files</h3>
+        <p>Resumes uploaded directly by recruiters for screening or by applicants when applying (PDF, DOCX, text, image/OCR, or archive formats) are parsed in-app to extract skills, qualifications, and experience evidence.</p>
+
+        <h3>7. Job Application Information</h3>
+        <p>When you apply for an internal Nexus Hire job posting, we store your resume reference, optional cover letter, parsed skills, AI match score against that role, and application status updates.</p>
+
+        <h3>8. How We Use Information</h3>
+        <p>We use collected information strictly to authenticate users, enforce role permissions, display published jobs, compute job-to-resume skill matches, and allow recruiters and applicants to track hiring workflows.</p>
+
+        <h3>9. AI Processing and Resume Analysis</h3>
+        <p>Resume text extraction, skill normalization, TF-IDF cosine similarity, and role classification run within the Nexus Hire backend application to generate skill overlap, missing skills, and ranking indicators for human review.</p>
+
+        <h3>10. Data Sharing</h3>
+        <p>Your applicant submissions and resumes are shared only with the recruiter who owns the specific job posting you applied to. Applicants cannot view other applicants' resumes or private profiles, and recruiters cannot access postings owned by other recruiters.</p>
+
+        <h3>11. Third-Party Authentication</h3>
+        <p>If you choose "Continue with Google," Google LLC authenticates your identity via OpenID Connect and shares your verified email address, display name, and Google account identifier (`sub`) with Nexus Hire.</p>
+
+        <h3>12. Data Storage and Security</h3>
+        <p>Data is stored in the application's configured database (SQLite or PostgreSQL). Passwords are hashed using Argon2id, sessions use signed HttpOnly cookies with CSRF token checks, and routes validate roles on the server.</p>
+
+        <h3>13. Data Retention and Deletion</h3>
+        <p>Account profiles, job postings, and applications remain stored until deleted by the recruiter, deleted by the user in Settings, or cleaned up per deployment policy. Deleting your account permanently removes your personal account record and active sessions.</p>
+
+        <h3>14. User Rights and Choices</h3>
+        <p>Authenticated users can view, update, or export their personal account profile in JSON format, revoke active sessions, or permanently delete their account directly from Account Settings.</p>
+
+        <h3>15. Cookies and Similar Technologies</h3>
+        <p>Nexus Hire sets strictly necessary security cookies (`nexus_access`, `nexus_refresh`, `nexus_csrf`, and short-lived `nexus_oauth_state`) to maintain authenticated sessions and prevent Cross-Site Request Forgery. Advertising or third-party tracking cookies are not used.</p>
+
+        <h3>16. Children's Privacy</h3>
+        <p>Nexus Hire is intended for hiring teams and job seekers of legal working age and is not directed at children under 16.</p>
+
+        <h3>17. Policy Updates</h3>
+        <p>Updates to this Privacy Policy will appear here with a revised effective date.</p>
+
+        <h3>18. Contact Information</h3>
+        <p>To request assistance, correction, or data removal outside self-service Account Settings, contact the administrator of your Nexus Hire deployment.</p>
+
+        <div class="legal-modal-notice">
+          <strong>Legal Review Notice:</strong> This Privacy Policy accurately describes the current Nexus Hire implementation and is provided as a structured draft requiring review by qualified legal counsel before production compliance certification (e.g., GDPR, CCPA, or local labor laws).
+        </div>
+      </div>
+      <div class="legal-modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="privacyModalBackdrop">Close</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const API_BASE = window.location.protocol.startsWith("http")
       ? window.location.origin
       : "http://127.0.0.1:8001";
 
+    const TERMS_VERSION = "2026-12-15";
+
+    function resolveLockedRole() {
+      const path = window.location.pathname.toLowerCase();
+      if (path.endsWith("/applicant")) return "applicant";
+      if (path.endsWith("/recruiter")) return "recruiter";
+      const qRole = new URLSearchParams(window.location.search).get("role");
+      return qRole === "applicant" ? "applicant" : "recruiter";
+    }
+
+    const lockedRole = resolveLockedRole();
     let googleConfigured = false;
     let oauthOrigin = API_BASE;
     let configReady = null;
+    let lastFocusedTrigger = null;
+
+    function applyEntryModeUI() {
+      const isApplicant = lockedRole === "applicant";
+      document.getElementById("entryRecruiterTab").classList.toggle("active", !isApplicant);
+      document.getElementById("entryApplicantTab").classList.toggle("active", isApplicant);
+      document.getElementById("registerTitle").textContent = isApplicant
+        ? "Create Job Applicant Account"
+        : "Create Recruiter Account";
+      document.getElementById("registerSubtitle").textContent = isApplicant
+        ? "Browse open roles, submit your resume, and track your applications"
+        : "Set up your employer workspace to post jobs and screen candidates";
+      document.getElementById("heroHeadline").textContent = isApplicant
+        ? "Discover relevant roles and track every application"
+        : "Join Nexus Hire and streamline your recruitment process";
+      document.getElementById("heroSubcopy").textContent = isApplicant
+        ? "Apply directly with your resume and monitor real-time recruiter updates."
+        : "Publish open roles, screen resumes with AI matching, and collaborate securely.";
+    }
 
     function getPasswordError(pw) {
       const missing = [];
@@ -171,7 +348,7 @@
       if (!/[a-z]/.test(pw)) missing.push("a lowercase letter (a-z)");
       if (!/\d/.test(pw)) missing.push("a number (0-9)");
       if (!/[^A-Za-z0-9\s]/.test(pw)) missing.push("a special character (e.g. !@#$%^&*)");
-      return missing.length ? `Incorrect password: missing ${missing.join(", ")}.` : "";
+      return missing.length ? `Password must include ${missing.join(", ")}.` : "";
     }
 
     function showBanner(type, msg) {
@@ -184,6 +361,55 @@
       el.className = `banner ${type}`;
       el.textContent = msg;
     }
+
+    function openLegalModal(modalId, triggerEl) {
+      lastFocusedTrigger = triggerEl || document.activeElement;
+      const backdrop = document.getElementById(modalId);
+      if (!backdrop) return;
+      backdrop.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      const closeBtn = backdrop.querySelector(".legal-modal-close");
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeAllLegalModals() {
+      let closedAny = false;
+      document.querySelectorAll(".legal-modal-backdrop").forEach((el) => {
+        if (!el.classList.contains("hidden")) {
+          el.classList.add("hidden");
+          closedAny = true;
+        }
+      });
+      if (closedAny) {
+        document.body.style.overflow = "";
+        if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
+          lastFocusedTrigger.focus();
+          lastFocusedTrigger = null;
+        }
+      }
+    }
+
+    document.getElementById("openTermsBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLegalModal("termsModalBackdrop", e.currentTarget);
+    });
+    document.getElementById("openPrivacyBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLegalModal("privacyModalBackdrop", e.currentTarget);
+    });
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", closeAllLegalModals);
+    });
+    document.querySelectorAll(".legal-modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) closeAllLegalModals();
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllLegalModals();
+    });
 
     const EYE_OPEN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
     const EYE_OFF_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
@@ -212,18 +438,19 @@
     document.getElementById("googleBtn").addEventListener("click", async () => {
       if (configReady) await configReady;
       if (!googleConfigured) {
-        showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend .env.");
+        showBanner("warn", "Google Sign-In is not configured on this server.");
         return;
       }
-      const role = document.getElementById("role").value;
-      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(role)}`;
+      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(lockedRole)}`;
     });
 
     document.getElementById("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      document.getElementById("existingSignInHint").classList.add("hidden");
+      showBanner("", "");
+
       const fullName = document.getElementById("fullName").value.trim();
       const email = document.getElementById("email").value.trim();
-      const role = document.getElementById("role").value;
       const password = document.getElementById("password").value;
       const confirmPassword = document.getElementById("confirmPassword").value;
       const acceptedTerms = document.getElementById("acceptTerms").checked;
@@ -246,54 +473,47 @@
         return;
       }
       if (!acceptedTerms) {
-        showBanner("error", "Please accept the Terms of Service and Privacy Policy.");
+        showBanner("error", "Please agree to the Terms of Service and Privacy Policy.");
         return;
       }
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
       btn.textContent = "Creating account...";
-      showBanner("info", "Sending verification email...");
+      showBanner("info", "Creating your account...");
+
+      const registerEndpoint = lockedRole === "applicant"
+        ? `${API_BASE}/api/auth/register/applicant`
+        : `${API_BASE}/api/auth/register/recruiter`;
 
       try {
-        const res = await fetch(`${API_BASE}/api/auth/register`, {
+        const res = await fetch(registerEndpoint, {
           method: "POST",
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             full_name: fullName,
             email,
             password,
             confirm_password: confirmPassword,
-            role,
-            accepted_terms: acceptedTerms
+            accepted_terms: acceptedTerms,
+            terms_version: TERMS_VERSION
           })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showBanner("error", data.detail || `Registration failed (HTTP ${res.status}).`);
-          const actionsEl = document.getElementById("existingAccountActions");
-          if (actionsEl) {
-            if (res.status === 409) {
-              const q = `email=${encodeURIComponent(email)}`;
-              document.getElementById("existingSignInLink").href = `/login?${q}`;
-              document.getElementById("existingResetLink").href = `/forgot-password?${q}`;
-              actionsEl.classList.remove("hidden");
-              actionsEl.style.display = "flex";
-              actionsEl.dataset.email = email;
-            } else {
-              actionsEl.classList.add("hidden");
-              actionsEl.style.display = "none";
-            }
+          showBanner("error", data.detail || `Unable to create account (HTTP ${res.status}).`);
+          if (res.status === 409 && !(data.detail || "").includes("Google Sign-In")) {
+            const hint = document.getElementById("existingSignInHint");
+            document.getElementById("existingSignInLink").href = `/login?email=${encodeURIComponent(email)}`;
+            hint.classList.remove("hidden");
           }
           return;
         }
-        const actionsEl = document.getElementById("existingAccountActions");
-        if (actionsEl) {
-          actionsEl.classList.add("hidden");
-          actionsEl.style.display = "none";
-        }
-        showBanner("success", data.message || "Verification email sent. Check your inbox to activate your account.");
-        document.getElementById("registerForm").reset();
+        const destination = data.user && data.user.role === "applicant"
+          ? "/applicant?welcome=1"
+          : "/dashboard?welcome=1";
+        window.location.href = destination;
       } catch (err) {
         showBanner("error", `Unable to reach authentication server: ${err.message}`);
       } finally {
@@ -302,33 +522,7 @@
       }
     });
 
-    document.getElementById("resendPendingBtn").addEventListener("click", async () => {
-      const actionsEl = document.getElementById("existingAccountActions");
-      const email = (actionsEl && actionsEl.dataset.email) || document.getElementById("email").value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
-      const resendBtn = document.getElementById("resendPendingBtn");
-      resendBtn.disabled = true;
-      resendBtn.textContent = "Sending...";
-      try {
-        const res = await fetch(`${API_BASE}/api/auth/resend-verification`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          showBanner("error", data.detail || `Could not resend verification (HTTP ${res.status}).`);
-          return;
-        }
-        showBanner("success", data.message || "If this account is pending verification, a new verification link has been sent to your inbox.");
-      } catch (err) {
-        showBanner("error", `Request failed: ${err.message}`);
-      } finally {
-        resendBtn.disabled = false;
-        resendBtn.textContent = "Resend Verification Email";
-      }
-    });
-
+    applyEntryModeUI();
     configReady = loadConfig();
   </script>
 </body>

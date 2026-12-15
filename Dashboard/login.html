@@ -89,6 +89,22 @@
           </div>
         </div>
 
+        <div class="field-group">
+          <label for="accountRole">Account Type</label>
+          <div class="input-icon-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="7" width="18" height="13" rx="2" />
+                <path d="M9 7V5a3 3 0 016 0v2" />
+              </svg>
+            </span>
+            <select id="accountRole" name="role" required>
+              <option value="recruiter">Recruiter</option>
+              <option value="applicant">Job Applicant</option>
+            </select>
+          </div>
+        </div>
+
         <div class="auth-row">
           <label class="checkbox-label">
             <input id="rememberMe" type="checkbox" />
@@ -115,7 +131,10 @@
       <div class="banner hidden" id="banner" role="alert" aria-live="assertive"></div>
 
       <p class="auth-footer">
-        Don't have an account? <a class="auth-link" href="/register">Create Account</a>
+        Don't have an account?
+        <a class="auth-link" href="/register/recruiter">Recruiter Sign Up</a>
+        &middot;
+        <a class="auth-link" href="/register/applicant">Applicant Sign Up</a>
       </p>
       </div>
     </section>
@@ -210,17 +229,19 @@
     document.getElementById("googleBtn").addEventListener("click", async () => {
       if (configReady) await configReady;
       if (!googleConfigured) {
-        showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be configured in backend .env.");
+        showBanner("warn", "Google OAuth requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be configured.");
         return;
       }
       const remember = document.getElementById("rememberMe").checked;
-      window.location.href = `${oauthOrigin}/api/auth/google/login?remember_me=${remember}`;
+      const role = document.getElementById("accountRole").value;
+      window.location.href = `${oauthOrigin}/api/auth/google/login?role=${encodeURIComponent(role)}&remember_me=${remember}`;
     });
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+      const role = document.getElementById("accountRole").value;
       const rememberMe = document.getElementById("rememberMe").checked;
 
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -242,22 +263,11 @@
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, remember_me: rememberMe })
+          body: JSON.stringify({ email, password, role, remember_me: rememberMe })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          if (res.status === 403) {
-            const el = document.getElementById("banner");
-            el.className = "banner warn";
-            el.textContent = `${data.detail || "Email not verified."} `;
-            const verifyLink = document.createElement("a");
-            verifyLink.href = `/verify-email?email=${encodeURIComponent(email)}`;
-            verifyLink.className = "auth-link";
-            verifyLink.textContent = "Resend verification email →";
-            el.appendChild(verifyLink);
-          } else {
-            showBanner("error", data.detail || `Sign in failed (HTTP ${res.status}).`);
-          }
+          showBanner("error", data.detail || `Sign in failed (HTTP ${res.status}).`);
           return;
         }
         showBanner("success", "Signed in successfully. Redirecting...");
